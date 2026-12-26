@@ -110,7 +110,7 @@ Built and run on GitHub's machines: simulators and emulators, not real devices.
 
 | | iPad, iOS 26 | Android 16 (WebView 133) | Android 14 (WebView 113) | Android 11 (WebView 83, never updated) |
 | --- | --- | --- | --- | --- |
-| The six games start | all | all | all | none: each shows its own "needs an update" page |
+| The six games start | all | all | five; Pocket Forts still showed its loading picture after 18 seconds, at 1 to 4 frames per second | none: each shows its own "needs an update" page |
 | Errors in the page | none | none | none | the old WebView cannot read the code |
 | Every game twice, one after the other, without closing the app | works, no slower at the end | works | works | - |
 | Web storage wiped: is the save back? | yes | yes | yes | yes, with a test value; no game ran |
