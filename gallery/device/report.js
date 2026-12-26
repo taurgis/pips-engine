@@ -1,0 +1,81 @@
+/** From the measured times to the text a parent sends back. No DOM and no Three.js, so tests can call it. */
+import { NAMES, TEXT } from './messages.js';
+
+/** The middle of the values, and the value that only the slowest 5% are above. */
+export function stats(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const last = sorted.length - 1;
+  const median = (sorted[Math.floor(last / 2)] + sorted[Math.ceil(last / 2)]) / 2;
+  return { median, slow: sorted[Math.ceil(last * 0.95)] };
+}
+
+const ms = (value) => (value < 9.95 ? value.toFixed(1) : String(Math.round(value)));
+const both = (s) => `${ms(s.median)}/${ms(s.slow)}`;
+
+/** `+12%` or `-8%`: how much more `value` is than `base`. @internal */
+export function percent(value, base) {
+  const change = Math.round((value / base - 1) * 100);
+  return `${change > 0 ? '+' : ''}${change}%`;
+}
+
+/** The name of the device and its system, from what the browser tells. No more than that. */
+export function deviceName(userAgent, touchPoints) {
+  const version = (pattern) => pattern.exec(userAgent)?.[1]?.replace(/_/g, '.');
+  const safari = version(/Version\/([\d.]+)/);
+  const chrome = version(/(?:Chrome|CriOS)\/(\d+)/);
+  const firefox = version(/(?:Firefox|FxiOS)\/(\d+)/);
+  let browser = String(TEXT.unknown);
+  if (firefox) browser = `Firefox ${firefox}`;
+  else if (chrome) browser = `Chrome ${chrome}`;
+  else if (safari) browser = `Safari ${safari}`;
+  const system = version(/(?:iPhone OS|CPU OS) (\d+[_.]\d+)/);
+  if (/iPhone|iPod/.test(userAgent)) return `iPhone · iOS ${system ?? '?'} · ${browser}`;
+  if (/iPad/.test(userAgent)) return `iPad · iOS ${system ?? '?'} · ${browser}`;
+  // iPadOS 13 and later calls itself a Mac.
+  if (/Macintosh/.test(userAgent) && touchPoints > 1) return `iPad · ${browser}`;
+  if (/Android/.test(userAgent)) return `Android ${/Mobile/.test(userAgent) ? 'telefoon' : 'tablet'} · ${browser}`;
+  return `computer · ${browser}`;
+}
+
+/** The ids whose line also says how much they differ from another. */
+const AGAINST = {
+  shadow4: 'busy', shadow1: 'busy', shadow0: 'busy', sharp89: 'busy', sharp79: 'busy', sharp63: 'busy',
+  high: 'busy', low: 'busy', mediump: 'busy', mirror: 'water',
+};
+
+/**
+ * @param {{ version: string, date: string, device: string, gpu: string, screen: number[],
+ *           drawn: number[], hz: number, filter: boolean|null, parallel: boolean,
+ *           first: number, shader: number, drift: number|null,
+ *           real: Record<string, number[]>, cost: Record<string, number[]> }} result
+ *   `real` holds the time from picture to picture, `cost` the time one picture takes.
+ * @returns {string}
+ */
+export function reportText(result) {
+  const yesNo = (value) => (value === null ? TEXT.unknown : value ? TEXT.yes : TEXT.no);
+  const [width, height, ratio] = result.screen;
+  const lines = [
+    `${TEXT.head} · ${result.version} · ${result.date}`,
+    result.device,
+    result.gpu,
+    TEXT.screen(width, height, Math.round(ratio * 100) / 100),
+    TEXT.drawn(result.drawn[0], result.drawn[1], result.hz),
+    TEXT.facts(yesNo(result.filter), yesNo(result.parallel)),
+    TEXT.compile(Math.round(result.first), Math.round(result.shader)),
+    TEXT.real,
+  ];
+  for (const [id, values] of Object.entries(result.real)) {
+    const s = stats(values);
+    lines.push(` ${NAMES[id]} ${s ? both(s) : TEXT.missing}`);
+  }
+  lines.push(TEXT.cost);
+  for (const [id, values] of Object.entries(result.cost)) {
+    const s = stats(values);
+    const base = stats(result.cost[AGAINST[id]] ?? []);
+    const change = s && base ? ` ${percent(s.median, base.median)}` : '';
+    lines.push(` ${NAMES[id]} ${s ? both(s) + change : TEXT.missing}`);
+  }
+  if (result.drift !== null) lines.push(TEXT.drift(percent(result.drift, 1)));
+  return lines.join('\n');
+}

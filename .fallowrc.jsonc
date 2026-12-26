@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  // package.json "exports" makes every file of src/ an entry.
+  "entry": [
+    "gallery/main.js",
+    "vite.config.js",
+    "tests/**/*.{js,mjs}",
+    "tools/**/*.{js,mjs}"
+  ],
+  "ignorePatterns": ["docs/**", "types/**"],
+  "rules": {
+    "circular-dependencies": "error",
+    "unresolved-imports": "error",
+    "unused-files": "warn",
+    "unused-exports": "warn",
+    "unused-class-members": "warn",
+    "unlisted-dependencies": "warn",
+    "unlisted-binaries": "off",
+    "duplicate-exports": "warn"
+  }
+}

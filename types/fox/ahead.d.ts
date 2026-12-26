@@ -1,0 +1,33 @@
+/**
+ * Run `steps` one at a time, then `make` gives him. `make` first does whatever
+ * steps were not run, so a screen that cannot wait any longer just calls it.
+ * Both work once.
+ * @param {{ preset?: import('../look/types.js').QualityPreset, chin?: number, sits?: boolean }} [options]
+ */
+export function createPipAhead({ preset, chin, sits }?: {
+    preset?: import("../look/types.js").QualityPreset;
+    chin?: number;
+    sits?: boolean;
+}): {
+    steps: (() => void)[];
+    make(): {
+        group: any;
+        bones: Record<string, Bone>;
+        readonly pose: string;
+        readonly busy: boolean;
+        readonly landed: number;
+        holds(on: boolean): void;
+        setPose(mood: string | null): void;
+        act(how: "gather" | "leap" | "stand" | null, k?: number): void;
+        turnsTo(next: number): void;
+        perk(): void;
+        hop(height?: number): void;
+        say(seconds: number): void;
+        look(at: [number, number, number] | null): void;
+        setWet(next: number): void;
+        setGuard(ball: import("./moves.js").Guard | null): void;
+        setCalm(next: any): void;
+        update(dt: number): void;
+        dispose(): void;
+    };
+};

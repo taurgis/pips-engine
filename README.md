@@ -2,6 +2,25 @@
 
 The code that the Pip games share. The Pip games are small puzzle games for children of about seven, with no ads and no tracking. A fix made here reaches every game by taking a new version.
 
-It is being set up: see [`docs/plan.md`](docs/plan.md) for what moves in, and in which order.
+For now it holds Pip, the fox who is in the games, and the soft-toy look he is drawn in. What moves in next is in [`docs/plan.md`](docs/plan.md).
 
-MIT, see [`LICENSE`](LICENSE).
+## Use
+```json
+"dependencies": { "pips-engine": "github:taurgis/pips-engine#17ad803aff5afbcbd3e15b42ddffcbca3337f37d" }
+```
+The commit of each version is in [`CHANGELOG.md`](CHANGELOG.md).
+
+```js
+import { createPip } from 'pips-engine/fox/Pip.js';
+import { installToonShading } from 'pips-engine/look/materials.js';
+```
+`three` comes from the game. More in [`docs/how-to.md`](docs/how-to.md).
+
+## Work on it
+```bash
+npm ci
+npm run dev      # the gallery page
+npm run verify   # all checks
+```
+
+MIT, see [`LICENSE`](LICENSE). Parts come from the Pip games, by the same author.

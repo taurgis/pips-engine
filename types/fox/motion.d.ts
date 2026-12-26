@@ -1,0 +1,45 @@
+/** @param {{ seed?: number, side?: number }} [options] */
+export function createMotion({ seed, side }?: {
+    seed?: number;
+    side?: number;
+}): {
+    at: {
+        squash: number;
+    };
+    speed: {};
+    out: {
+        hop: number;
+        fly: number;
+        leap: number;
+        foot: number[];
+        stretch: number;
+        breathe: number;
+        key: number;
+        tail: Float64Array<ArrayBuffer>;
+        lift: Float64Array<ArrayBuffer>;
+    };
+    readonly pose: string;
+    readonly calm: boolean;
+    /** How often he has come down: for a sound or a puff of dust. */
+    readonly landed: number;
+    /**
+     * Moving too fast for a slower picture: a leap, the start of a pose, a calm
+     * fade. Waiting, looking round and a fidget look fine at half rate.
+     */
+    readonly busy: boolean;
+    /** Which way he turns to cheer from now on: see `createPip`. */
+    turnsTo(next: any): void;
+    setPose(next: any): void;
+    /** One hop on the spot, whatever he is doing. */
+    hop(height?: number): void;
+    perk(): void;
+    say(seconds: any): void;
+    /** Look at a side, in radians from straight ahead; null lets him look round again. */
+    look(yaw: any, pitch?: number): void;
+    /** What `point` points at: a direction [x, y, z] of length 1, or null. */
+    aim(way: any): void;
+    /** 0 on land, 1 under water, and anything between. */
+    setWet(next: any): void;
+    setCalm(next: any): void;
+    step(dt: any): void;
+};
