@@ -201,7 +201,7 @@ Judge two seconds of lively pictures, by their mean and by the slowest 5%. A pic
 ### IM5 Sturdier
 - **The picture taken away and given back** (`webglcontextlost`): tried in all five games. All come back by themselves; if not, after 4 s there is a notice with a button. Nothing to do, keep the test.
 - **Safari now and then refuses a sound shader** when linking ("MSL compilation error", seen by others on 26.6). The makers of null3d compile it once more with an extra comment and link again. `watch-shaders` now only tells; let it try that once first.
-- **Burrow has no `watch-shaders`.** L1 has to bring it, otherwise a refused shader stays unseen there.
+- **Burrow has no `watch-shaders`.** L1 has to bring it, otherwise a refused shader stays unseen there. _Since then Burrow has it; 0.4.0 has it in the engine._
 - Done when: a test refuses the first link and sees the figure drawn after the second.
 
 ### IM6 The same movement everywhere

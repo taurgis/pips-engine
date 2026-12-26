@@ -81,7 +81,7 @@ async function play(browser, url, { game, dir, quality, level, save }) {
       for (const [canvas, data] of await canvases(page)) pictures[`${quality} level ${level.id} ${moment} ${canvas}`] = data;
     };
     await keep('start screen');
-    await page.evaluate(() => document.querySelector('[data-key="play"]').click());
+    await page.evaluate(() => { window.__dealAnew(); document.querySelector('[data-key="play"]').click(); });
     await pass(page, LEVEL_MS);
     const title = await page.evaluate(() => window.__pip.level?.() ?? Number(/\d+$/.exec(document.querySelector('.play-top h1')?.textContent ?? '')?.[0]));
     if (title !== level.id) throw new Error(`asked for level ${level.id}, the game is at ${title || 'none'}`);
@@ -89,6 +89,7 @@ async function play(browser, url, { game, dir, quality, level, save }) {
     const session = await context.newCDPSession(page);
     const counts = await cost(page, session);
     const before = await page.evaluate(() => window.__counts.programs);
+    await page.evaluate(() => window.__dealAnew());
     await MOVES[game](page, level, (path) => import(pathToFileURL(join(dir, path))));
     await pass(page, MOVE_MS);
     await keep('moving');

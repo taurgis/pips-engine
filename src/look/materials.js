@@ -6,7 +6,9 @@
  * program; Three.js builds it again when it is next drawn.
  */
 
-import { BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial } from 'three';
+import {
+  BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial, Vector2, Vector4,
+} from 'three';
 
 /** The ground. */
 const FLOOR = 0;
@@ -54,11 +56,10 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 	#endif
 }
 
-void RE_IndirectSpecular_Toon( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {}
-
+// No RE_IndirectSpecular: a toy mirrors no sky. Three.js then leaves that step out, and
+// a change of its arguments cannot break this light.
 #define RE_Direct RE_Direct_Toon
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Toon
-#define RE_IndirectSpecular RE_IndirectSpecular_Toon
 `;
 
 let installed = false;
@@ -67,7 +68,8 @@ let installed = false;
 export function installToonShading() {
   if (installed) return;
   const chunk = ShaderChunk.lights_physical_pars_fragment;
-  if (typeof chunk !== 'string' || !chunk.includes('#define RE_IndirectSpecular')) {
+  // Only a first look for the name this light replaces; whether it compiles, `npm run draw` tells.
+  if (typeof chunk !== 'string' || !chunk.includes('#define RE_Direct')) {
     console.warn('Toon shading skipped: the Three.js light chunk has changed');
     return;
   }
@@ -75,7 +77,18 @@ export function installToonShading() {
   installed = true;
 }
 
-export const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+/**
+ * The matt material that everything starts from. With `finish`, a part of the toon
+ * light for lacquered tin or polished brass, in a program of its own.
+ *
+ * @param {'tin'|'brass'} [finish]
+ */
+export function soft(finish) {
+  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+  if (finish) material.defines.PIP_TIN = '';
+  if (finish === 'brass') material.defines.PIP_BRASS = '';
+  return material;
+}
 
 /** Vertex colours only: the scenery, Pip and every part that keeps its own colour. */
 export const plainMaterial = soft();
@@ -135,6 +148,52 @@ export function inkMaterial(thickness, { foot, floor }) {
     side: BackSide,
     toneMapped: false,
   });
+}
+
+/**
+ * The paint of the scenery behind a board, which can step back: with `sceneryMist`
+ * above 0 it takes the colour of a mist, outside the rectangle of the board. At 0 it
+ * looks exactly as `plainMaterial`. Figures never wear it.
+ */
+export const sceneryMaterial = soft();
+sceneryMaterial.onBeforeCompile = (shader) => {
+  Object.assign(shader.uniforms, sceneryMist);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+uniform vec4 uMist;
+uniform vec4 uMistBox;
+uniform vec2 uMistFade;`)
+    .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+	if ( uMist.a > 0.0 || uMistFade.y > 0.0 ) {
+		vec2 away = max( uMistBox.xy - gl_FragCoord.xy, gl_FragCoord.xy - uMistBox.zw );
+		float out_ = smoothstep( 0.0, uMistFade.x, max( away.x, away.y ) );
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( dot( gl_FragColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ), uMistFade.y * out_ );
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, uMist.rgb, uMist.a * out_ );
+	}`);
+};
+sceneryMaterial.customProgramCacheKey = () => 'pip-scenery';
+
+/** What `sceneryMaterial` reads; `setMist` writes it. */
+export const sceneryMist = {
+  uMist: { value: new Vector4(1, 1, 1, 0) },
+  uMistBox: { value: new Vector4(0, 0, 0, 0) },
+  uMistFade: { value: new Vector2(1, 0) },
+};
+
+/**
+ * @param {Object} [mist] without it, or at `strength` and `grey` 0, the scenery is as it is
+ * @param {string} [mist.color] what the scenery goes towards, as it shows on the screen
+ * @param {number} [mist.strength] 0 to 1
+ * @param {number} [mist.grey] how much of its colour it loses, 0 to 1
+ * @param {number[]} [mist.box] the board, `[left, bottom, right, top]` in pixels of the drawing
+ *   buffer, which stays as it is; without it, everything goes
+ * @param {number} [mist.soft] pixels over which the mist comes up outside the box
+ */
+export function setMist({ color = '#ffffff', strength = 0, grey = 0, box = [0, 0, 0, 0], soft: fade = 1 } = {}) {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255);
+  sceneryMist.uMist.value.set(r, g, b, strength);
+  sceneryMist.uMistBox.value.fromArray(box);
+  sceneryMist.uMistFade.value.set(Math.max(1, fade), grey);
 }
 
 /** Around figures and Pip. The engine hides it on Battery saver. */
