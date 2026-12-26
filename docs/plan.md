@@ -135,6 +135,15 @@ separately since 2026-12-26. They come in as versions of their own, after the pa
 all games. Findings for the fox may land after P3, for light and quality after L1, for saves and offline in an app after D1. What the app needs is in
 "Room for an app" below; read the newest findings about it before S1, L1 and D1 start.
 What was found for shading, reflections, movement, speed and sturdiness, with packages IM1 to IM9, is in [`improvements.md`](improvements.md).
+What the moves have to leave room for, each at its old value, so that no pixel changes yet:
+- **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
+  A quality preset holds a sharpness factor, 1 for now (IM4). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
+  lights is constant. Burrow gets `watch-shaders`, which it lacks.
+- **B2:** Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
+- **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6.
+
+IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. IM7 and IM8 only as far as the owner chooses them.
+IM8 is off in "saver" and in the quiet picture of AX6. IM4 waits for numbers of IM1 from a real device.
 
 **Accessibility** (audit of 2026-12-26, its own plan with packages AX1 to AX8; it lands here as `docs/accessibility.md`). No figure in any game relies on colour alone, so moving
 them unchanged is safe. What touches the engine:
