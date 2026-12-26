@@ -45,7 +45,8 @@ export function createBoardButtons({
   const doc = root.ownerDocument;
   const group = doc.createElement('div');
   group.className = 'board-buttons';
-  group.setAttribute('role', 'group');
+  // A named region and not a plain group: what stands outside every landmark is easy to miss.
+  group.setAttribute('role', 'region');
   group.hidden = true;
   const status = doc.createElement('div');
   status.className = 'board-status';
