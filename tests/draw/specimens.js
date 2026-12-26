@@ -1,5 +1,5 @@
 /**
- * What the drawing test draws: one of each material of the engine (plain,
+ * What the drawing test draws: one of each material of the engine (plain, scenery,
  * instanced, tinted, boned, tin, brass, each with its ink line) and Pip, at the
  * three qualities, with and without a shadow. A part of the engine that draws
  * something new adds its cells here.
@@ -14,7 +14,7 @@ import {
 } from 'three';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
-import { actorInk, plainMaterial, sceneInk, soft as toon, tintedMaterial } from '../../src/look/materials.js';
+import { actorInk, plainMaterial, sceneInk, sceneryMaterial, soft as toon, tintedMaterial } from '../../src/look/materials.js';
 
 export const QUALITIES = ['high', 'balanced', 'saver'];
 /** Every pose at Balanced, which is what the old iPad plays; two at the others. */
@@ -97,10 +97,11 @@ let brass;
 const MATERIALS = {
   plain: (q) => inked(toy(q), plainMaterial),
   scenery: (q) => inked(toy(q), plainMaterial, sceneInk),
+  quiet: (q) => inked(toy(q), sceneryMaterial, sceneInk),
   instanced: (q) => many(toy(q), plainMaterial),
   tinted: (q) => many(toy(q, true), tintedMaterial, TINTS),
   boned,
-  tin: (q) => inked(toy(q), tin ??= finished('PIP_TIN')),
+  tin: (q) => inked(toy(q), tin ??= toon('tin')),
   brass: (q) => inked(toy(q), brass ??= finished('PIP_BRASS')),
 };
 

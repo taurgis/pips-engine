@@ -24,8 +24,12 @@ test('the engine never names a game', () => {
   assert.deepEqual(named, []);
 });
 
+/** These draw on a page, so they have the DOM; nothing else in fox/ and look/ does. */
+const ON_A_PAGE = ['src/look/Engine.js', 'src/look/warm.js'];
+
 test('fox/ and look/ use no DOM, no storage and no Math.random()', () => {
   const wrong = files().filter((file) => /^src\/(fox|look|creatures|world)\//.test(file))
-    .filter((file) => /\b(document|window|navigator|localStorage)\s*[.[]|Math\.random/.test(source(file)));
+    .filter((file) => (ON_A_PAGE.includes(file) ? /\blocalStorage\s*[.[]|Math\.random/ : /\b(document|window|navigator|localStorage)\s*[.[]|Math\.random/)
+      .test(source(file)));
   assert.deepEqual(wrong, []);
 });

@@ -1,0 +1,161 @@
+/**
+ * @file Renderer, scene, camera and lights of a board, at one of three qualities.
+ *
+ * Without a `quality` the engine picks one for the device, steps down once frames
+ * stay slow, and climbs at a level load once they stay fast (`quality.js`). A step
+ * changes resolution, shadows and ink at once; after a step down the detail of the
+ * models follows at the next level, because they read `preset`.
+ *
+ * The shadow map is redrawn with every lively picture, and otherwise only ten
+ * times a second: the scenery never moves and the figures hardly do.
+ */
+
+import {
+  Color, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
+} from 'three';
+import { splitByKind } from './kinds.js';
+import { addLights, useFill } from './lights.js';
+import { actorInk, installToonShading, sceneInk } from './materials.js';
+import { createTicker } from './pace.js';
+import { createAutoQuality, QUALITY } from './quality.js';
+import { warmDraw } from './warm.js';
+import { watchShaders } from './watch-shaders.js';
+
+// On import, as the games did: a shelf that draws before any board has the soft look too.
+installToonShading();
+
+/** How often the shadows follow a figure that breathes. */
+const SHADOW_FPS = 10;
+
+/** What `quality.js` wants to know about this device. @param {any} renderer */
+export function describeDevice(renderer) {
+  const nav = /** @type {any} */ (window.navigator);
+  return {
+    userAgent: nav.userAgent,
+    platform: nav.platform,
+    maxTouchPoints: nav.maxTouchPoints,
+    cores: nav.hardwareConcurrency,
+    memory: nav.deviceMemory,
+    maxTextureSize: renderer.capabilities.maxTextureSize,
+    screenWidth: window.screen.width,
+    screenHeight: window.screen.height,
+    modern: typeof (/** @type {any} */ (Array.prototype).toSorted) === 'function',
+  };
+}
+
+/**
+ * For a while: a canvas that is off the page holds on to its buffers, tens of MB
+ * on a tablet. This gives them back; the next `setSize` asks for them again.
+ *
+ * @param {import('three').WebGLRenderer} renderer
+ */
+export function rest(renderer) {
+  renderer.setSize(1, 1, false);
+}
+
+/**
+ * For good: also gives the WebGL context back, which `dispose` alone does not
+ * promise. The canvas is then of no more use.
+ *
+ * @param {import('three').WebGLRenderer} renderer
+ */
+export function close(renderer) {
+  renderer.dispose();
+  renderer.forceContextLoss();
+}
+
+/**
+ * @typedef {Object} EngineOptions
+ * @property {import('./types.js').QualityPreset} [quality] none: the engine picks
+ * @property {Readonly<Record<import('./types.js').QualityPreset, Readonly<import('./quality.js').Quality>>>} [table] a game's own qualities
+ * @property {import('three').ToneMapping} [tone] the game's curve (`tone.js`)
+ * @property {import('./lights.js').Board} [board] where the sun of the board stands
+ * @property {{ actor: import('three').Material, scene: import('three').Material }} [ink] a game's own ink
+ *   lines, which the quality shows and hides; without it, those of `materials.js`
+ */
+
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {EngineOptions} [options]
+ */
+export function createEngine(canvas, { quality, table = QUALITY, tone, board, ink = { actor: actorInk, scene: sceneInk } } = {}) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  watchShaders(renderer, canvas);
+  splitByKind(renderer);
+  if (tone !== undefined) renderer.toneMapping = tone;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+
+  const scene = new Scene();
+  // A long lens: the board looks almost flat on, and near and far stay alike.
+  const camera = new PerspectiveCamera(22, 1, 1, 200);
+  const sun = addLights(scene, { board });
+  const shadows = createTicker(SHADOW_FPS);
+
+  const auto = createAutoQuality(describeDevice(renderer), quality, table);
+  let width = 1;
+  let height = 1;
+
+  function resize() {
+    width = canvas.clientWidth || window.innerWidth;
+    height = canvas.clientHeight || window.innerHeight;
+    renderer.setPixelRatio(auto.pixelRatio(window.devicePixelRatio, width, height));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  function apply() {
+    const settings = table[auto.preset];
+    // Three.js rebuilds the programs by itself when a light stops casting.
+    sun.castShadow = settings.shadows;
+    if (board) useFill(sun, settings.fill);
+    if (sun.shadow.mapSize.x !== settings.shadowMapSize) {
+      sun.shadow.mapSize.set(settings.shadowMapSize, settings.shadowMapSize);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+    }
+    ink.actor.visible = settings.actorInk;
+    ink.scene.visible = settings.sceneInk;
+    renderer.shadowMap.needsUpdate = true;
+    resize();
+  }
+  apply();
+
+  return {
+    canvas,
+    renderer,
+    scene,
+    camera,
+    get preset() { return auto.preset; },
+    get width() { return width; },
+    get height() { return height; },
+    resize,
+    /** A preset fixes the quality; anything else goes back to automatic. @param {string} [next] */
+    setQuality(next) {
+      auto.choose(next);
+      apply();
+    },
+    /** A level is about to be built: the one moment the quality may go up. */
+    nextLevel() {
+      if (auto.nextLevel()) apply();
+    },
+    /** @param {import('three').ColorRepresentation} color */
+    setBackground(color) {
+      scene.background = new Color(color);
+    },
+    /** Behind the start screen only: what it draws is not seen. @param {object} part in the scene */
+    warm(part) {
+      warmDraw(renderer, scene, camera, part);
+    },
+    render(lively = true) {
+      const now = window.performance.now();
+      if (auto.frame(now, lively)) apply();
+      if (lively || shadows.due(now)) renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+    },
+    dispose: () => renderer.dispose(),
+    close: () => close(renderer),
+  };
+}

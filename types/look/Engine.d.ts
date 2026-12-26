@@ -1,0 +1,86 @@
+/** What `quality.js` wants to know about this device. @param {any} renderer */
+export function describeDevice(renderer: any): {
+    userAgent: any;
+    platform: any;
+    maxTouchPoints: any;
+    cores: any;
+    memory: any;
+    maxTextureSize: any;
+    screenWidth: number;
+    screenHeight: number;
+    modern: boolean;
+};
+/**
+ * For a while: a canvas that is off the page holds on to its buffers, tens of MB
+ * on a tablet. This gives them back; the next `setSize` asks for them again.
+ *
+ * @param {import('three').WebGLRenderer} renderer
+ */
+export function rest(renderer: any): void;
+/**
+ * For good: also gives the WebGL context back, which `dispose` alone does not
+ * promise. The canvas is then of no more use.
+ *
+ * @param {import('three').WebGLRenderer} renderer
+ */
+export function close(renderer: any): void;
+/**
+ * @typedef {Object} EngineOptions
+ * @property {import('./types.js').QualityPreset} [quality] none: the engine picks
+ * @property {Readonly<Record<import('./types.js').QualityPreset, Readonly<import('./quality.js').Quality>>>} [table] a game's own qualities
+ * @property {import('three').ToneMapping} [tone] the game's curve (`tone.js`)
+ * @property {import('./lights.js').Board} [board] where the sun of the board stands
+ * @property {{ actor: import('three').Material, scene: import('three').Material }} [ink] a game's own ink
+ *   lines, which the quality shows and hides; without it, those of `materials.js`
+ */
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {EngineOptions} [options]
+ */
+export function createEngine(canvas: HTMLCanvasElement, { quality, table, tone, board, ink }?: EngineOptions): {
+    canvas: HTMLCanvasElement;
+    renderer: any;
+    scene: any;
+    camera: any;
+    readonly preset: import("./types.js").QualityPreset;
+    readonly width: number;
+    readonly height: number;
+    resize: () => void;
+    /** A preset fixes the quality; anything else goes back to automatic. @param {string} [next] */
+    setQuality(next?: string): void;
+    /** A level is about to be built: the one moment the quality may go up. */
+    nextLevel(): void;
+    /** @param {import('three').ColorRepresentation} color */
+    setBackground(color: any): void;
+    /** Behind the start screen only: what it draws is not seen. @param {object} part in the scene */
+    warm(part: object): void;
+    render(lively?: boolean): void;
+    dispose: () => any;
+    close: () => void;
+};
+export type EngineOptions = {
+    /**
+     * none: the engine picks
+     */
+    quality?: import("./types.js").QualityPreset;
+    /**
+     * a game's own qualities
+     */
+    table?: Readonly<Record<import("./types.js").QualityPreset, Readonly<import("./quality.js").Quality>>>;
+    /**
+     * the game's curve (`tone.js`)
+     */
+    tone?: any;
+    /**
+     * where the sun of the board stands
+     */
+    board?: import("./lights.js").Board;
+    /**
+     * a game's own ink
+     * lines, which the quality shows and hides; without it, those of `materials.js`
+     */
+    ink?: {
+        actor: any;
+        scene: any;
+    };
+};
