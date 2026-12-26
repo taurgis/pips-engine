@@ -11,6 +11,7 @@ No look changes. A game that takes the engine's `materials.js` draws the same; t
 - The toon light no longer replaces `RE_IndirectSpecular`, so it does not hang on Three.js' arguments there.
 - `materials.js`: `soft('tin')` and `soft('brass')`, and `sceneryMaterial` with `setMist` for a "quiet picture", at 0.
 - `shadow.js`: the one place where the sun's shadow lookup can be replaced. Nothing calls it yet.
+
 ## 0.3.2
 
 Commit `b64b3061239f4afa48e60e8555f7683173ae20de`.
