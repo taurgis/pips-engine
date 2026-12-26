@@ -141,11 +141,11 @@ separately since 2026-12-26. They come in as versions of their own, after the pa
 all games. Findings for the fox may land after P3, for light and quality after L1, for saves and offline in an app after D1. What the app needs is in
 "Room for an app" below; read the newest findings about it before S1, L1 and D1 start.
 What was found for shading, reflections, movement, speed and sturdiness, with packages IM1 to IM9, is in [`improvements.md`](improvements.md).
-How the games answer a finger, win and go on, with packages GF1 to GF6 (`src/feel/`, new code, so after no move but B2 and A1 for a part), is in [`game-feel.md`](game-feel.md). Proposed: what is chosen, and when, is decided together with the other reviews of that day.
-What was found for faces, shapes and movement of Pip and the animals, with packages AN1 to AN6, is in [`animals.md`](animals.md). **Not chosen yet: the owner picks from pictures first.** Its list of what the rig has to leave room for counts for A1, A2 and A3 in any case.
+How the games answer a finger, win and go on, with packages GF1 to GF6 (`src/feel/`, new code, so after no move but B2 and A1 for a part), is in [`game-feel.md`](game-feel.md).
+What was found for faces, shapes and movement of Pip and the animals, with packages AN1 to AN6, is in [`animals.md`](animals.md). Its list of what the rig has to leave room for counts for A1, A2 and A3 in any case.
 What was found for speed, memory, tests and Three.js, with **the budget of the old iPad** and packages EN1 to EN5, is in [`research/technique.md`](research/technique.md). They change no look.
 **EN1 (tests that draw, and pictures of boards) comes before L1.** EN2 and EN3 are part of L1, EN4 follows B2, EN5 goes along with A1 and A3. Read its section 1 before proposing anything that covers more than a fifth of the screen.
-What was found for colour, light, places, maps and how alike the games look, with packages LK1 to LK7, is in [`research/visual.md`](research/visual.md). Not chosen yet either.
+What was found for colour, light, places, maps and how alike the games look, with packages LK1 to LK7, is in [`research/visual.md`](research/visual.md).
 **One order for all of these reviews, with their clashes solved, is in section 5c.**
 What the moves have to leave room for, each at its old value, so that no pixel changes yet:
 - **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
@@ -280,6 +280,8 @@ On 2026-12-26 the games were looked at five times, each time with other eyes: ho
 how they answer ([`game-feel.md`](game-feel.md), GF), what a child sees at once ([`research/clarity.md`](research/clarity.md), CL), and how the engine is built ([`research/technique.md`](research/technique.md), EN).
 This puts them in one order. The reports say why and how; **where they differ, this section counts.**
 
+**Chosen by the owner on 2026-12-26, from pictures and films: all of R1 to R9, in this order,** and GF5 at the pace in clash 6. What turns out different from those pictures is shown first.
+
 **What all five say.** The puzzles and places are good. What a child looks at and touches is the weakest part: small, without a face, slow to answer, and no louder than its surroundings. None of it needs a heavier way of drawing.
 
 | Step | What a child sees | Packages, together | Repos | After | Cost of a frame, in software |
@@ -303,7 +305,7 @@ BD1 and BD2 (light tunnels, larger animals in Burrow) are being built already an
 3. *Fresher colours make scenery louder* (LK3 against CL3): never one without the other, so R3 is one version.
 4. *Fireflies changes its look once:* IM7's glass waits for R2. For Starfish, choose IM7's tone curve with R3 on.
 5. *Rings.* Fireflies, Starfish and Penguins use rings to say something. So GF3's ring only comes where a touch has no answer of its own, and never looks like those: thin, short, gone in 0.42 s. What can be moved answers with "give". In calm it only fades.
-6. *Pace* (GF2, GF5). Motion was made slower on the owner's wish, and that holds. Only a second touch of the child speeds something up, over 0.4 to 0.5 s and not 0.25 (in calm as now, at once), and what is new in a level is always shown at its own pace once. Walking faster in Burrow (GF5) is a question of its own.
+6. *Pace* (GF2, GF5). Motion was made slower on the owner's wish, and that holds. Only a second touch of the child speeds something up, over 0.4 to 0.5 s and not 0.25 (in calm as now, at once), and what is new in a level is always shown at its own pace once. Walking faster in Burrow (GF5): the owner chose the middle way, walking 1.4 times as fast, about 4.2 s a push, the push itself as slow as now.
 7. *Triangles* (AN1, AN2, LK5): Pip and the animals first, they are looked at. Scenery gets what is left in the budgets of the tests; budgets are not raised for it.
 8. *Sharper or richer* (LK6): last. First everything above within the time of today, measured on the device. IM4 decides which device may have it.
 9. *Bigger hats and Pip nearer* (CL1, AN): Pip may not cover a penguin; he moves aside on a tablet. Clip limits stay, so hats may end at 1.25.
