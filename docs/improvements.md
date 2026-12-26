@@ -4,7 +4,7 @@ Researched 2026-12-26 on copies of Wind-Ups, Fireflies, Starfish, Penguins and B
 The order in [`plan.md`](plan.md) leads: a part first moves in without a changed pixel, then it is improved here, once for all games. The Android and iPhone app, accessibility and Sunfair are not in here.
 
 **How the numbers were made.** The real games, level 60, 1024x768, quality "balanced", drawn by the processor (SwiftShader) on a cloud machine. They say which part of a frame weighs most
-and which of two shaders is cheaper. **They are not frames per second on an iPad**: a graphics chip divides its time differently. No proposal was tried on a real device. IM1 is there to mend that.
+and which of two shaders is cheaper. **They are not frames per second on an iPad**: a graphics chip divides its time differently. IM1 is there to mend that; its first result is under "On a real device".
 
 ## In short
 
@@ -17,12 +17,62 @@ and which of two shaders is cheaper. **They are not frames per second on an iPad
 | **IM5** | Shader check that tries again, in Burrow too | L1 | no | a rare black or missing figure mends itself | small |
 | **IM6** | Pip's springs in fixed steps, one set of easing sums | A1 | hardly | the same leap on every device | small |
 | **IM7** | Finishes: tin, brass, glass; tone curve per game | L1 | **yes, chosen by the owner** | glass in Fireflies, clear colours in Starfish | small |
-| **IM8** | Reflections in still water | L1, B2 | **yes, chosen by the owner** | water looks like water, in Penguins first | middle: 8–13% of a frame there |
+| **IM8** | Reflections in still water | L1, B2 | **yes, chosen by the owner** | water looks like water, in Penguins first | middle: 8–13% of a frame there in software; a heavier trial cost an old iPad 41% |
 | **IM9** | Three.js 0.188 | IM2, IM3 | must not | stay up to date | middle: it changes the light our look hangs on |
 
 The owner saw pictures of IM7 (glass in Fireflies, clear colours in Starfish) and IM8 (Penguins) on 2026-12-26 and wants all three. Anything beyond those is shown first.
 
 Order: IM1 can start now. After L1: IM2, IM3, IM5, then IM7, IM4, IM8. IM9 last. One at a time, each a version of its own.
+
+## On a real device
+
+First result of the IM1 page, 2026-12-26: an iPad on Safari 15.6.8, landscape. The model was not given; its screen (768x1024 @2) fits an iPad Air 2 or mini 4.
+
+```
+PIPTEST 1 · 0.1.0 · 2026-12-26
+iPad · Safari 15.6.8
+Apple GPU
+scherm 768x1024 @2
+tekent 1326x904 · 30 Hz
+schaduwfilter ja · parallel ja
+eerste beeld 514 ms · shader 73 ms
+in het echt, ms (midden/traagste 5%)
+ gewoon 33/34
+ zuinig 33/34
+per beeld, ms (midden/traagste 5%)
+ leeg 10/11
+ grond 15/16
+ met Pip 19/21
+ druk (basis) 22/24
+ schaduw 4 vast 18/20 -19%
+ schaduw 1 16/19 -26%
+ geen schaduw 12/15 -46%
+ scherpte 89% 15/21 -29%
+ scherpte 79% 16/19 -26%
+ scherpte 63% 12/15 -45%
+ mooi 31/42 +44%
+ zuinig 8.6/12 -60%
+ mediump 19/22 -12%
+ water 22/25
+ water met spiegel 31/37 +41%
+verschil ronde 2 tegen ronde 1: -1%
+```
+
+**How far to trust it.** The screen ran at 30 pictures a second, also in "saver", which needs far less than 33 ms. So something held it there, probably Low Power Mode, and that also slows the chip: the milliseconds may be too high. It has to be measured again without.
+89% sharpness came out cheaper than 79%, so take 2 ms either way. An empty picture already costs 10 ms (clearing, smoothing edges, reading back), so a percentage of a whole line is smaller than the share of the drawing itself.
+
+| For | What it says |
+| --- | --- |
+| IM2 | Worth doing first. The browser can build shaders beside the page (`parallel ja`), one took about 70 ms, the first picture half a second |
+| IM3 | Worth more than in software: four fixed samples save 4 of 22 ms. The shadow is smoothed on 15.6 |
+| IM4 | 63% sharpness saves as much as dropping the shadow. Thresholds still wait for a result at 60 Hz |
+| IM6 | A device at 30 pictures a second is real, and there the leap differs most |
+| IM8 | **9 ms a picture, 41%.** Twelve mirrored toys under full toon light, more than the icebergs of the trial, which was not measured here. Until it is: off on iPadOS 15 and older |
+| IM7, IM5, IM9 | Nothing measured |
+
+Not a package: `mediump` was 12% cheaper here (2 to 4% dearer in software). Look again with the next result. High quality cost 44% more, so old devices keep stopping at balanced. Whether "saver" can have a shadow again is not decided.
+
+The order stays: IM2, IM3, IM5, then IM7, IM4, IM8; IM9 last.
 
 ## Where a frame goes
 
@@ -123,7 +173,7 @@ In the engine: `finish: 'tin' | 'brass' | 'glass'` on a material, as `#ifdef`s i
 ### IM8 Reflections in still water
 What stands at the water is drawn once more upside down, before the rest, only where the water lies in front (`depthFunc: GreaterDepth`, no depth written), half see-through, fading out with depth and with a slight wave. No second picture, no texture.
 Tried in Penguins for the icebergs: 3.4% of the pixels, **+13%, with IM3 +8%**, and Penguins stays far cheaper than the other games. In the trial it uses the full toon light; a small shader without lamps should be cheaper (expected, not measured).
-Off in "saver" and in the calm picture for accessibility; the wave stands still in calm mode. It must never lie where a child looks for a piece. Also possible: the pond and beach of Fireflies.
+Off in "saver", on iPadOS 15 and older (see "On a real device") and in the calm picture for accessibility; the wave stands still in calm mode. It must never lie where a child looks for a piece. Also possible: the pond and beach of Fireflies.
 - To mind: use blending with `transparent: false`, or Three.js draws it over everything else afterwards. Bright crystals need a ceiling on their brightness.
 - `Reflector` and `MeshReflectorMaterial` draw the whole scene a second time: too dear for this.
 
