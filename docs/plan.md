@@ -118,8 +118,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. **P** | engine, 2 games | P3 | no |
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
 | **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |
-| **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes; only if the owner chooses it** |
-| **A5** | One penguin for Penguins and Starfish (5b). **P** | engine, 2 games | A2, A3 | **yes; only if the owner chooses it** |
+| **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes, chosen by the owner on 2026-12-26** |
 | **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. **P** | engine, 5 games | P1 | no |
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
@@ -190,7 +189,7 @@ Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `to
 | **SF5** | `pwa-core`, `install`, `back-navigation`, `crash-reports`, `play-limits`, `loop`, `recovery`. The save stays Sunfair's own: its shape and its pictures in IndexedDB differ | D1 | no |
 
 **Order.** SF1, SF3a, SF3b, SF4a, SF4b, SF2, SF5, each as soon as its engine package is done in the puzzle games: Sunfair is the last to take a package, never the first. One at a time.
-**Not for Sunfair:** P2, P3, A1 to A5, L1, B1, B2, and AX3 as it is. It draws baked pixels with its own WebGL2; its animals are models for the bake. Its poses may come to the engine if a second game wants them.
+**Not for Sunfair:** P2, P3, A1 to A4, L1, B1, B2, and AX3 as it is. It draws baked pixels with its own WebGL2; its animals are models for the bake. Its poses may come to the engine if a second game wants them.
 If B3 finds something for it (how a bird or a butterfly moves), only the sums, as numbers.
 
 **Tried 2026-12-26** in a throwaway copy, SF1 with the prototype package: the seven files of `art/models/pip/fox/` and `geo.js`, `materials.js` go; in come one file of some 10 lines and small changes in `pip.js` and `poses.js`.
@@ -223,8 +222,8 @@ Two draw calls each; 570 to 710 triangles in "saver", 1,000 to 1,260 in "balance
 
 | Animal | Where | What happens |
 | --- | --- | --- |
-| Hedgehog | Burrow (four legs, walks, curls up, rolls), Fireflies (a lump in a nest that sits up), Sunfair, Forts | Burrow's is the one of the engine. Fireflies takes it if the owner chooses A4 |
-| Penguin | Penguins (short flippers, hat and scarf), Starfish (slimmer, long flippers that beat under water), Sunfair | Nearly alike already. Advice: leave both. A5 only if the owner chooses it |
+| Hedgehog | Burrow (four legs, walks, curls up, rolls), Fireflies (a lump in a nest that sits up), Sunfair, Forts | Burrow's is the one of the engine. Fireflies takes it (A4) |
+| Penguin | Penguins (short flippers, hat and scarf), Starfish (slimmer, long flippers that beat under water), Sunfair | Nearly alike already. Both stay as they are: the owner chose so on 2026-12-26 |
 | Otter | Burrow (a river otter), Starfish (a sea otter, on its back with a shell) | Two species. Both stay |
 | Rabbit, mole, mouse, squirrel, owl | Burrow, Sunfair, some in Forts | One in the puzzle games, so nothing to choose there |
 
@@ -263,9 +262,6 @@ engine that no game has.
    Pictures at the size of a phone, old beside new, go to the owner before the merge.
 3. The budget test of the figures stays green, limits untouched.
 4. Not beside another package in Fireflies: ask which one runs there.
-
-**A5, if it is chosen.** Starfish's way out of the porthole, its waddle and its swimming stay; the figure under them becomes that of Penguins without hat, with longer flippers as an argument. It has to keep to `fit` of the porthole and to the clip test of Starfish.
-In Penguins no pixel changes.
 
 **Later changes that meet this:** AX5 makes Burrow's mole and otter stand out from the tunnel. After A3 that is a change in the engine.
 
