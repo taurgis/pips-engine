@@ -31,7 +31,8 @@ function faults(was, is) {
   if (is.cover < EMPTY) return ['nothing is drawn'];
   const wrong = [];
   if (Math.abs(is.cover - was.cover) > Math.max(0.015, was.cover * 0.1)) wrong.push(`covers ${is.cover} of the cell, was ${was.cover}`);
-  if (Math.abs(is.ink - was.ink) > Math.max(40, was.ink * 0.3)) wrong.push(`${is.ink} pixels of ink, was ${was.ink}`);
+  // A line of a pixel or two is counted very differently from browser to browser: only ink that is gone, or twice over, counts.
+  if (Math.abs(is.ink - was.ink) > Math.max(60, was.ink * 0.45)) wrong.push(`${is.ink} pixels of ink, was ${was.ink}`);
   if (was.shade !== undefined && Math.abs(is.shade - was.shade) > Math.max(60, was.shade * 0.35)) wrong.push(`${is.shade} pixels of shadow on the floor, was ${was.shade}`);
   const moved = Math.max(...was.tones.map((part, i) => Math.abs(part - is.tones[i])));
   if (moved > TONE_STEP) wrong.push(`lit differently: ${Math.round(moved * 100)}% of it has another tone`);
