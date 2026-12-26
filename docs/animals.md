@@ -13,7 +13,7 @@ Ordered by what a child would notice.
 | Id | What | After | Look changes | Gain | Cost and risk |
 | --- | --- | --- | --- | --- | --- |
 | **AN1** | Pip gets a painted face and a rounder shape | P3 | **yes** | he laughs, doubts, gets sleepy and blinks like an animal; smooth at any size, in every game | measured in software: +12% of a picture with Pip and a floor; +50 KB. Middle |
-| **AN2** | Animals of one skin, with the same painted eyes | A3 | **yes, Burrow** | no more seams, loose legs and glasses; one family with Pip | measured in software: +20% for four animals close up; about 14 KB an animal. Middle to large |
+| **AN2** | Animals of one skin, with eyes like Pip's own | A3 | **yes, Burrow** | no more seams, loose legs and glasses; one family with Pip | measured in software: +20% for four animals close up; about 14 KB an animal. Middle to large |
 | **AN3** | Loose parts follow, for every animal; IM6 goes along | A1, A3 | a little | ears and tails sway on instead of stopping dead | measured: nothing. Small, but the clip test has to know it |
 | **AN4** | Life while nothing happens, and an answer to a tap | AN1 | **yes** | they breathe, look about, and notice the child | estimated: nothing. Small |
 | **AN5** | Friendly penguins from above | A1 | **yes, Penguins** | the pieces of the board stop frowning | estimated: nothing. Small |
@@ -60,13 +60,15 @@ have large white eyes with a pupil and a light spot, a drawn smile and a round b
 ## The packages
 
 ### AN1 Pip's face
-The face is drawn by his material, per pixel, in the space of his head: eyes with a white rim, pupil and light spots, lids, brows, blush and mouth. The lumps for eye, lid and blush go. What it does are numbers: `lid` left and right, `joy`, `worry`, `wide`, `brow`, `smile`, `mouth` and where he looks.
+The face is drawn by his material, per pixel, in the space of his head: shut and glad eyes, brows, blush and mouth. The lumps for lid and blush go; **his open eyes stay the shapes they are** (see below). What it does are numbers: `lid` left and right, `joy`, `worry`, `wide`, `brow`, `smile`, `mouth` and where he looks.
 It takes the light, the shade and the shadow of the scene like the rest of him, is sharp at any size, and needs no picture to download. One extra draw call: head, muzzle, nose and mouth become a part of the skin with a material of its own.
 - **Blink:** quick shut, slower open, 7 to 9 pictures at 30 a second, and all the way shut. Researchers let people compare blinks; that won.
 - **Faces for the moods he has:** arcs for eyes when he cheers, one brow up when he thinks, lids at half when he is sleepy, wide eyes at a surprise.
 - **Rounder skin,** made by the present tool with other numbers: about 5,600 triangles in "high", 3,200 in "balanced", "saver" as it is.
-- **Eyes stay the size they are now, or nearly.** In a study, children from 4 to 10 leaned away from large heads, and chose wide-set eyes most. So better drawn, not bigger and bigger. The trial was at the upper limit, and the owner found it a little too large.
-  **Chosen on 2026-12-26: 0.78 of the trial, as large as Pip's eyes are now** (`uSize` in `face-paint.js`). The arcs of glad and laughing eyes stay nearly as wide as in the trial. The eyes of Burrow's animals (AN2) take the same care: next to today's, not larger; show them.
+- **His open eyes are the original ones.** The first trial painted them: a dark ring, a brown pupil, two light spots, larger and further apart. The owner found them too large, then their place better in the original, then the original eyes better altogether, and the rest of the new face better than the old one.
+  **Chosen on 2026-12-26: the eyes of today, same shape, size, place and single light spot, only rounder** (`seg: d.eye`). No ring, no second spot, no swelling under them. All else of the new face stays: mouth, brows, blush, ears.
+  How the trial does it now: the whites hang on the bone `lids`, the pupils on `gaze`, and both bones are squashed from the middle of the eye when he shuts them. Under 0.14 they are gone and the painted stroke or arch takes over. Glad eyes are open or an arch, never half shut: that looks sleepy.
+  The eyes of Burrow's animals (AN2) follow this Pip, not the first trial: show them to the owner first.
 - **To mend from the trial:** half-shut must read as sleepy, not cross; the mouth of a yawn sticks out; a faint arc of ink on the chin; small scraps of ink where the legs meet the chest.
 - **To mind:** `skin.material` becomes a list of two. Whoever swaps or clones it (Wind-Ups' key, Starfish' helmet, warm, `dispose`) has to know. `onBeforeCompile` stacks on the toon light, so `customProgramCacheKey` has to name both.
 - Look changes in every game, so one version, one roll-out. Every place where Pip stands gets a picture before and after, also in grey.
@@ -74,7 +76,7 @@ It takes the light, the shade and the shadow of the scene like the rest of him, 
 
 ### AN2 One skin for every animal
 The balls stay the drawing of an animal. A tool joins them to one soft skin, as `tools/pip-fox` does with Pip's: each ball becomes an egg in a field of distances, neighbours run into each other, the weights of the joints are smoothed over the join. The outcome is a file of numbers next to the animal. The gaits, poses and joints stay as they are.
-Eyes come from the material of AN1, simplified, and all animals still share one mesh: four numbers for each animal go in as a uniform.
+The trial paints the eyes in the material, in the style of Pip's first trial. That style is no longer wanted: they take the look of Pip's own eyes (AN1), dark pupil, white rim, one light spot, and are shown first. In the trial all animals still share one mesh: four numbers for each animal go in as a uniform.
 - Tried on eleven of Burrow at 1,300 triangles each, now 570 to 2,430. Twice as many could not be told from it at playing size and cost 9% more.
 - An animal that has to be seen from close by, on a start screen, may take the finer one. "Saver" keeps a coarse one.
 - Say which parts must not run together (`apart`): the front paws of the squirrel grew to its hind feet.

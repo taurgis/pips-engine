@@ -1,13 +1,11 @@
-/** @file Trial: his face is painted on his head by the shader, sharp at every size: eyes, lids, brows, blush, mouth. */
+/** @file Trial: his face is painted on his head by the shader, sharp at every size: shut and glad eyes, brows, blush, mouth. */
 import { MeshStandardMaterial } from 'three';
-import { HEAD_CENTRE, HEAD_SCALE, restJoints } from '../../../src/fox/rig.js';
+import { HEAD_CENTRE, HEAD_SCALE, restJoints } from './rig.js';
 
 const REST = restJoints().head;
 const f = (n) => Number(n).toFixed(5);
 const glsl = /* glsl */`
-uniform vec4 uEye;   // gaze x, gaze y, pupil size, open width
 uniform vec4 uLid;   // left shut, right shut, joy, worry
-uniform float uSize; // of his eyes, 1 in the first trial; the owner chose 0.78
 uniform vec4 uMouth; // smile, open, brow, blush
 varying vec3 vFace;
 float soft( float d ) { float w = max( fwidth( d ), 1e-5 ); return clamp( 0.5 - d / w, 0.0, 1.0 ); }
@@ -17,52 +15,36 @@ vec3 paintFace( vec3 base ) {
 	vec3 dark = vec3( 0.539, 0.102, 0.0091 );
 	// his nose and the inside of his mouth are what they are
 	if ( base.r < 0.2 && base.g < 0.05 ) return base;
+	// so are the whites and the light spots: his open eyes are shapes, not paint
+	if ( base.b > 0.97 ) return base;
 	vec3 p = vFace;
 	float s = p.x < 0.0 ? -1.0 : 1.0;
 	float ax = abs( p.x );
 	vec3 col = base;
 	// Along the round of his head, not straight through it: an eye is as wide from the front as from aside.
-	vec2 e = vec2( ( atan( ax, p.z - 0.03 ) - 0.545 ) * 0.146, p.y - 0.634 );
-	e /= mix( uSize, 1.0, uLid.z * 0.7 );
+	vec2 e = vec2( ( atan( ax, p.z - 0.03 ) - 0.467 ) * 0.146, p.y - 0.625 );
 	if ( p.z > 0.06 && p.y > 0.5 ) {
 		// blush, soft, on the cheek
 		float bl = length( vec2( ( ax - 0.128 ) / 0.036, ( p.y - 0.567 ) / 0.024 ) );
 		col = mix( col, vec3( 1.0, 0.36, 0.27 ), ( 1.0 - smoothstep( 0.45, 1.0, bl ) ) * uMouth.w );
 		float shut = p.x > 0.0 ? uLid.x : uLid.y;
 		float joy = uLid.z;
-		vec2 r = vec2( 0.0455, 0.056 * uEye.w );
-		float eye = oval( e, r );
+		vec2 r = vec2( 0.0455, 0.056 );
 		float k = clamp( e.x / r.x, -1.3, 1.3 );
 		// upper lid: comes down to a soft curve; lower lid: joy pushes it up into an arch
 		float top = mix( r.y * 1.05, -r.y * 0.30, shut ) - mix( 0.0, 0.016, shut ) * ( 1.0 - k * k );
 		top -= ( 1.0 - shut ) * uLid.w * 0.020 * ( k * 0.7 + 0.45 );
 		float low = mix( -r.y * 1.25, r.y * 0.22, joy ) + ( 0.010 + 0.016 * joy ) * ( 1.0 - k * k );
-		float seen = max( eye, max( e.y - top, low - e.y ) );
-		// iris: large and dark, two lights
-		vec2 g = vec2( e.x * s - uEye.x * 0.0135, e.y - uEye.y * 0.0125 + 0.002 );
-		vec3 inside = mix( vec3( 1.0 ), vec3( 0.70, 0.78, 0.88 ), smoothstep( 0.012, 0.0, top - e.y ) * 0.8 );
-		vec2 pr = vec2( 0.0335, 0.0435 ) * uEye.z;
-		float pu = oval( g, pr );
-		vec3 iris = mix( ink, vec3( 0.13, 0.075, 0.05 ), smoothstep( -0.3, -1.0, g.y / pr.y ) );
-		inside = mix( inside, iris, soft( pu ) );
-		inside = mix( inside, vec3( 1.0 ), soft( length( ( g - vec2( 0.0115, 0.0175 ) ) / vec2( 1.0, 1.1 ) ) - 0.0108 ) );
-		inside = mix( inside, vec3( 1.0 ), soft( length( g - vec2( -0.0105, -0.0195 ) ) - 0.0052 ) );
-		// lash line: over the eye, heavier on top; it is all that is left when it is shut
-		float up = clamp( e.y / r.y, 0.0, 1.0 );
-		float ring = eye - mix( 0.0016, 0.0062, up );
-		float shown = 1.0 - step( 0.985, max( shut, joy ) );
-		float lidPart = max( ring, max( e.y - top - 0.0055, low - e.y - 0.004 - 0.004 * joy ) );
-		col = mix( col, ink, soft( lidPart ) * shown );
-		col = mix( col, inside, soft( seen ) * shown );
 		// shut or glad: one curved stroke that tapers to its ends
 		float width = 0.0066 * sqrt( max( 0.0, 1.0 - k * k * 0.82 ) );
 		float edge = joy > shut ? low : top;
-		float much = max( smoothstep( 0.80, 0.97, shut ), smoothstep( 0.80, 0.97, joy ) );
+		float much = max( smoothstep( 0.80, 0.90, shut ), smoothstep( 0.80, 0.90, joy ) );
 		float stroke = max( abs( e.y - edge ) - width, abs( e.x ) - r.x * 1.12 );
 		col = mix( col, ink, soft( stroke ) * much );
 		// brow
 		float tilt = uLid.w * 0.55 - 0.12;
-		vec2 b = vec2( e.x + 0.002, e.y - 0.083 - uMouth.z * 0.016 );
+		// (it keeps its own place, apart from the eyes)
+		vec2 b = vec2( ( atan( ax, p.z - 0.03 ) - 0.545 ) * 0.146 + 0.002, p.y - 0.717 - uMouth.z * 0.016 );
 		b = vec2( b.x, b.y + b.x * tilt + b.x * b.x * 7.0 );
 		col = mix( col, dark, soft( oval( b, vec2( 0.021, 0.0068 ) ) ) * 0.9 );
 	}
@@ -90,8 +72,7 @@ vec3 paintFace( vec3 base ) {
 /** One for each Pip: his own face. */
 export function createFacePaint() {
   const uniforms = {
-    uSize: { value: 0.78 },
-    uEye: { value: { x: 0, y: 0, z: 1, w: 1 } }, uLid: { value: { x: 0, y: 0, z: 0, w: 0 } }, uMouth: { value: { x: 0.5, y: 0, z: 0, w: 0.75 } },
+    uLid: { value: { x: 0, y: 0, z: 0, w: 0 } }, uMouth: { value: { x: 0.5, y: 0, z: 0, w: 0.75 } },
   };
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
   material.onBeforeCompile = (shader) => {
