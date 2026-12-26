@@ -19,7 +19,7 @@ Ordered by what a child would notice.
 | **AN5** | Friendly penguins from above | A1 | **yes, Penguins** | the pieces of the board stop frowning | estimated: nothing. Small |
 | **AN6** | The flat Pip on a button is the same Pip | AN1 | **yes, all games** | one character instead of two | none. Small |
 
-AN1 to AN4 were tried in a copy. The owner chooses from pictures, films and a page to play with before one is built. Of AN5 and AN6 only the fault was seen; there is no trial.
+AN1 to AN4 were tried in a copy. The owner chose all six on 2026-12-26; the order is in section 5c of [`plan.md`](plan.md). Of AN5 and AN6 only the fault was seen; there is no trial.
 
 **A1 is not built yet.** What the rig must leave room for is in "What A1, A2 and A3 have to leave room for". That costs little now and a second round through every figure later.
 

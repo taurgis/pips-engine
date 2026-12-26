@@ -117,6 +117,7 @@ But 1.3 s goes into walking to the mushroom and 0.8 s into walking back.
 
 **Do.** Walk 1.7 times as fast, push exactly as slowly as now. In the trial: 3.8 s. Only the clock changes, no position, so nobody can come closer to anybody.
 Earlier the owner found movement in the games too fast. So this one is shown first, and its legs are looked at: they go 1.7 times as fast too. If that looks hurried, 1.4 gives about 4.2 s.
+**Chosen by the owner on 2026-12-26: 1.4 times, about 4.2 s.** The 4.2 is worked out, not measured.
 
 ## GF6 Notices wait (Forts)
 
