@@ -102,7 +102,7 @@ Rules of the engine:
 2. `npm run try -- all` (made in E0): packs the branch, installs it in a fresh clone of every game that uses the engine, runs that game's `verify`, and compares pictures.
 3. Pull request to the engine's `main`, with a new version: `v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not.
 4. `npm run roll-out` makes the branch with the new commit in each game. One pull request per game, which its own checks and deploy handle as always.
-   A game that must wait stays on its version.
+   A game that must wait stays on its version. **One game goes first**: look at it live, then the others.
 The engine itself was pushed straight to `main` until v0.1.0. From then on by pull request.
 
 ## 5. Packages
@@ -112,6 +112,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | Id | What | Repos | After | Look changes |
 | --- | --- | --- | --- | --- |
 | **E0** | The repository: package, types, tests, lint, licences, CI, CLAUDE.md, how-to, gallery page on Pages, `try` and `roll-out`. `look/geo`, `look/materials`, `fox/` of Fireflies with `extras` and `turnsTo`, `tools/pip-fox` and the fox tests. Starts from the proof. Version v0.1.0 | engine | repo | no |
+| **EN1** | Tests that draw: gallery in Chromium and WebKit, a shader that fails is red, `compare` with boards and counts ([`research/technique.md`](research/technique.md)) | engine | E0 | no |
 | **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. `createFigure` returns `skin` since v0.1.0. **P** | 3 games | E0 | no |
 | **P2** | Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
 | **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
@@ -119,9 +120,10 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
 | **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |
 | **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes, chosen by the owner on 2026-12-26** |
-| **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. **P** | engine, 5 games | P1 | no |
+| **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. With EN2 and EN3. **P** | engine, 5 games | P1, EN1 | no |
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
+| **EN4** | Scenery that stands still is drawn once and kept: Burrow, Wind-Ups, Fireflies ([`research/technique.md`](research/technique.md)). **P** | engine, 3 games | B2 | no |
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
 | **U1** | Base, settings, prompts, languages | engine, 5 games | S1 | no |
@@ -141,17 +143,19 @@ all games. Findings for the fox may land after P3, for light and quality after L
 What was found for shading, reflections, movement, speed and sturdiness, with packages IM1 to IM9, is in [`improvements.md`](improvements.md).
 How the games answer a finger, win and go on, with packages GF1 to GF6 (`src/feel/`, new code, so after no move but B2 and A1 for a part), is in [`game-feel.md`](game-feel.md). Proposed: what is chosen, and when, is decided together with the other reviews of that day.
 What was found for faces, shapes and movement of Pip and the animals, with packages AN1 to AN6, is in [`animals.md`](animals.md). **Not chosen yet: the owner picks from pictures first.** Its list of what the rig has to leave room for counts for A1, A2 and A3 in any case.
+What was found for speed, memory, tests and Three.js, with **the budget of the old iPad** and packages EN1 to EN5, is in [`research/technique.md`](research/technique.md). They change no look.
+**EN1 (tests that draw, and pictures of boards) comes before L1.** EN2 and EN3 are part of L1, EN4 follows B2, EN5 goes along with A1 and A3. Read its section 1 before proposing anything that covers more than a fifth of the screen.
 What was found for colour, light, places, maps and how alike the games look, with packages LK1 to LK7, is in [`research/visual.md`](research/visual.md). Not chosen yet either.
 What the moves have to leave room for, each at its old value, so that no pixel changes yet:
 - **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
-  A quality preset holds a sharpness factor, 1 for now (IM4). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
+  A quality preset holds a sharpness factor, 1 for now (IM4). `plainMaterial` gives one material for each kind of mesh, and the toon light no longer replaces `RE_IndirectSpecular`, or Three.js 0.188 breaks it (EN2). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
   lights is constant. Burrow gets `watch-shaders`, which it lacks.
-- **B2:** Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
+- **B2:** a place says which of its parts stand still (`still`), for EN4. Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
 - **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6.
   A part keeps its drawing beside its triangles, faces are numbers in the pose, and there is one place after the pose where springs can be laid over it ([`animals.md`](animals.md)).
 
-IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. IM7 and IM8 follow: the owner chose them on 2026-12-26.
-IM8 is off in "saver", on iPadOS 15 and older until its real cost there is known, and in the quiet picture of AX6. IM4 waits for numbers of IM1 from a real device at 60 Hz; the first result ran at 30.
+IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. **IM4 is next**, before anything that makes the picture heavier. IM7 and IM8 follow: the owner chose them on 2026-12-26.
+IM8 is off in "saver", on iPadOS 15 and older until its real cost there is known, and in the quiet picture of AX6. IM4 judges against the pace of the screen itself, so it does not wait for a result at 60 Hz; such a result only tunes its numbers.
 
 **Accessibility** (audit of 2026-12-26, its own plan with packages AX1 to AX8; it lands here as `docs/accessibility.md`). No figure in any game relies on colour alone, so moving
 them unchanged is safe. What touches the engine:

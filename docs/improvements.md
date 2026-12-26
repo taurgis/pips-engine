@@ -13,16 +13,17 @@ and which of two shaders is cheaper. **They are not frames per second on an iPad
 | **IM1** | A test page that measures on a real tablet or phone | E0 | no | real numbers for all that follows | small, no game touched |
 | **IM2** | Compile what the board needs first, never while playing | L1 | no | first seconds after Play: longest wait 434–672 ms, about 60 ms when all was ready | small |
 | **IM3** | Shadow with four fixed samples instead of five that jump about | L1 | hardly: 0.05–0.54% of the pixels, along the edge of a shadow | 7–15% of a frame | small |
-| **IM4** | A little less sharp before shadow and ink line go | L1, IM1 | only on a device that is too slow, and nicer than now | 17–30% of a frame per step | middle: thresholds need IM1 |
+| **IM4** | A little less sharp before shadow and ink line go | IM3 | only on a device that is too slow, and nicer than now | 17–30% of a frame per step | middle |
 | **IM5** | Shader check that tries again, in Burrow too | L1 | no | a rare black or missing figure mends itself | small |
 | **IM6** | Pip's springs in fixed steps, one set of easing sums | A1 | hardly | the same leap on every device | small |
 | **IM7** | Finishes: tin, brass, glass; tone curve per game | L1 | **yes, chosen by the owner** | glass in Fireflies, clear colours in Starfish | small |
 | **IM8** | Reflections in still water | L1, B2 | **yes, chosen by the owner** | water looks like water, in Penguins first | middle: 8–13% of a frame there in software; a heavier trial cost an old iPad 41% |
-| **IM9** | Three.js 0.188 | IM2, IM3 | must not | stay up to date | middle: it changes the light our look hangs on |
+| **IM9** | Three.js 0.188 | IM2, IM3, EN2 | must not | stay up to date | without EN2 no figure is drawn at all; with it small |
 
 The owner saw pictures of IM7 (glass in Fireflies, clear colours in Starfish) and IM8 (Penguins) on 2026-12-26 and wants all three. Anything beyond those is shown first.
 
-Order: IM1 can start now. After L1: IM2, IM3, IM5, then IM7, IM4, IM8. IM9 last. One at a time, each a version of its own.
+Order: IM1 is done. After L1: IM2, IM3, IM5, then **IM4**, IM7, IM8. IM9 last. One at a time, each a version of its own.
+IM4 moved forward on 2026-12-26: why, and how much room the old iPad has, is in [`research/technique.md`](research/technique.md).
 
 ## On a real device
 
@@ -65,14 +66,14 @@ verschil ronde 2 tegen ronde 1: -1%
 | --- | --- |
 | IM2 | Worth doing first. The browser can build shaders beside the page (`parallel ja`), one took about 70 ms, the first picture half a second |
 | IM3 | Worth more than in software: four fixed samples save 4 of 22 ms. The shadow is smoothed on 15.6 |
-| IM4 | 63% sharpness saves as much as dropping the shadow. Thresholds still wait for a result at 60 Hz |
+| IM4 | 63% sharpness saves as much as dropping the shadow. Judged against the pace of the screen it need not wait for a result at 60 Hz |
 | IM6 | A device at 30 pictures a second is real, and there the leap differs most |
 | IM8 | **9 ms a picture, 41%.** Twelve mirrored toys under full toon light, more than the icebergs of the trial, which was not measured here. Until it is: off on iPadOS 15 and older |
 | IM7, IM5, IM9 | Nothing measured |
 
 Not a package: `mediump` was 12% cheaper here (2 to 4% dearer in software). Look again with the next result. High quality cost 44% more, so old devices keep stopping at balanced. Whether "saver" can have a shadow again is not decided.
 
-The order stays: IM2, IM3, IM5, then IM7, IM4, IM8; IM9 last.
+The order after this result stayed the same; later that day IM4 went before IM7 (see "In short").
 
 ## Where a frame goes
 
@@ -144,6 +145,7 @@ Now a slow device drops from "balanced" to "saver" in one go: shadow and ink lin
 At ×0.79 the difference is hard to find; the icons on the lanterns stay readable. At ×0.63 edges turn soft, still with shadow and ink.
 - Steps: full, ×0.89, ×0.79, ×0.63, and only then "saver". Change the size between levels or at rest, or draw into a part of the canvas and stretch it as `model-viewer` does: making a new buffer gives a hitch.
 - Judge against the pace of the screen, not against fixed 57, 50 and 26 frames a second: Low Power Mode gives 30, and some home-screen apps on iOS 26 give 120.
+- Now `createFrameWatch` does nothing between 26 and 57 pictures a second, which is just where the old iPad is. A screen of 120 Hz is drawn at 60 at most.
 - Look at the slowest 5%, not only at the mean. A step up that failed stays closed until the game starts again.
 - Done when: the present tests of the watch still hold, with new ones for 30, 60 and 120 pace and for no flipping to and fro.
 
@@ -179,7 +181,8 @@ Off in "saver", on iPadOS 15 and older (see "On a real device") and in the calm 
 - `Reflector` and `MeshReflectorMaterial` draw the whole scene a second time: too dear for this.
 
 ### IM9 Three.js 0.188
-Released 2026-12-21. `compileAsync` was rewritten (good for IM2); hemisphere light and `MeshStandardMaterial` changed too, and our toon light hangs on exactly those chunks (the shader id is `physical`, not `standard`).
+Released 2026-12-21. Tried the same day as this was written: `RE_IndirectSpecular_Physical` lost an argument, so **our toon light no longer compiles and every figure disappears**, while all tests stay green.
+Without our own `RE_IndirectSpecular` (EN2) 0 of 120 pictures of Pip differ between 0.187 and 0.188. Boards were not compared. The new `compileAsync`, first named here as good for IM2, is only in the WebGPU renderer, which we do not use.
 Upgrade in one version of its own, with `npm run compare` for every game. Different pixels: find out why first. No hurry.
 
 ## Public projects
