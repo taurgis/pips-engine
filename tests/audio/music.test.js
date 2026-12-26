@@ -9,7 +9,7 @@ import { MusicEngine } from '../../src/audio/music/engine.js';
 import { createBank, notesFor } from '../../src/audio/music/bank.js';
 import { renderNote } from '../../src/audio/music/instruments.js';
 import { createSequencer, advanceSequencer, stepSecondsFor, VoiceBudget } from '../../src/audio/music/sequencer.js';
-import { generateImpulse } from '../../src/audio/music/reverb.js';
+import { createReverb, generateImpulse } from '../../src/audio/music/reverb.js';
 import { mode } from '../../src/audio/music/partials.js';
 import { buildGraph, busGains, mergeVolumes } from '../../src/audio/mixer.js';
 import { FakeContext } from '../helpers/fake-audio.js';
@@ -278,6 +278,15 @@ test('voices are capped, the room is deterministic and the graph ends in the spe
   assert.ok(budget.acquire(0.5, 1, true));
   assert.ok(budget.acquire(2, 3), 'finished voices are released');
   assert.deepEqual(generateImpulse(4000, 0.2, 3), generateImpulse(4000, 0.2, 3));
+  const made = [new Float32Array(800), new Float32Array(800)];
+  createReverb({
+    sampleRate: 4000,
+    createConvolver: () => ({ connect() {}, buffer: null }),
+    createGain: () => ({ connect() {} }),
+    createBuffer: () => ({ getChannelData: (c) => made[c] }),
+  }, { seconds: 0.2, seed: 3 });
+  const written = generateImpulse(4000, 0.2, 3);
+  assert.ok(made.every((side, c) => side.every((x, n) => x === written[c][n])), 'and is what the room plays');
   const ctx = new FakeContext({ sampleRate: 8000 });
   buildGraph(ctx);
   assert.equal(ctx.destination.inputs.length, 1);

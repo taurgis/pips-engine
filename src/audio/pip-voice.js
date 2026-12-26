@@ -37,7 +37,7 @@ export function pipMoodFor(text, gameMood = 'auto') {
 }
 
 /** Semitone offset of the pitch contour at progress p in [0,1]. */
-function contourSemitones(mood, p) {
+export function contourSemitones(mood, p) {
   if (mood === 'ask') return p < 0.55 ? -0.5 * p : -0.3 + ((p - 0.55) / 0.45) ** 1.5 * 8.5;
   if (mood === 'cheer') return 2.5 + 2.5 * Math.sin(p * Math.PI * 5) * (1 - 0.35 * p) + 3 * p;
   if (mood === 'oops') return p < 0.5 ? 2 - 2 * p : -2 - 3 * (p - 0.5);

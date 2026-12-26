@@ -2,6 +2,14 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.3.1
+
+No look changes, and nothing sounds different.
+
+- `audio/read-aloud.js`: `speak` of `createReader` takes `onEnd` and `onUnavailable` and says whether the line was taken, so a game with its own music can use the reader.
+- `generateImpulse` gives the room as `createReverb` plays it, with the two ears alike in part; what is heard is as before.
+- `RESYNC_AFTER_S` (sequencer), `contourSemitones` (Pip's voice) and `LineReader` are exported, for the checks a game keeps on them.
+
 ## 0.3.0
 
 No look changes, and nothing sounds different.

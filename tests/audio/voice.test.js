@@ -1,10 +1,17 @@
 /** Pip's chirps and the device voice. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planPipLine, pipMoodFor, PipVoiceGate, playPipPlan, MAX_SYLLABLES, MIN_GAP_S } from '../../src/audio/pip-voice.js';
+import { planPipLine, pipMoodFor, PipVoiceGate, playPipPlan, MAX_SYLLABLES, MIN_GAP_S, contourSemitones } from '../../src/audio/pip-voice.js';
 import { createReader, pickVoice, watchdogDelayMs, READ_RATE } from '../../src/audio/read-aloud.js';
 import { speechBus } from '../../src/audio/speech-bus.js';
 import { FakeContext } from '../helpers/fake-audio.js';
+
+test('the contour: a question rises, a cheer bounces, a statement falls', () => {
+  assert.ok(contourSemitones('ask', 1) > contourSemitones('ask', 0.5) + 5);
+  assert.ok(contourSemitones('calm', 1) < contourSemitones('calm', 0));
+  const bounce = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((p) => contourSemitones('cheer', p));
+  assert.ok(Math.max(...bounce) > bounce[0] + 1);
+});
 
 test('the same line always sounds the same, and its length follows the text', () => {
   assert.deepEqual(planPipLine('Kijk goed.', 'talk'), planPipLine('Kijk goed.', 'talk'));
@@ -107,6 +114,27 @@ test('the reader: hidden without a voice, off when turned off, one line at a tim
   reader.speak('Nee.');
   assert.equal(synth.spoken.length, 2);
   unsubscribe();
+});
+
+test('the reader says whether it took a line, and how that line went', () => {
+  const { synth, timers, env } = fakeSpeech([xander]);
+  let enabled = true;
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => enabled }, env);
+  const heard = [];
+  const hooks = { onEnd: () => heard.push('end'), onUnavailable: () => heard.push('unavailable') };
+  assert.equal(reader.speak('Een.', hooks), true);
+  synth.spoken[0].onend();
+  assert.equal(reader.speak('Twee.', hooks), true);
+  reader.stop();
+  synth.spoken[1].onend();
+  assert.deepEqual(heard, ['end'], 'a stopped line calls nothing');
+  enabled = false;
+  assert.equal(reader.speak('Drie.', hooks), false);
+  enabled = true;
+  synth.getVoices = () => [];
+  assert.equal(reader.speak('Vier.', hooks), true, 'queued until the voices are there');
+  timers.at(-1)();
+  assert.deepEqual(heard, ['end', 'unavailable']);
 });
 
 const online = { name: 'Online', lang: 'nl-NL', localService: false };
