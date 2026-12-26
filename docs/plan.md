@@ -141,6 +141,7 @@ all games. Findings for the fox may land after P3, for light and quality after L
 What was found for shading, reflections, movement, speed and sturdiness, with packages IM1 to IM9, is in [`improvements.md`](improvements.md).
 How the games answer a finger, win and go on, with packages GF1 to GF6 (`src/feel/`, new code, so after no move but B2 and A1 for a part), is in [`game-feel.md`](game-feel.md). Proposed: what is chosen, and when, is decided together with the other reviews of that day.
 What was found for faces, shapes and movement of Pip and the animals, with packages AN1 to AN6, is in [`animals.md`](animals.md). **Not chosen yet: the owner picks from pictures first.** Its list of what the rig has to leave room for counts for A1, A2 and A3 in any case.
+What was found for colour, light, places, maps and how alike the games look, with packages LK1 to LK7, is in [`research/visual.md`](research/visual.md). Not chosen yet either.
 What the moves have to leave room for, each at its old value, so that no pixel changes yet:
 - **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
   A quality preset holds a sharpness factor, 1 for now (IM4). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
