@@ -8,6 +8,7 @@ import {
   PerspectiveCamera, PlaneGeometry, Scene, ShaderChunk, WebGLRenderer,
 } from 'three';
 import { paintAll } from '../../src/look/geo.js';
+import { splitByKind } from '../../src/look/kinds.js';
 import { actorInk, installToonShading, plainMaterial } from '../../src/look/materials.js';
 import { cells } from './specimens.js';
 
@@ -92,6 +93,8 @@ function draw(broken) {
   }
   installToonShading();
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  // As a game's board does: each kind of mesh draws with a twin of its material.
+  splitByKind(renderer);
   renderer.setSize(SIZE, SIZE);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;

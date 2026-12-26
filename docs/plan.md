@@ -120,7 +120,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
 | **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |
 | **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes, chosen by the owner on 2026-12-26** |
-| **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. With EN2 and EN3. **P** | engine, 5 games | P1, EN1 | no |
+| **L1** | **Engine part done 2026-12-26** ([`progress/L1.md`](progress/L1.md)); the games take it next. Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. With EN2 and EN3. **P** | engine, 5 games | P1, EN1 | no |
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
 | **EN4** | Scenery that stands still is drawn once and kept. **Not now:** on the old iPad it gave no more than IM3 alone ([`research/technique.md`](research/technique.md)) | engine, Burrow | a trial there | no |

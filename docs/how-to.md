@@ -7,6 +7,7 @@
 | Pip: figure, poses, moods, moves, steps | `src/fox/` | `tests/fox/`; look at him in the gallery |
 | His skin as numbers | `tools/pip-fox/`, then `npm run pip` (writes `src/fox/data.js` and the types) | `tests/fox/fox.test.js` fails when `data.js` is older than the shapes |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
+| Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
@@ -121,6 +122,24 @@ Steps 1 to 4 above, and then:
 
 `audio.close()` stops every sound and closes the context, for a game that can be left (an app). `reader.close()` does the same for reading aloud.
 
+## A game takes its board from the engine
+What is a game's own stays in the game and goes in as arguments. Its `render/engine/` files become a few lines each.
+
+| The game has | From the engine | What the game gives |
+| --- | --- | --- |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality, table, tone, board, ink })`, `describeDevice` | its tone, where its sun stands, its ink lines; `table` only if its qualities differ |
+| `render/engine/lights.js` | `addLights(scene, { board })`, `useFill` | `board`: `{ at, to, left, right, top, bottom }` of the sun; none for a card or a shelf |
+| `render/engine/tone.js` | `toneCurve(curve)`, `FILM` | `FILM`, or a curve of its own |
+| `render/engine/quality.js` | everything; `qualityTable(changes)` | what differs from the three qualities |
+| `render/engine/warm.js`, `app/warm-up.js` | `warmDraw`, `createWarmUp` | the steps |
+| `render/engine/watch-shaders.js`, `shared/pace.js` | `watchShaders`; `createPace`, `createTicker` | nothing; delete the file if nothing imports it |
+| `render/engine/materials.js` | `pips-engine/look/materials.js` | what only it has |
+
+- **A canvas that is off the screen:** call `rest(renderer)` when a level is up, and size it again on the way back. It gives back tens of MB on a tablet. `close(renderer)` is for good.
+- **A warm-up:** `stop()` ends it, and a later `start()` does nothing, as before. `resume()` goes on where it stopped; `first(steps)` puts steps ahead of the rest.
+- **The toon light** is installed when `look/Engine.js` is imported, so a game that takes the engine's board takes the engine's materials with it.
+- **Tests of what moved** leave the game too.
+
 ## A game puts buttons over its board
 A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui/board-buttons/` lays a real, named button over every place that can be tapped. Nobody sees them and a finger goes through them.
 
@@ -148,5 +167,8 @@ A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui
 - `three` is a peer dependency at the games' exact version. A second copy breaks `instanceof` and doubles the download.
 - `types/` is kept in git, because nothing is built when a game installs the engine. TypeScript reads no exports through `export *` from plain JavaScript in `node_modules` without it.
 - `sideEffects` names the CSS files, or a game's build drops them.
+
+- Three.js draws in the order materials were made. A game's own ink line is made after its other materials, and `compare` shows it when not.
+- Three.js takes the name of every object from `Math.random()`. `compare` deals the chance anew before the move, so one material more in the engine does not move the dust of a game.
 
 More traps of the move are in [`plan.md`](plan.md) section 6.

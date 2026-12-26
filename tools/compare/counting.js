@@ -6,6 +6,9 @@
  */
 export function counting({ key, save }) {
   let seed = 20261;
+  // Three.js draws from the same chance for the name of every object, so one material more in the
+  // engine would move every blink and all the dust after it. boards.mjs deals anew at Play and at the move.
+  window.__dealAnew = () => { seed = 20261; };
   Math.random = () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);

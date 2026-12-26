@@ -162,10 +162,12 @@ Ranked by what they give. **None of them changes a look** except where it says s
 - Leave out `RE_IndirectSpecular_Toon` and its `#define`. The guard compiles instead of searching for a name: EN1 does that.
 - `plainMaterial` becomes a function that gives one material for each kind (`plain`, `instanced`, `boned`), made when asked for. Whoever compares with `=== plainMaterial` has to know: search for it in the games.
 - Done when: no picture differs, and setting a program anew happens at most twice a picture, counted.
+- **Done 2026-12-26** in 0.4.0, another way: a twin of the material for each kind, only for the draw, so no game changes a call ([`../progress/L1.md`](../progress/L1.md)).
 
 ### EN3 Give the memory back (part of L1)
 - Leaving the start screen, the shelf, the pool or the hill: `renderer.setSize(1, 1, false)`. Coming back asks for the size again. `close()` of L1 is for good; this is for a while.
 - The shadow map without its colour part (4 MB) only if Three.js allows it without tricks.
+- 0.4.0 has `rest(renderer)`; a game calls it when it takes L1. The colour part of the shadow map was not looked at.
 - Done when: during a level there is one large canvas, counted in all five games, and the start screen is the same after coming back, also after turning the tablet meanwhile.
 
 ### EN4 Kept scenery

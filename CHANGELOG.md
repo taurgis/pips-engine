@@ -2,7 +2,19 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.4.0
+
+No look changes. A game that takes the engine's `materials.js` draws the same; the rest is new and for a game to take up ([`docs/how-to.md`](docs/how-to.md), "A game takes its board from the engine").
+
+- `look/`: the board itself. `Engine.js` (renderer, scene, camera, `rest` and `close`), `lights.js`, `tone.js`, `quality.js` (with a sharpness factor, 1 for now), `warm.js`, `watch-shaders.js` and `pace.js`.
+- One material for each kind of mesh, only for the draw (`kinds.js`): Three.js no longer works out the program again several times a picture. No mesh changes and no draw order changes.
+- The toon light no longer replaces `RE_IndirectSpecular`, so it does not hang on Three.js' arguments there.
+- `materials.js`: `soft('tin')` and `soft('brass')`, and `sceneryMaterial` with `setMist` for a "quiet picture", at 0.
+- `shadow.js`: the one place where the sun's shadow lookup can be replaced. Nothing calls it yet.
+
 ## 0.3.2
+
+Commit `b64b3061239f4afa48e60e8555f7683173ae20de`.
 
 No look changes, and nothing sounds different.
 
