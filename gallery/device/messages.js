@@ -25,6 +25,7 @@ export const TEXT = Object.freeze({
   drift: (percent) => `verschil ronde 2 tegen ronde 1: ${percent}`,
   work: (middle, slow, turn) => `rekenwerk ${middle}/${slow} ms · scherpte wisselen ${turn} ms`,
   piles: 'beelden na elkaar, zonder wachten: ms samen',
+  again: (time) => ` daarna weer 1x ${time}`,
   missing: 'niet gemeten',
 });
 
@@ -54,5 +55,6 @@ export const NAMES = Object.freeze({
   pips: '8x Pip',
   paper: 'grond met papier',
   veil: 'waas over alles',
+  four: 'grond schaduw 4 vast',
   kept: 'grond bewaard',
 });

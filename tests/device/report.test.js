@@ -58,12 +58,13 @@ test('the second result is short enough to send too', () => {
   for (const { id } of SECOND) assert.ok(NAMES[id], `no name for ${id}`);
   const text = reportSecond({
     version: '0.1.0', date: '2026-01-01', device: deviceName(IPHONE, 5), gpu: 'Apple GPU', screen: [375, 667, 2], drawn: [750, 1334],
-    hz: 60, work: { median: 12.34, slow: 123.4 }, turn: 123.4, piles: [[1, 133], [2, 133], [3, 133], [4, 133], [6, 333]], drift: 1.04, cost,
+    hz: 60, work: { median: 12.34, slow: 123.4 }, turn: 123.4, piles: [[1, 133], [2, 133], [3, 133], [4, 133], [6, 333]], again: 133, drift: 1.04, cost,
   });
   const lines = text.split('\n');
   assert.ok(lines.length <= 30, `${lines.length} lines`);
   assert.ok(lines.every((line) => line.length <= 48), lines.find((line) => line.length > 48));
   assert.ok(text.includes(' 1x 133 · 2x 133'));
+  assert.ok(text.includes(' daarna weer 1x 133'));
   assert.ok(text.includes(' 4x driehoeken 130/150 0%'));
 });
 
