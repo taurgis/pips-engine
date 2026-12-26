@@ -19,6 +19,13 @@ export function bowing(): Sheet;
 /** Down on his belly, his chin just over his front paws and his tail round to his nose.
  *  @param {number} [doze] 0: head up, 1: on his paws @returns {Sheet} */
 export function lying(doze?: number): Sheet;
+/** At the end of the push: his hind legs drawn out straight, up on his toes, his front paws hanging
+ *  from folded wrists. @param {number} low how far his hind paws are asked under the floor, for a leap
+ *  that lifts him while he still stands on them */
+export function pushing(low?: number): import("./sheet.js").Sheet;
+/** Coming down: his front legs reach for the ground, one a little before the other, his haunches
+ *  high behind them and his tail up to keep his balance. */
+export function diving(): import("./sheet.js").Sheet;
 /** Gathered: he sinks onto his haunches, and drives himself up from them again. @param {number} k */
 export function gathering(k: number): import("./sheet.js").Sheet;
 /**
@@ -46,6 +53,8 @@ export function grounded(s: Sheet): import("./sheet.js").Sheet;
 /** Sitting with both front paws up it comes round in front of his hind feet, or his underside
  *  would show there as a bare band. */
 export const TAIL_WRAP: readonly number[][];
+/** Straight out behind him at the top of a leap. */
+export const TAIL_FLY: number[][];
 export function springing(k: number): import("./sheet.js").Sheet;
 export function leaping(k: number): Sheet;
 export type Sheet = import("./sheet.js").Sheet;

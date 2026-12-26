@@ -20,3 +20,12 @@ export const SPRINGS = {
   tailX: [2.4, 0.4], tailY: [2.2, 0.4], tailTwist: [14, 0.8],
   keySpeed: [0.7, 1],
 };
+
+/** Chance that is the same each time, for when he blinks and looks round. @param {number} seed */
+export function dice(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}

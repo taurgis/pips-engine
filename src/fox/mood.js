@@ -135,20 +135,21 @@ export function resting(/** @type {any} */ { at, out }, low = 0) {
 /**
  * His mood laid over a sheet, and what it asks of his face.
  * @param {Sheet} s @param {any} motion of motion.js
- * @param {{ air?: number, back?: number, tucked?: number, down?: number, low?: number }} how each 0 to 1:
+ * @param {{ air?: number, back?: number, tucked?: number, joy?: number, down?: number, low?: number }} how each 0 to 1:
  *   how much he is off the ground and how far he is coming down again; how far he looks back at the
  *   child while his body points; how far his front paws stay under what is round his head (`Guard`);
- *   and how much of a roof is over him, under which he keeps himself small
+ *   how far his hop is the one of joy under it (a swimmer has none); and how much of a roof is over
+ *   him, under which he keeps himself small
  * @returns {{ sheet: Sheet, face: import('./figure.js').Face }}
  */
-export function mood(s, motion, { air = 0, back = 0, tucked = 0, down = 0, low = 0 }) {
+export function mood(s, motion, { air = 0, back = 0, tucked = 0, joy = tucked, down = 0, low = 0 }) {
   const { at, out } = motion;
   // A hop or a leap of his mood: all four paws leave the floor.
-  const sheet = air > 0 ? mix(s, { ...inAir(out.fly, tucked, down), turn: s.turn, hw: s.hw }, air) : { ...s };
+  const sheet = air > 0 ? mix(s, { ...inAir(out.fly, joy, down), turn: s.turn, hw: s.hw }, air) : { ...s };
   const room = 1 - 0.85 * low;
   reach(sheet, motion, 'L', tucked, room);
   reach(sheet, motion, 'R', tucked, room);
-  const hop = out.hop * lerp(HOP, LEAP, air * (1 - tucked)) * lerp(1, 0.18, low);
+  const hop = out.hop * lerp(HOP, LEAP, air * (1 - joy)) * lerp(1, 0.18, low);
   // Only what sits or hops bobs: on his four paws it would push his chest into the floor.
   const bob = clamp(at.hipsY, -0.06, 0.02) * clamp(s.free + air, 0, 1) * room;
   for (const key of BODY) sheet[key] += hop + bob;

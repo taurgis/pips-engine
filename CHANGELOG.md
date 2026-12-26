@@ -2,7 +2,16 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.3.2
+
+No look changes, and nothing moves differently.
+
+- `fox/swim.js`: Pip swims. With `createPip({ swim: SWIM })` he cheers under water by swimming a round, and with something round his head (`setGuard`) he only bobs when he hops. Without it everything is as before.
+- `npm run compare` also draws a Pip that knows the water under it, and with the water on its way.
+
 ## 0.3.1
+
+Commit `4ec728d04c4507f41caf5dae3d13c77564910d74`.
 
 No look changes, and nothing sounds different.
 
@@ -11,6 +20,8 @@ No look changes, and nothing sounds different.
 - `RESYNC_AFTER_S` (sequencer), `contourSemitones` (Pip's voice) and `LineReader` are exported, for the checks a game keeps on them.
 
 ## 0.3.0
+
+Commit `ca8a3c6a10be860a91b27063663ee64af24c0895`.
 
 No look changes, and nothing sounds different.
 

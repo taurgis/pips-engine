@@ -6,16 +6,18 @@ export function resting({ at, out }: any, low?: number): import("./sheet.js").Sh
 /**
  * His mood laid over a sheet, and what it asks of his face.
  * @param {Sheet} s @param {any} motion of motion.js
- * @param {{ air?: number, back?: number, tucked?: number, down?: number, low?: number }} how each 0 to 1:
+ * @param {{ air?: number, back?: number, tucked?: number, joy?: number, down?: number, low?: number }} how each 0 to 1:
  *   how much he is off the ground and how far he is coming down again; how far he looks back at the
  *   child while his body points; how far his front paws stay under what is round his head (`Guard`);
- *   and how much of a roof is over him, under which he keeps himself small
+ *   how far his hop is the one of joy under it (a swimmer has none); and how much of a roof is over
+ *   him, under which he keeps himself small
  * @returns {{ sheet: Sheet, face: import('./figure.js').Face }}
  */
-export function mood(s: Sheet, motion: any, { air, back, tucked, down, low }: {
+export function mood(s: Sheet, motion: any, { air, back, tucked, joy, down, low }: {
     air?: number;
     back?: number;
     tucked?: number;
+    joy?: number;
     down?: number;
     low?: number;
 }): {
