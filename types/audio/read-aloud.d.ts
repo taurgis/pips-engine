@@ -7,7 +7,9 @@ export function watchdogDelayMs(text: any, rate?: number): number;
 export function pickVoice(voices: any, locale: any): any;
 /**
  * The game's reader. `speak` must be called inside the tap (iOS). While a line
- * is read, the music steps back (sound.js listens on the speech bus).
+ * is read, the music steps back (sound.js listens on the speech bus). A game
+ * with music of its own hears how a line goes by the hooks of `speak`, which
+ * says whether the line was taken; a line that is stopped calls neither.
  *
  * @param {{ getLocale(): string, isEnabled(): boolean, isMuted?(): boolean }} options `isEnabled` is the
  *   switch for reading aloud, `isMuted` the one for all sound
@@ -27,35 +29,6 @@ export const READ_RATE: 0.85;
  * What speaks for the reader: one line at a time. `speak` says whether the line
  * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
  * be read after all.
- */
-export type Lines = {
-    canSpeak(locale: string): boolean;
-    speak(text: string, locale: string, hooks?: {
-        onEnd?: () => void;
-        onUnavailable?: () => void;
-    }): boolean;
-    cancel(): void;
-    dispose?(): void;
-    voiceListeners: Set<() => void>;
-};
-/**
- * What speaks for the reader: one line at a time. `speak` says whether the line
- * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
- * be read after all.
- */
-export type Reader = {
-    canSpeak(): boolean;
-    silenced(): boolean;
-    hasVoice(): boolean;
-    onVoices(listener: () => void): void;
-    speak(text: string): void;
-    stop(): void;
-    close(): void;
-};
-/**
- * What speaks for the reader: one line at a time. `speak` says whether the line
- * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
- * be read after all.
  *
  * @typedef {{
  *   canSpeak(locale: string): boolean,
@@ -67,11 +40,15 @@ export type Reader = {
  *
  * @typedef {{
  *   canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
- *   speak(text: string): void, stop(): void, close(): void,
+ *   speak(text: string, hooks?: { onEnd?: () => void, onUnavailable?: () => void }): boolean,
+ *   stop(): void, close(): void,
  * }} Reader
  */
-/** One reader: speaks one line at a time, cancels the previous one. */
-declare class LineReader {
+/**
+ * One reader: speaks one line at a time, cancels the previous one. Games use
+ * createReader; this is here for their tests of what a device does.
+ */
+export class LineReader {
     /**
      * @param {{
      *   synth?: object,
@@ -142,4 +119,35 @@ declare class LineReader {
     /** Stops speech and pending voice waits; a cancelled line's callbacks are NOT called. */
     cancel(): void;
 }
-export {};
+/**
+ * What speaks for the reader: one line at a time. `speak` says whether the line
+ * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
+ * be read after all.
+ */
+export type Lines = {
+    canSpeak(locale: string): boolean;
+    speak(text: string, locale: string, hooks?: {
+        onEnd?: () => void;
+        onUnavailable?: () => void;
+    }): boolean;
+    cancel(): void;
+    dispose?(): void;
+    voiceListeners: Set<() => void>;
+};
+/**
+ * What speaks for the reader: one line at a time. `speak` says whether the line
+ * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
+ * be read after all.
+ */
+export type Reader = {
+    canSpeak(): boolean;
+    silenced(): boolean;
+    hasVoice(): boolean;
+    onVoices(listener: () => void): void;
+    speak(text: string, hooks?: {
+        onEnd?: () => void;
+        onUnavailable?: () => void;
+    }): boolean;
+    stop(): void;
+    close(): void;
+};

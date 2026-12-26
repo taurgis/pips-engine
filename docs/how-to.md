@@ -115,7 +115,7 @@ Steps 1 to 4 above, and then:
 
 2. A sound of the book is `{ trim, plan }`, with what it needs of: `by`, `lead`, `telling`, `dip`, `gap`, `apart`, `channel`, `cuts`. What each does stands at the top of `audio/effects.js`. `createEffects(SOUNDS)` gives `soundOf` and `effectPlan`; `planLength` and `playEffect` come from the same file.
 3. The recipes import their steps from `pips-engine/audio/steps.js` and their notes from `pips-engine/audio/music/theory.js`.
-4. Reading aloud is `createReader` of `pips-engine/audio/read-aloud.js`. `speechBus` is `pips-engine/audio/speech-bus.js`: there is one, so nothing keeps a copy of its own. A place without `speechSynthesis` hands in `env.lines`.
+4. Reading aloud is `createReader` of `pips-engine/audio/read-aloud.js`; `speak` takes `onEnd` and `onUnavailable` and says whether the line was taken, for a game whose own music has to step back. `speechBus` is `pips-engine/audio/speech-bus.js`: there is one, so nothing keeps a copy of its own. A place without `speechSynthesis` hands in `env.lines`.
 5. The copies leave the game, with their tests. Tests of its own tunes and sounds stay. A tool that serves `src/` to a browser has to find `pips-engine/` too.
 6. `npm run compare:sound -- <main> <branch>`: the same.
 

@@ -5,7 +5,7 @@
 
 export const SCHEDULER_INTERVAL_MS = 50;
 export const LOOKAHEAD_S = 0.25;
-const RESYNC_AFTER_S = 0.5;
+export const RESYNC_AFTER_S = 0.5;
 
 export function createSequencer(startTime = 0) {
   return { step: 0, nextTime: startTime };

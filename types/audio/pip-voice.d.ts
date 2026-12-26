@@ -1,5 +1,7 @@
 /** 'ask' for "?" (also Arabic and full-width), 'cheer' for "!", otherwise 'calm'; an explicit mood wins. */
 export function pipMoodFor(text: any, gameMood?: string): any;
+/** Semitone offset of the pitch contour at progress p in [0,1]. */
+export function contourSemitones(mood: any, p: any): number;
 /**
  * Pure plan for one line.
  * @returns {{ mood: string, duration: number, syllables: Array<{at:number,dur:number,freq:number,formant:number,vel:number}> }}

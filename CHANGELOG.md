@@ -2,11 +2,21 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.3.1
+## 0.3.2
 
 No look changes, and nothing sounds different.
 
 - `ui/board-buttons/`: a button no longer lies over its neighbour or off the window. Where places lie closer than 48 px it shrinks, to no less than 24 px (the smallest target WCAG 2.2 allows).
+
+## 0.3.1
+
+Commit `4ec728d04c4507f41caf5dae3d13c77564910d74`.
+
+No look changes, and nothing sounds different.
+
+- `audio/read-aloud.js`: `speak` of `createReader` takes `onEnd` and `onUnavailable` and says whether the line was taken, so a game with its own music can use the reader.
+- `generateImpulse` gives the room as `createReverb` plays it, with the two ears alike in part; what is heard is as before.
+- `RESYNC_AFTER_S` (sequencer), `contourSemitones` (Pip's voice) and `LineReader` are exported, for the checks a game keeps on them.
 
 ## 0.3.0
 
