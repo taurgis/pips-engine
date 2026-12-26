@@ -9,6 +9,7 @@
 | Shapes, toon light, ink line | `src/look/` | `tests/look/` |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
+| The test page for real devices | `gallery/device/`, published at `/device/` | `tests/device/`; run it once in a browser |
 | In the games | `tools/compare/`, `tools/try.mjs`, `tools/roll-out.mjs`, `tools/games.json` | run them |
 
 ## Commands
@@ -16,6 +17,24 @@
 - `npm run hooks`: turns on the pre-commit checks. It is not called `prepare`, on purpose: see below.
 - `npm run compare -- <old checkout> <new checkout> <game>`: builds both with the same probe page and compares the pictures to the last pixel. Both checkouts need `npm ci` first. What is drawn is in `tools/compare/probes.js`; a package that moves something else adds its pictures there.
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
+
+## Measuring on a real device
+Open `https://taurgis.github.io/pips-engine/device/` on the device (once Pages is on; before that `npm run dev` and `/device/` on the same network). One tap, about a minute, then a text to send back. The page is in Dutch, sends nothing and keeps nothing.
+
+The floor, Pip, twelve toys and a pond are not a level of a game. So compare the lines of one result with each other, and the same line between devices; do not read them as the speed of a game.
+
+| Line | What it says |
+| --- | --- |
+| `scherm`, `tekent`, `Hz` | screen in CSS pixels and its pixel ratio; pixels the games draw at; pictures per second the screen asks for (30 means Low Power Mode or the like: measure again without) |
+| `schaduwfilter` | `nee`: shadow maps are not smoothed (Safari 15.0 to 15.3), so look at IM3 on such a device |
+| `parallel` | `ja`: a shader can be built beside the page (`KHR_parallel_shader_compile`), which IM2 counts on |
+| `eerste beeld`, `shader` | milliseconds for the first picture, and for one more toon shader that no cache has |
+| `in het echt` | milliseconds from one picture to the next, drawn as a game does. 17 is the pace of a 60 Hz screen |
+| `per beeld` | what one picture costs: drawn several times in one go, with a pixel read back after each. This adds a little to every line, which `leeg` shows |
+| `+12%`, `-8%` | against `druk (basis)`; `water met spiegel` against `water` |
+| `verschil ronde 2 tegen ronde 1` | how much slower `druk` was the second time. Above about 10% the device warmed up or was busy: trust small differences less |
+
+Each line is the middle value and the value only the slowest 5% are above. What is measured stands in `gallery/device/setups.js`: IM3 (`schaduw`), IM4 (`scherpte`, `zuinig`, `mooi`), IM8 (`spiegel`) and `mediump`.
 
 ## A new version
 A game pins the engine by its commit, so a version needs nothing done by hand. A tag is only a convenience for people; sessions that may not push tags leave it out.

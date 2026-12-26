@@ -1,0 +1,14 @@
+body { margin: 0; background: #eaf4f4; color: #173f45; font: 17px/1.45 system-ui, sans-serif; }
+main { max-width: 34em; margin: 0 auto; padding: 16px; }
+[hidden] { display: none !important; }
+h1 { font-size: 22px; line-height: 1.25; margin: 4px 0 12px; }
+li { margin-bottom: 6px; }
+button { min-height: 48px; margin: 0 8px 8px 0; padding: 10px 20px; font: inherit; color: inherit; background: #fff; border: 2px solid #2e5a5f; border-radius: 12px; }
+#start { background: #2e5a5f; color: #fff; font-size: 20px; }
+#problem { font-weight: bold; }
+#problem:empty { display: none; }
+/* The whole result has to fit on one screenshot of a small phone. */
+#text { margin: 0 0 12px; padding: 10px; background: #fff; border-radius: 8px; font: 12px/1.3 ui-monospace, Menlo, monospace; white-space: pre-wrap; -webkit-user-select: all; user-select: all; }
+.stage { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+#working { position: fixed; top: 0; left: 0; right: 0; z-index: 1; padding: env(safe-area-inset-top) 12px 0; }
+#working p { max-width: 30em; margin: 8px auto; padding: 8px 12px; background: #fff; border-radius: 12px; text-align: center; }
