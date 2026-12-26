@@ -6,8 +6,9 @@
 | --- | --- | --- |
 | Pip: figure, poses, moods, moves, steps | `src/fox/` | `tests/fox/`; look at him in the gallery |
 | His skin as numbers | `tools/pip-fox/`, then `npm run pip` (writes `src/fox/data.js` and the types) | `tests/fox/fox.test.js` fails when `data.js` is older than the shapes |
-| Shapes, toon light, ink line | `src/look/` | `tests/look/` |
+| Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
+| The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
 | The test page for real devices | `gallery/device/`, published at `/device/` | `tests/device/`; run it once in a browser |
@@ -15,9 +16,28 @@
 
 ## Commands
 - `npm run verify`: lint, types, dead code, tests, the gallery build, the iOS 15 floor, licences.
+- `npm run draw`: draws the engine in a real browser (below). Not part of `verify`.
 - `npm run hooks`: turns on the pre-commit checks. It is not called `prepare`, on purpose: see below.
-- `npm run compare -- <old checkout> <new checkout> <game>`: builds both with the same probe page and compares the pictures to the last pixel. Both checkouts need `npm ci` first. What is drawn is in `tools/compare/probes.js`; a package that moves something else adds its pictures there.
+- `npm run compare -- <old checkout> <new checkout> <game> [folder]`: Pip and the game's levels, before and after, to the last pixel (below). Both checkouts need `npm ci` first.
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
+
+## The test that draws
+Types, lint and sums never draw: a shader that does not compile passes them all, and the figure is simply not there.
+`npm run draw` draws, in software, so no graphics card is needed. GitHub runs it in Chromium and WebKit on every pull request (`.github/workflows/ci.yml`, job `draw`); on your own machine it takes Chromium unless you name more.
+
+- **The sheet** (`tests/draw/specimens.js`): one of each material (plain, instanced, tinted, boned, tin, brass, each with its ink line) and Pip, at three qualities, with and without a shadow. Something new in `src/` that draws gets its cells here.
+- **Red** when a shader is refused, a cell is empty, or a cell no longer looks like `tests/draw/expected.json`: less or more of it, its ink line, its shadow, how it is lit, or its colours place by place. The gallery page and the device page have to open without an error too.
+- **The test tests itself** each run: it breaks a shader and five figures on purpose, and fails if it does not notice.
+- **A change of look that is meant:** `npm run draw -- --update` writes `expected.json` anew. Look at what changed first: it is a few numbers for each cell, not a picture.
+- It is not a pixel comparison. A change of a few pixels passes; `compare` finds those.
+
+## Pictures of a game, before and after
+`compare` builds both checkouts and takes, from each:
+- 120 pictures of Pip (`tools/compare/probes.js`);
+- the start screen and three levels with different places, at Balanced and on Battery saver, as the level stands and in the middle of its first move (`boards.mjs`, `moves.mjs`; which levels: `tools/games.json`). The browser's clock is a stand-in, so two runs of the same checkout give the same pixels.
+
+It names every picture that differs, and every count that went up by more than a tenth: draw calls and triangles of a picture, programs of a level, programs built while playing, and kilobytes a picture throws away (this one wobbles by a tenth by itself). With a folder, the differing pictures and `counts.md` are kept there. Say in the pull request what went up.
+It takes about four minutes a game. A package that moves something no picture shows adds its picture there.
 
 ## Measuring on a real device
 Open `https://taurgis.github.io/pips-engine/device/` on the device (once Pages is on; before that `npm run dev` and `/device/` on the same network). Two buttons, two measurements of about a minute each, then a text to send back. The page is in Dutch, sends nothing and keeps nothing.

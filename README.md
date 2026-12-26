@@ -21,6 +21,7 @@ import { installToonShading } from 'pips-engine/look/materials.js';
 npm ci
 npm run dev      # the gallery page
 npm run verify   # all checks
+npm run draw     # draws the engine in a real browser
 ```
 
 MIT, see [`LICENSE`](LICENSE). Parts come from the Pip games, by the same author.

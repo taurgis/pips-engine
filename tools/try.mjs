@@ -42,8 +42,9 @@ for (const item of asked.includes('all') ? Object.keys(GAMES) : asked) {
     run('npm', ['install', '--no-save', '--silent', tarball], after);
     run('npm', ['run', 'verify'], after);
     if (GAMES[game].pip) {
-      const { differ, total } = await compare(before, after, game, join(work, `${game}-pictures`));
-      results.push([item, `checks green, ${differ.length} of ${total} pictures differ`, differ.length > 0]);
+      const { differ, total, up } = await compare(before, after, game, join(work, `${game}-pictures`));
+      const more = up.map((line) => `\n    up by more than a tenth: ${line}`).join('');
+      results.push([item, `checks green, ${differ.length} of ${total} pictures differ${more}`, differ.length > 0]);
     } else {
       results.push([item, 'checks green, no pictures: the game has none in tools/games.json']);
     }

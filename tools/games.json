@@ -1,19 +1,35 @@
 {
   "pips-fireflies": {
     "pip": "/src/render/pip/Pip.js",
-    "materials": "/src/render/engine/materials.js"
+    "materials": "/src/render/engine/materials.js",
+    "board": {
+      "save": "pip-fireflies.v1",
+      "levels": [1, 55, 135]
+    }
   },
   "pips-penguins": {
     "pip": "/src/render/pip/Pip.js",
-    "materials": "/src/render/engine/materials.js"
+    "materials": "/src/render/engine/materials.js",
+    "board": {
+      "save": "pip-penguins.v1",
+      "levels": [1, 55, 135]
+    }
   },
   "pips-wind-ups": {
     "pip": "/src/render/pip/Pip.js",
-    "materials": "/src/render/engine/materials.js"
+    "materials": "/src/render/engine/materials.js",
+    "board": {
+      "save": "pip-wind-ups.v1",
+      "levels": [1, 25, 95]
+    }
   },
   "pips-starfish": {
     "pip": "/src/render/pip/Pip.js",
-    "materials": "/src/render/engine/materials.js"
+    "materials": "/src/render/engine/materials.js",
+    "board": {
+      "save": "pip-starfish.v1",
+      "levels": [1, 55, 135]
+    }
   },
   "pips-sunfair": {
     "branch": "develop",
@@ -21,6 +37,10 @@
   },
   "pips-burrow": {
     "pip": "/src/render/pip/Pip.js",
-    "materials": "/src/render/engine/materials.js"
+    "materials": "/src/render/engine/materials.js",
+    "board": {
+      "save": "pip-burrow.v1",
+      "levels": [1, 55, 135]
+    }
   }
 }

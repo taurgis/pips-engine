@@ -112,7 +112,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | Id | What | Repos | After | Look changes |
 | --- | --- | --- | --- | --- |
 | **E0** | The repository: package, types, tests, lint, licences, CI, CLAUDE.md, how-to, gallery page on Pages, `try` and `roll-out`. `look/geo`, `look/materials`, `fox/` of Fireflies with `extras` and `turnsTo`, `tools/pip-fox` and the fox tests. Starts from the proof. Version v0.1.0 | engine | repo | no |
-| **EN1** | Tests that draw: gallery in Chromium and WebKit, a shader that fails is red, `compare` with boards and counts ([`research/technique.md`](research/technique.md)) | engine | E0 | no |
+| **EN1** | **Done 2026-12-26** ([`progress/EN1.md`](progress/EN1.md)). Tests that draw: gallery in Chromium and WebKit, a shader that fails is red, `compare` with boards and counts ([`research/technique.md`](research/technique.md)) | engine | E0 | no |
 | **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. `createFigure` returns `skin` since v0.1.0. **P** | 3 games | E0 | no |
 | **P2** | Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
 | **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |

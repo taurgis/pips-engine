@@ -23,7 +23,7 @@ The code that the Pip games share. Read this, then [`docs/how-to.md`](docs/how-t
 ## Changing the engine
 1. `git fetch origin main`, then start a branch from `origin/main`.
 2. Name the files in `git add`; do not use `git add -A`.
-3. `npm run verify`, after rebasing on the newest `origin/main`.
+3. `npm run verify`, after rebasing on the newest `origin/main`. When `src/` or `gallery/` changed, `npm run draw` too: nothing in `verify` draws. GitHub runs it in Chromium and WebKit on every pull request.
 4. `npm run try -- all` when `src/` changed: every game that takes the engine, with its own checks and its pictures.
 5. Push the branch and open a pull request to `main`. Merge only when the checks are green.
 6. A new version is a commit on `main` with its own number: `docs/how-to.md` says how.
@@ -32,6 +32,7 @@ Never force-push `main`, and never rewrite a commit that is on it: games pin com
 
 ## Before you call a change done
 - `npm run verify` is green. Never skip, weaken or delete a test to get there.
+- `npm run draw` is green. `-- --update` only for a change of look that is meant, never to get past a figure that broke.
 - For anything visible, look at the gallery (`npm run dev`) at 375x667 and 1024x768. Show pictures in your conversation, not in the repository.
 - State what you did not check. A phone-sized browser is not a phone, and draw calls are not frames per second.
 - Update the document your change makes wrong, in the same pull request.
