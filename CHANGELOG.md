@@ -2,7 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.3.2
+
+No look changes, and nothing sounds different.
+
+- `ui/board-buttons/`: a button no longer lies over its neighbour or off the window. Where places lie closer than 48 px it shrinks, to no less than 24 px (the smallest target WCAG 2.2 allows).
+
 ## 0.3.1
+
+Commit `4ec728d04c4507f41caf5dae3d13c77564910d74`.
 
 No look changes, and nothing sounds different.
 
@@ -12,12 +20,16 @@ No look changes, and nothing sounds different.
 
 ## 0.3.0
 
+Commit `ca8a3c6a10be860a91b27063663ee64af24c0895`.
+
 No look changes, and nothing sounds different.
 
 - `audio/`: the sound of the games. `createSound` (music, effects, Pip's voice, taking turns, sleeping and waking, `close()`), the music engine with its instruments, the effects player, the mixer and `createReader` for reading aloud. A game brings its own tunes and effects ([`docs/how-to.md`](docs/how-to.md), "A game takes the sound").
 - `npm run compare:sound` compares what two checkouts of a game let you hear.
 
 ## 0.2.1
+
+Commit `a5c045e5e2daa5216a9c1035d9faeed702805c63`.
 
 No look changes.
 
