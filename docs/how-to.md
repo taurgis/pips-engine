@@ -18,13 +18,14 @@
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
 
 ## A new version
-1. In the pull request: raise `version` in `package.json` (`v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not), add it to `CHANGELOG.md`, run `npm install` so the lock file says the same.
-2. Merge when green.
-3. `git tag v0.x.y origin/main && git push origin v0.x.y`. Where tags cannot be pushed, the owner makes the tag on the releases page of the repository.
-4. `npm run roll-out -- v0.x.y`: a branch per game with the new version, checked. Add `--push` to push the branches, then open one pull request per game. A game that must wait stays on its version. A game with `"pullRequests": false` in `tools/games.json` is pushed straight to the `branch` named there.
+A game pins the engine by its commit, so a version needs nothing done by hand. A tag is only a convenience for people; sessions that may not push tags leave it out.
+
+1. In the pull request: raise `version` in `package.json` when `src/` or the types change (`v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not), add it to `CHANGELOG.md`, run `npm install` so the lock file says the same.
+2. Merge when green. The version's commit is the one on `main` after the merge. Write it beside the version in `CHANGELOG.md`, with the next change.
+3. `npm run roll-out`: a branch per game that takes the engine, pinned to the newest commit on `main`, checked. Name a commit to roll out another one. Add `--push` to push the branches, then open one pull request per game. A game that must wait stays on its commit. A game with `"pullRequests": false` in `tools/games.json` is pushed straight to the `branch` named there.
 
 ## A game takes the engine
-1. `package.json`, in `dependencies`: `"pips-engine": "github:taurgis/pips-engine#v0.1.0"`. The lock file pins the commit, and Vite builds it into the game.
+1. `package.json`, in `dependencies`: `"pips-engine": "github:taurgis/pips-engine#<full commit>"`, the commit of a version in `CHANGELOG.md`. Vite builds it into the game.
 2. `.npmrc`: `allow-git=root` (npm 12 refuses packages from GitHub without it; npm 10 does not mind).
 3. `public/THIRD_PARTY_NOTICES.txt`: a section for `pips-engine` with the text of its `LICENSE`, or `lint:licenses` fails.
 4. The game's import rules: `pips-engine/` is allowed where `three` is.

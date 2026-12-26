@@ -26,9 +26,9 @@ The code that the Pip games share. Read this, then [`docs/how-to.md`](docs/how-t
 3. `npm run verify`, after rebasing on the newest `origin/main`.
 4. `npm run try -- all` when `src/` changed: every game that takes the engine, with its own checks and its pictures.
 5. Push the branch and open a pull request to `main`. Merge only when the checks are green.
-6. A new version is a tag on `main`: `docs/how-to.md` says how.
+6. A new version is a commit on `main` with its own number: `docs/how-to.md` says how.
 
-Never force-push `main`, and never rewrite a commit that is on it. A game takes a tag: a tag that is pushed stays where it is.
+Never force-push `main`, and never rewrite a commit that is on it: games pin commits. Nothing waits for a tag.
 
 ## Before you call a change done
 - `npm run verify` is green. Never skip, weaken or delete a test to get there.
