@@ -95,3 +95,18 @@ test('a call that would talk over the one before is left out, the sound itself i
   assert.equal(added(0.2, { kind: 'duck' }), plain);
   assert.equal(added(0.26, { kind: 'duck' }), both);
 });
+
+test('a game says how long Pip waits for an effect that tells something', () => {
+  const heardAt = (pipWait) => {
+    const game = setup({ music: 0, pipWait, sounds: { horn: { trim: 1, telling: true, plan: (k, rng) => [note('flute', k(0), 0, 3, 0.4, rng)] } } });
+    game.audio.unlock();
+    game.audio.sfx('horn');
+    game.audio.pipSay('Hoera!', 'cheer');
+    return game.added(() => {
+      game.ctx().currentTime = 1.1;
+      game.win.runTimeouts();
+    }).length;
+  };
+  assert.ok(heardAt(1) > 0);
+  assert.equal(heardAt(undefined), 0);
+});

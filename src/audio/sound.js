@@ -70,18 +70,20 @@ const HUSHES = Object.freeze(['button', 'undo']);
  *   volumes: { master: number, music: number, sfx: number },
  *   hushes?: readonly string[],
  *   sfxRoom?: number,
+ *   pipWait?: number,
  *   createMusic?: (ctx: any, graph: any, options: { themes: any, seed: number, now: () => number }) => MusicEngine,
  *   env?: { window?: any, document?: any, seed?: number, now?: () => number },
  * }} game `themes` by id, with a `menu` among them, and which one each scene plays;
  *   `sounds`: the book of effects; `volumes`: where the sliders start; `hushes`: the
  *   effects that end what Pip was about to say; `sfxRoom`: see mixer.js;
+ *   `pipWait`: the longest (s) Pip waits for an effect that tells something (2.5);
  *   `createMusic`: a music engine of the game's own on top of this one. `env` is
  *   for tests; its `now` is a clock in milliseconds that runs while the audio
  *   clock does not.
  * @returns {Sound}
  */
 export function createSound({
-  themes, themeForScene, sounds, volumes: startVolumes, hushes = HUSHES, sfxRoom,
+  themes, themeForScene, sounds, volumes: startVolumes, hushes = HUSHES, sfxRoom, pipWait,
   createMusic = (ctx, graph, options) => new MusicEngine(ctx, graph, options), env = {},
 }) {
   const win = env.window ?? (typeof window !== 'undefined' ? window : null);
@@ -133,6 +135,7 @@ export function createSound({
     quiet: () => !audible() || speaking,
     telling: () => tellingUntil,
     dip: (to) => dip(to),
+    wait: pipWait,
   });
 
   /** Wake the context. On iOS only a call from a gesture is sure to work. */

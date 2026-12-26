@@ -10,7 +10,7 @@ import { PipVoiceGate, playPipPlan } from './pip-voice.js';
 /** How long a line of Pip, or the answer to a tap, is worth keeping while the context wakes. */
 export const WAIT_MS = 1000;
 const PIP_HOLD_MS = 60;
-/** And it waits no longer than this for an effect to end: longer than any of them. */
+/** And it waits no longer than this for an effect to end, unless a game says otherwise: longer than any of them. */
 const MAX_TURN_WAIT_S = 2.5;
 
 /**
@@ -22,11 +22,13 @@ const MAX_TURN_WAIT_S = 2.5;
  *   quiet: () => boolean,
  *   telling: () => number,
  *   dip: (to: [number, number]) => void,
+ *   wait?: number,
  * }} sound `context` and `output`: the AudioContext and where his voice goes;
  *   `quiet`: nothing of his may start now; `telling`: the audio clock at which
- *   the last effect that tells something ends; `dip`: the music steps back
+ *   the last effect that tells something ends; `dip`: the music steps back;
+ *   `wait`: the longest (s) a line waits for that
  */
-export function createPipTurns({ win, now, context, output, quiet, telling, dip }) {
+export function createPipTurns({ win, now, context, output, quiet, telling, dip, wait: longest = MAX_TURN_WAIT_S }) {
   const gate = new PipVoiceGate();
   /** A line that came while the context slept. */
   let waiting = null;
@@ -76,7 +78,7 @@ export function createPipTurns({ win, now, context, output, quiet, telling, dip 
         return;
       }
       hush();
-      held = { text, mood, latest: ctx.currentTime + PIP_HOLD_MS / 1000 + MAX_TURN_WAIT_S };
+      held = { text, mood, latest: ctx.currentTime + PIP_HOLD_MS / 1000 + longest };
       held.timer = win.setTimeout(takeTurn, PIP_HOLD_MS);
     },
     /** The line that came while the context slept, once. */

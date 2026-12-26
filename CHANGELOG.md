@@ -8,6 +8,7 @@ No look changes, and nothing sounds different.
 
 - `audio/`: a theme without a written tune (`song`) has its music made up as it goes (`music/generate.js`), with what the theme says to make it from. A written tune plays as before.
 - `audio/effects.js`: a sound may have a `call`, a voice of its own for who `detail` names. It is left out when another call came within a quarter of a second; `effectPlan(..., { call: false })` leaves it out too.
+- `createSound` takes `pipWait`, the longest Pip waits for an effect that tells something (2.5 s as before).
 
 ## 0.4.1
 

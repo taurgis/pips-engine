@@ -111,6 +111,7 @@ Steps 1 to 4 above, and then:
 | `volumes` | where the sliders start: `DEFAULT_VOLUMES` |
 | `hushes` | the effects that end what Pip was about to say (`button` and `undo`) |
 | `sfxRoom` | how much of the effects goes into the room (0.1) |
+| `pipWait` | the longest Pip waits for an effect that tells something, in seconds (2.5) |
 | `createMusic` | only for a music engine of its own on top of the engine's (`new MusicEngine(ctx, graph, { ...options, dress, instruments })`) |
 | `env` | for tests |
 
