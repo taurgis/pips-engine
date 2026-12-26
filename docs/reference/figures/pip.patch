@@ -1,0 +1,428 @@
+
+--- pips-engine/src/fox/Pip.js
++++ trial/src/fox/Pip.js
+@@ -124,6 +124,7 @@
+     turnsTo(next) { motion.turnsTo(next); },
+     /** Prick up both ears, once per thing in a chain. */
+     perk() { motion.perk(); },
++    poke(side) { motion.poke(side); },
+     /** One hop on the spot. @param {number} [height] */
+     hop(height) { motion.hop(height); },
+     /** Move his mouth for so many seconds. @param {number} seconds */
+
+--- pips-engine/src/fox/figure.js
++++ trial/src/fox/figure.js
+@@ -6,9 +6,10 @@
+ 
+ import { Bone, BufferGeometry, Group, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
+ import { actorInk, plainMaterial } from '../look/materials.js';
+-import { BONES, HEAD_SCALE, joint, restJoints } from './rig.js';
++import { BONES, joint, restJoints } from './rig.js';
+ import { MORE_BONES, namesWith, NO_EXTRAS, pipGeometry, SIZE } from './shape.js';
+ import { solve } from './solve.js';
++import { createFacePaint } from './face-paint.js';
+ 
+ /**
+  * What his face and neck do, on top of the sheet.
+@@ -61,7 +62,7 @@
+ }
+ 
+ /** Bring every bone to a sheet and a face. */
+-function apply(bones, /** @type {import('./poses.js').Sheet} */ sheet, /** @type {Face} */ face) {
++function apply(bones, paint, /** @type {import('./poses.js').Sheet} */ sheet, /** @type {Face} */ face) {
+   const J = solve(sheet);
+   BONES.forEach(([name, a, b], i) => {
+     const [from, to] = [joint(J, a), joint(J, b)];
+@@ -84,27 +85,27 @@
+   for (const name of ['chest', 'neck', 'mid']) {
+     bones[name].quaternion.premultiply(turn.setFromAxisAngle(about, face.twist * (name === 'mid' ? 0.4 : 1)));
+   }
+-  const air = 1 + 0.02 * face.breathe;
+-  bones.chest.scale.set(air, air, 1);
++  const air = 1 + 0.045 * face.breathe;
++  bones.chest.scale.set(air, 1 + 0.03 * face.breathe, 1);
++  bones.mid.scale.set(1 + 0.03 * face.breathe, 1, 1);
+ 
+-  const { head, earL, earR, gaze, lids, mouth, scarf } = bones;
+-  head.position.set(J.head[0] * SIZE, J.head[1] * SIZE, J.head[2] * SIZE);
++  const { head, earL, earR, mouth, scarf } = bones;
++  head.position.set(J.head[0] * SIZE, (J.head[1] + 0.0035 * face.breathe) * SIZE, J.head[2] * SIZE);
+   head.rotation.order = 'YXZ';
+   head.rotation.set(clamp(sheet.hp + face.pitch, 0.75), clamp(sheet.hw + face.yaw, 1.15), clamp(sheet.hr + face.roll, 0.6));
+   // Flattened: back, and out to the sides.
+   for (const [ear, x, y, z, side] of /** @type {const} */ ([[earL, face.earLx, face.earLy, face.earLz, 1], [earR, face.earRx, face.earRy, face.earRz, -1]])) {
+     ear.rotation.set(mix(x, -1.15, sheet.ear), y, mix(z, -0.5 * side, sheet.ear));
+   }
+-  const unit = HEAD_SCALE * SIZE;
+-  const { home } = gaze.userData;
+-  gaze.position.set(home.x + face.gazeX * 0.0125 * unit, home.y + face.gazeY * 0.01 * unit, home.z - Math.abs(face.gazeX) * 0.002 * unit);
++  const { uEye, uLid, uMouth } = paint.uniforms;
+   const shut = Math.min(1, Math.max(0, face.lids, sheet.lids));
+-  // Less than this would look like a brow, not like a lid.
+-  if (shut < 0.3) lids.scale.setScalar(0.001);
+-  else lids.scale.set(1, shut, 1);
++  const joy = Math.min(1, Math.max(0, face.joy ?? 0)) * (1 - shut);
++  Object.assign(uEye.value, { x: clamp(face.gazeX, 1), y: clamp(face.gazeY, 1), z: 1 + 0.14 * (face.wide ?? 0), w: 1 + 0.07 * (face.wide ?? 0) });
++  Object.assign(uLid.value, { x: shut, y: shut, z: joy, w: Math.max(face.worry ?? 0, 2.4 * shut * (1 - shut)) });
+   const open = Math.min(1.35, Math.max(0, face.mouth, sheet.mouth));
+-  if (open < 0.04) mouth.scale.setScalar(0.001);
+-  else mouth.scale.set(0.75 + 0.25 * open, open, 1);
++  Object.assign(uMouth.value, { x: face.smile ?? 0.5, y: Math.min(1, open * 1.15), z: face.brow ?? 0, w: 0.7 + 0.25 * joy });
++  if (open < 0.62) mouth.scale.setScalar(0.001);
++  else mouth.scale.set(1, open, 1);
+   scarf.rotation.set(Math.max(-1.1, Math.min(0.12, face.scarfX)), 0, clamp(face.scarfZ, 0.7));
+ }
+ 
+@@ -115,7 +116,8 @@
+  */
+ export function createFigure({ preset = 'balanced', extras = NO_EXTRAS, geometry = pipGeometry(preset, extras) } = {}) {
+   const bones = buildBones(extras);
+-  const skin = new SkinnedMesh(geometry, plainMaterial);
++  const paint = createFacePaint();
++  const skin = new SkinnedMesh(geometry, [plainMaterial, paint.material]);
+   skin.name = 'pip';
+   skin.castShadow = true;
+   const group = new Group();
+@@ -149,9 +151,10 @@
+     /** His skin as one mesh, for a tool that reads it. */
+     skin,
+     /** @param {import('./poses.js').Sheet} sheet @param {Face} face */
+-    apply: (sheet, face) => apply(bones, sheet, face),
++    apply: (sheet, face) => apply(bones, paint, sheet, face),
+     dispose() {
+       geometry.dispose();
++      paint.material.dispose();
+       outline.dispose();
+       skeleton.dispose();
+     },
+
+--- pips-engine/src/fox/gestures.js
++++ trial/src/fox/gestures.js
+@@ -131,6 +131,10 @@
+     both(T, 'x', 0.1 * crouch);
+     both(T, 'z', -0.22 * bow - 0.12 * glad);
+     T.mouth = max(0.25, 0.6 * air, 0.75 * bow, 0.6 * glad);
++    T.joy = max(glad, air > 0.3 ? 1 : 0);
++    T.wide = crouch;
++    T.smile = 1;
++    T.brow = 0.8;
+     T.wag = max(0.2, bow, glad * 0.8) * 0.6;
+     T.wagSpeed = 13;
+     T.keySpeed = 9;
+@@ -151,6 +155,9 @@
+     T.headY += 0.12 * up;
+     T.headX += -0.05 * up + 0.025 * swing;
+     T.mouth = 0.5 * up * (0.45 + 0.55 * burst);
++    T.smile = 1;
++    T.brow = 0.7 * up;
++    T.joy = during(round, 0.35, 0.4, 1.3, 1.4);
+     T.wag = 0.3 * up;
+     T.wagSpeed = 7;
+     T.keySpeed = 2;
+@@ -182,6 +189,9 @@
+     T.chestX += -0.05 * out;
+     T.hipsX += s * 0.012 * out;
+     T.mouth = 0.4 * during(t, 0.42, 0.5, 1.2, 1.4) + 0.35 * asks;
++    T.wide = 0.8 * from(t, 0.05, 0.1);
++    T.brow = 0.8;
++    T.smile = 0.8;
+     T.wag = 0.14;
+     T.wagSpeed = 6;
+     T.keySpeed = 2;
+@@ -214,6 +224,10 @@
+     T.gazeX = -0.3 * sad * (1 - again) * (1 - peek);
+     T.lids = 0.7 * during(t, 0.4, 0.55, 0.75, 0.95);
+     T.mouth = 0.5 * start;
++    T.wide = start;
++    T.worry = sad * (1 - again);
++    T.brow = 0.5 * start + 0.5 * sad * (1 - again);
++    T.smile = 0.5 - 1.1 * sad * (1 - again) + 0.5 * again;
+     T.tailX += -0.1 * sad;
+     T.wag = 0.1 * again;
+     T.wagSpeed = 4;
+@@ -241,6 +255,8 @@
+     T.headX += -0.42 * yawn + 0.05 * low + 0.36 * deep - 0.06 * jerk;
+     T.headZ += 0.05 * low + 0.16 * deep + 0.12 * doze;
+     T.breath = 0.6 * low + 0.5 * doze;
++    T.smile = 0.3;
++    T.worry = 0.55 * low;
+     T.mouth = 1.3 * yawn + 0.12 * deep;
+     T.lids = max(0.98 * yawn, 0.55 * low + 0.45 * from(t, 3.4, 4.6) - 0.45 * peep - 0.3 * jerk);
+     both(T, 'x', -0.55 * yawn - 0.12 * low);
+@@ -267,6 +283,9 @@
+     both(T, 'x', 0.16 * up);
+     T.earLy += -0.45 * up + 0.7 * turned;
+     T.earRy += -0.1 * up + 0.4 * from(t, 0.8, 0.9);
++    T.wide = 0.6 * up;
++    T.brow = 0.9 * up;
++    T.smile = 0.15;
+     paw(T, 'R', -0.075, 0.2 + 0.008 * sin(t * 3), 0.24, up);
+   },
+ 
+
+--- pips-engine/src/fox/head.js
++++ trial/src/fox/head.js
+@@ -6,7 +6,7 @@
+  */
+ 
+ import { INK } from '../look/ink.js';
+-import { blob, ramp, surfaceZ } from '../look/geo.js';
++import { blob, ramp } from '../look/geo.js';
+ 
+ const FUR = '#f07f2c';
+ const FUR_DARK = '#c25a18';
+@@ -18,6 +18,12 @@
+ 
+ /** Puffy cheeks, a slightly flat top and a forehead that runs on into the muzzle. */
+ const rounded = (v, u) => {
++  // A soft swelling under each eye, so that they stand out from aside.
++  if (u.z > 0) {
++    const e = Math.max(0, 1 - ((Math.abs(v.x) - 0.074) / 0.055) ** 2 - ((v.y - 0.03) / 0.065) ** 2);
++    v.z += 0.013 * e * e * (3 - 2 * e);
++    v.x += Math.sign(v.x) * 0.004 * e;
++  }
+   const low = Math.max(0, -u.y);
+   v.x *= 1 + 0.16 * Math.sin(Math.min(1, low * 1.6) * Math.PI * 0.8) * Math.abs(u.x);
+   if (u.y > 0.6) v.y -= (u.y - 0.6) * 0.02;
+@@ -51,9 +57,15 @@
+   const c = [0.1 * s, 0.77, 0];
+   const rot = [-0.12, 0.28 * s, -0.26 * s];
+   const tip = (x, y) => ramp(c[1] + 0.04, c[1] + 0.095, y);
++  // The cream inside of it is painted on, so that it never cuts through the edge.
++  const inner = (x, y, z, nx, ny, nz) => {
++    const up = (y - c[1] + 0.095) / 0.17;
++    const mid = c[0] + (y - c[1]) * 0.26 * s;
++    const wide = 0.043 * (1 - 0.8 * Math.max(0, up)) ;
++    return ramp(0.25, 0.6, nz) * ramp(1.15, 0.7, Math.abs(x - mid + 0.004 * s) / Math.max(0.004, wide)) * ramp(1, 0.85, up);
++  };
+   return [
+-    blob({ c, r: [0.064, 0.11, 0.03], seg: d.mid, shape: pointed, rot }, { ...fur, masks: [{ color: INK, w: tip }] }),
+-    blob({ c: [c[0] + 0.001 * s, c[1] - 0.014, 0.019], r: [0.035, 0.072, 0.015], seg: d.small, shape: pointed, rot }, CREAM),
++    blob({ c, r: [0.064, 0.112, 0.032], seg: d.ear, shape: pointed, rot }, { ...fur, masks: [{ color: CREAM, w: inner }, { color: INK, w: tip }] }),
+   ];
+ }
+ 
+@@ -72,17 +84,6 @@
+ 
+ const sides = [-1, 1];
+ 
+-/** A lid over each eye: the bone sits on top of them and pulls it down. */
+-const lids = (d) => sides.flatMap((s) => {
+-  const x = 0.07 * s;
+-  const z = surfaceZ(BALL, x, 0.628, 0);
+-  const rot = [0, s * 0.34, 0];
+-  return [
+-    blob({ c: [x, 0.63, z - 0.004], r: [0.058, 0.066, 0.034], seg: d.mid, rot }, FUR),
+-    blob({ c: [x, 0.605, z + 0.024], r: [0.035, 0.008, 0.01], seg: d.tiny, rot }, INK),
+-  ];
+-});
+-
+ /**
+  * The parts of his head by the bone that carries them: `inked` get an ink line, `plain` do not.
+  * @param {typeof import('../look/geo.js').DETAIL['high']} d
+@@ -90,33 +91,14 @@
+  */
+ export function headParts(d) {
+   /** @type {[string, import('three').BufferGeometry[]][]} */
+-  const inked = [['head', [
+-    blob({ c: BALL.c, r: BALL.r, seg: d.big, shape: rounded }, { ...fur, gradient: 0.55, masks: [{ color: CREAM, w: face }] }),
+-    ...sides.map((s) => tuft(d, s)),
+-  ]], ['earL', ear(d, 1)], ['earR', ear(d, -1)]];
+-  const eyes = sides.map((s) => {
+-    const x = 0.07 * s;
+-    return blob({ c: [x, 0.63, surfaceZ(BALL, x, 0.628, 0.015)], r: [0.043, 0.05, 0.016], seg: d.mid, rot: [0, s * 0.34, 0] }, '#ffffff');
+-  });
+-  const blush = sides.map((s) => {
+-    const x = 0.118 * s;
+-    return blob({ c: [x, 0.566, surfaceZ(BALL, x, 0.568, 0.002)], r: [0.03, 0.021, 0.013], seg: d.small, rot: [0, s * 0.85, 0] }, '#ffab9a');
+-  });
+-  const pupils = sides.flatMap((s) => {
+-    const x = 0.07 * s;
+-    const z = surfaceZ(BALL, x, 0.628, 0.012);
+-    const rot = [0, s * 0.34, 0];
+-    return [
+-      blob({ c: [x, 0.627, z + 0.008], r: [0.031, 0.04, 0.018], seg: d.mid, rot }, INK),
+-      blob({ c: [x + 0.01, 0.644, z + 0.027], r: [0.012, 0.013, 0.006], seg: d.tiny, rot }, '#ffffff'),
+-    ];
+-  });
++  const ball = blob({ c: BALL.c, r: BALL.r, seg: d.big, shape: rounded }, { ...fur, gradient: 0.55, masks: [{ color: CREAM, w: face }] });
+   const nose = blob({ c: [0, 0.574, 0.305], r: [0.028, 0.022, 0.022], seg: d.small }, INK);
+   const mouth = [
+     blob({ c: [0, 0.516, 0.232], r: [0.03, 0.024, 0.048], seg: d.small }, '#6d2a2b'),
+     blob({ c: [0, 0.502, 0.245], r: [0.02, 0.01, 0.034], seg: d.tiny }, '#ff8f86'),
+   ];
+   /** @type {[string, import('three').BufferGeometry[]][]} */
+-  const plain = [['head', [...eyes, ...blush, nose]], ['gaze', pupils], ['lids', lids(d)], ['mouth', mouth]];
+-  return { inked, plain };
++  const inked = [['head', sides.map((s) => tuft(d, s))], ['earL', ear(d, 1)], ['earR', ear(d, -1)]];
++  const plain = [['head', [nose]], ['mouth', mouth]];
++  return { inked, plain, ball };
+ }
+
+--- pips-engine/src/fox/mood.js
++++ trial/src/fox/mood.js
+@@ -193,7 +193,7 @@
+       twist: at.chestTwist + at.tailTwist * 0.1,
+       breathe: out.breathe,
+       earLx: at.earLx * room, earLy: at.earLy * room, earLz: at.earLz * room, earRx: at.earRx * room, earRy: at.earRy * room, earRz: at.earRz * room,
+-      gazeX: at.gazeX, gazeY: at.gazeY, lids: at.lids * (1 - sheet.awake), mouth: at.mouth,
++      gazeX: at.gazeX, gazeY: at.gazeY, lids: at.lids * (1 - sheet.awake), mouth: at.mouth, joy: at.joy, worry: at.worry, wide: at.wide, brow: at.brow, smile: at.smile,
+       scarfX: at.scarfX * room, scarfZ: at.scarfZ * room,
+     },
+   };
+
+--- pips-engine/src/fox/motion.js
++++ trial/src/fox/motion.js
+@@ -63,9 +63,9 @@
+   let queue = null; // [seconds until he pushes off, height]
+   let wagging = 0;
+   const now = { air: 0, wet: 0, side, aim: null };
+-  const life = {
++  const life = { poke: 9, pokeSide: 1,
+     side: 1, shift: 2, yaw: 0, pitch: 0, glance: 1.5, sinceGlance: 9, tilt: 0,
+-    blink: 2, blinkFor: 9, ear: 3, earSide: 'L', earFor: 9, earTurn: 0, fidget: null, fidgetFor: 0, next: 7, last: '',
++    blink: 2, blinkFor: 9, ear: 3, earSide: 'L', earFor: 9, earTurn: 0, flick: 1.5, fidget: null, fidgetFor: 0, next: 7, last: '',
+   };
+ 
+   const rest = (name) => SPRINGS[name][2] ?? 0;
+@@ -81,9 +81,12 @@
+ 
+   /** Eyes that wander, weight that shifts, an ear that hears something. */
+   function live(dt) {
++    // Now and then only the tip of his tail flicks.
++    if ((life.flick -= dt) < 0) { life.flick = between(2.5, 5.5); if (pose === 'idle') { tailSpeed[2] += between(5, 8) * life.side; tailSpeed[3] += between(9, 14) * life.side; liftSpeed[3] += 6; } }
+     life.blinkFor += dt;
+     life.sinceGlance += dt;
+     life.earFor += dt;
++    life.poke += dt;
+     if ((life.blink -= dt) < 0) {
+       blink();
+       life.blink = random() < 0.18 ? 0.32 : between(1.8, 5);
+@@ -132,11 +135,24 @@
+     }
+   }
+ 
++  /** Touched: a start and a blink, then eyes glad, his head against the finger, one ear going and his tail. */
++  function poked(t) {
++    const nuzzle = t < 0.12 ? 0 : t < 1 ? 1 : 0;
++    want.joy = max(want.joy, nuzzle);
++    want.smile = 1;
++    want.headZ += -0.2 * life.pokeSide * nuzzle;
++    want.headX += -0.1 * nuzzle;
++    want.chestLean += 0.12 * life.pokeSide * nuzzle;
++    want.wag = 0.5 * nuzzle + 0.1;
++    want.wagSpeed = 9;
++    want.brow = 0.8;
++  }
++
+   /** Fill `want` for this moment. `wag` and `wagSpeed` are read from it as they are, without a spring. */
+   function ask(t, still) {
+     for (const name of NAMES) want[name] = rest(name);
+     want.squash = 1;
+-    want.wag = 0.07;
++    want.wag = 0.12;
+     want.wagSpeed = 1.7;
+     want.keySpeed = 1.4;
+     now.air = still ? 0 : now.air;
+@@ -145,7 +161,7 @@
+ 
+     if (!still) {
+       // Breathing never stops; under water he also sways along.
+-      want.hipsX += life.side * (pose === 'idle' ? 0.011 : 0) + wet * 0.012 * sin(clock * 0.9);
++      want.hipsX += life.side * (pose === 'idle' ? 0.017 : 0) + wet * 0.012 * sin(clock * 0.9);
+       want.hipsLean += -life.side * (pose === 'idle' ? 0.035 : 0) + wet * 0.03 * sin(clock * 0.9 + 0.6);
+       want.chestLean += life.side * (pose === 'idle' ? 0.05 : 0) - wet * 0.03 * sin(clock * 0.9);
+       want.headZ += wet * 0.05 * sin(clock * 0.9 - 0.8) + life.tilt;
+@@ -186,6 +202,7 @@
+       want.headZ += 0.03 * sin(clock * 5.1);
+     }
+     if (life.blinkFor < 0.13) want.lids = 1.1;
++    if (life.poke < 1.3) poked(life.poke);
+     // What hangs loose lags behind the jump, and floats under water.
+     const fling = clamp(rise, -2.4, 2.4);
+     want.earLx += -0.2 * fling * (1 - 0.5 * wet);
+@@ -335,6 +352,18 @@
+       queue = [0.09, height];
+       speed.squash -= 2.4;
+     },
++    /** A finger on him, on his left (1) or right (-1). */
++    poke(on = 1) {
++      life.poke = 0;
++      life.pokeSide = on;
++      if (calm) return;
++      speed.squash -= 2.2;
++      speed.hipsY -= 0.45;
++      speed.headX += 1.2;
++      for (const ear of ['earL', 'earR']) speed[`${ear}x`] += 7;
++      speed[on > 0 ? 'earLz' : 'earRz'] += 8 * on;
++      blink();
++    },
+     perk() {
+       if (calm) return;
+       for (const ear of ['earL', 'earR']) speed[`${ear}x`] += 9;
+
+--- pips-engine/src/fox/shape.js
++++ trial/src/fox/shape.js
+@@ -136,7 +136,8 @@
+       },
+       () => { head = headParts(d); },
+       () => {
+-        made[1] = merge([...head.inked.flatMap(([bone, list]) => list.map((g) => place(g, bone))), unpack(muzzle, true)]);
++        made[1] = merge(head.inked.flatMap(([bone, list]) => list.map((g) => place(g, bone))));
++        made[4] = merge([place(head.ball, 'head'), unpack(muzzle, true)]);
+       },
+       () => {
+         made[3] = merge(head.plain.flatMap(([bone, list]) => list.map((g) => place(g, bone))));
+@@ -146,9 +147,11 @@
+     ],
+     join() {
+       // What gets an ink line comes first: all but the eyes, blush, nose, pupils, lids and mouth.
+-      const order = [...made.slice(0, 3), ...made.slice(4), made[3]];
++      const order = [...made.slice(0, 3), ...made.slice(5), made[4], made[3]];
+       const line = order.slice(0, -1).reduce((sum, { index }) => sum + index.count, 0);
+       const geometry = mergeGeometries(order, false);
++      const all = geometry.index.count; const face = made[4].index.count + made[3].index.count;
++      geometry.addGroup(0, all - face, 0); geometry.addGroup(all - face, face, 1);
+       for (const part of made) part.dispose();
+       geometry.userData.line = line;
+       return geometry;
+
+--- pips-engine/src/fox/springs.js
++++ trial/src/fox/springs.js
+@@ -10,6 +10,8 @@
+   headX: [3.8, 0.55], headY: [3.8, 0.62], headZ: [3.3, 0.52], headTwist: [14, 0.8],
+   earLx: [4.6, 0.26], earLy: [6, 0.5], earLz: [4.2, 0.3], earRx: [4.9, 0.26], earRy: [5.4, 0.5], earRz: [4.4, 0.3],
+   gazeX: [15, 1], gazeY: [15, 1], lids: [15, 1], mouth: [8, 0.7],
++  // what his face says: glad eyes, worry, a wide look, his brows and the corners of his mouth
++  joy: [6, 0.8], worry: [4, 0.9], wide: [7, 0.6], brow: [6, 0.7], smile: [4, 0.8, 0.8],
+   scarfX: [2.6, 0.22], scarfZ: [2.3, 0.22],
+   pawLx: [5.4, 0.55, 0.072], pawLy: [5.4, 0.6, PAW_REST], pawLz: [5.4, 0.6, 0.108], pawLfree: [9, 1],
+   pawRx: [5.4, 0.55, -0.072], pawRy: [5.4, 0.6, PAW_REST], pawRz: [5.4, 0.6, 0.108], pawRfree: [9, 1],
+
+--- pips-engine/src/look/geo.js
++++ trial/src/look/geo.js
+@@ -31,9 +31,9 @@
+  * there only his head and tail are a step rounder than the rest.
+  */
+ export const PIP_DETAIL = Object.freeze({
+-  high: { level: 2, box: 1, big: [18, 12], mid: [11, 8], small: [8, 5], tiny: [5, 3], sides: 12, ring: [5, 14], tube: [10, 11] },
+-  balanced: { ...DETAIL.high, tube: [10, 10] },
+-  saver: DETAIL.saver,
++  high: { level: 2, box: 1, big: [36, 24], mid: [16, 12], small: [14, 10], tiny: [8, 6], ear: [20, 16], sides: 16, ring: [8, 20], tube: [14, 12] },
++  balanced: { level: 2, box: 1, big: [26, 18], mid: [12, 9], small: [10, 8], tiny: [7, 5], ear: [16, 12], sides: 12, ring: [6, 16], tube: [12, 10] },
++  saver: { ...DETAIL.saver, big: [14, 10], ear: [9, 7] },
+ });
+ 
+ const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+diff -ru pips-engine/tools/pip-fox/build.mjs trial/tools/pip-fox/build.mjs
+--- pips-engine/tools/pip-fox/build.mjs
++++ trial/tools/pip-fox/build.mjs
+@@ -13,7 +13,7 @@
+ import { BOX, carriers, colour, inked, ramp, skin } from './shapes.mjs';
+ 
+ /** Triangles of his skin and of his muzzle, per quality. */
+-export const SIZES = { high: [3000, 260], balanced: [1520, 150], saver: [700, 70] };
++export const SIZES = { high: [5600, 700], balanced: [3200, 360], saver: [700, 70] };
+ /** What the numbers are made from. */
+ export const SOURCES = ['build.mjs', 'field.mjs', 'muzzle.mjs', 'shapes.mjs', 'simplify.mjs', '../../src/fox/rig.js'];
+ export const stamp = () => SOURCES.reduce((hash, name) => hash.update(readFileSync(new URL(name, import.meta.url))), createHash('sha256'))
