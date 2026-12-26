@@ -75,7 +75,7 @@ repeats over more than a fifth of the screen may differ more than about 0.2 in r
 ### AX3 The board as buttons
 One shared part in the engine, `src/ui/board-buttons/`, used by all five. In the engine since 0.2.0; how a game takes it is in [`how-to.md`](how-to.md). The games follow one by one.
 - **What.** A `div role="region"` with a name (a plain group lies outside every landmark, which axe reports), before the other buttons in the page, holding one real `<button>` for every place that can be tapped now, also Pip where a tap makes him walk
-  (Penguins). Transparent, at least 48 px, over the thing. `pointer-events: none`, so a finger still goes to the canvas and nothing changes for anybody else.
+  (Penguins). Transparent, at least 48 px, over the thing; smaller, down to 24 px, where two lie closer together or at the edge of the window. `pointer-events: none`, so a finger still goes to the canvas and nothing changes for anybody else.
 - **Contract.** `createBoardButtons({ root, label, press, say })` and `update(stops)`, a stop being `{ id, x, y, name }`. The list comes from the game's own `stops()` (now only points: add
   `id` and `name`). `press(id)` calls the input handlers directly, as the keyboard ring does. Do not fake pointer events; the trial had to and `setPointerCapture` throws on them.
 - **Focus.** Keep a button's element as long as its `id` lives, so a move does not lose the focus. If it goes away, focus the next in reading order. Show the existing ring (`.tap-mark`) on

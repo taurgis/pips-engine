@@ -48,7 +48,7 @@ test('a named region of real buttons comes before every other button', () => {
   assert.equal(group.hidden, true);
 });
 
-test('a button lies over the middle of its thing and is at least 48 px', () => {
+test('a button lies over the middle of its thing and is at least 48 px where there is room', () => {
   const { board, button } = setup();
   board.update([stop('a', 100, 60), { ...stop('b', 200, 60), size: 30 }, { ...stop('c', 300, 60), size: 80 }]);
   assert.deepEqual(button('a').style, { left: '76px', top: '36px', width: '48px', height: '48px' });
@@ -56,6 +56,25 @@ test('a button lies over the middle of its thing and is at least 48 px', () => {
   assert.equal(button('c').style.left, '260px');
   board.update([stop('a', 120, 60, 'a again')]);
   assert.equal(button('a again').style.left, '96px');
+});
+
+test('a button does not lie over its neighbour or off the window, and stays big enough to aim at', () => {
+  const { board, doc, button, click, log, touch } = setup();
+  doc.defaultView = { innerWidth: 400, innerHeight: 232 };
+  // Two places 36 px apart in height, one near the foot of the window, two on top of each other.
+  board.update([stop('a', 100, 60), stop('b', 100, 96), stop('c', 200, 212), stop('d', 300, 100), stop('e', 310, 100)]);
+  assert.equal(button('a').style.height, '36px');
+  assert.equal(button('a').style.top, '42px');
+  assert.equal(button('b').style.width, '36px');
+  assert.equal(button('c').style.height, '40px');
+  assert.equal(button('d').style.width, '24px');
+  // A touch and a click are one press only when the touch is on the button as it is now.
+  touch('pointerup', 100, 80);
+  click('b');
+  assert.deepEqual(log.pressed, []);
+  touch('pointerup', 100, 76);
+  click('b');
+  assert.deepEqual(log.pressed, ['b']);
 });
 
 test('a button stays the same element while its id lives, also when the order changes', () => {

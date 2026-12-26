@@ -10,8 +10,10 @@
 
 import { createTwice } from './twice.js';
 
-/** No button is smaller than this, in CSS px. */
+/** A button is at least this big, in CSS px, where there is room for it. */
 const SMALLEST = 48;
+/** And never smaller than this, however close the places lie (WCAG 2.2, target size). */
+const TINIEST = 24;
 /** A button that moved less than this has not moved. */
 const STILL = 0.5;
 
@@ -54,7 +56,7 @@ export function createBoardButtons({
   root.insertBefore(group, root.firstChild);
   root.insertBefore(status, group.nextSibling);
 
-  /** @type {Map<string, { node: HTMLButtonElement, stop: Stop }>} */
+  /** @type {Map<string, { node: HTMLButtonElement, stop: Stop, size: number }>} */
   const buttons = new Map();
   /** The ids in the order of the page. @type {string[]} */
   let order = [];
@@ -102,10 +104,10 @@ export function createBoardButtons({
     const node = doc.createElement('button');
     node.type = 'button';
     node.className = 'board-button';
-    const entry = { node, stop: /** @type {Stop} */ ({ id, x: NaN, y: NaN, name: '' }) };
+    const entry = { node, stop: /** @type {Stop} */ ({ id, x: NaN, y: NaN, name: '' }), size: SMALLEST };
     node.addEventListener('click', () => {
       // A screen reader may send a click and a touch for one double tap.
-      if (twice.pressed(entry.stop, sizeOf(entry.stop))) return;
+      if (twice.pressed(entry.stop, entry.size)) return;
       if (busy()) kept = id;
       else act(id);
     });
@@ -126,14 +128,25 @@ export function createBoardButtons({
     return entry;
   }
 
-  const sizeOf = (/** @type {Stop} */ stop) => Math.max(SMALLEST, stop.size ?? SMALLEST);
+  /** As big as it asks, but not over a neighbour and not off the window.
+   *  @param {Stop} stop @param {Stop[]} all */
+  function sizeOf(stop, all) {
+    let size = Math.max(SMALLEST, stop.size ?? SMALLEST);
+    // Two squares clear each other when their middles are a side apart, along or across.
+    for (const other of all) {
+      if (other !== stop) size = Math.min(size, Math.max(Math.abs(stop.x - other.x), Math.abs(stop.y - other.y)));
+    }
+    const view = doc.defaultView;
+    if (view) size = Math.min(size, 2 * stop.x, 2 * stop.y, 2 * (view.innerWidth - stop.x), 2 * (view.innerHeight - stop.y));
+    return Math.max(TINIEST, Math.floor(size));
+  }
 
-  /** @param {{ node: HTMLButtonElement, stop: Stop }} entry @param {Stop} next */
-  function write(entry, next) {
+  /** @param {{ node: HTMLButtonElement, stop: Stop, size: number }} entry @param {Stop} next @param {number} size */
+  function write(entry, next, size) {
     const { node, stop } = entry;
-    const size = sizeOf(next);
-    if (Math.abs(stop.x - next.x) >= STILL || Math.abs(stop.y - next.y) >= STILL || sizeOf(stop) !== size
+    if (Math.abs(stop.x - next.x) >= STILL || Math.abs(stop.y - next.y) >= STILL || entry.size !== size
       || Number.isNaN(stop.x)) {
+      entry.size = size;
       node.style.left = `${next.x - size / 2}px`;
       node.style.top = `${next.y - size / 2}px`;
       node.style.width = `${size}px`;
@@ -167,7 +180,7 @@ export function createBoardButtons({
         group.appendChild(entry.node);
         order = [...order, stop.id];
       }
-      write(entry, stop);
+      write(entry, stop, sizeOf(stop, stops));
     }
 
     group.hidden = !stops.length;

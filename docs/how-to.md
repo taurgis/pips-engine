@@ -137,7 +137,7 @@ A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui
 | `busy()` | something still moves: a press waits, one at most |
 | `say(id)` | after a press, once all rests: what happened, in one short sentence, or `''` |
 
-3. `update(stops)` every frame, or a few times a second: every place that can be tapped now, in reading order, `[]` when no level is being played. A stop is `{ id, x, y, name, size? }`: `x` and `y` are the middle of the thing in CSS px of the window. The `id` stays the same for as long as it is the same place, so that the focus stays on it.
+3. `update(stops)` every frame, or a few times a second: every place that can be tapped now, in reading order, `[]` when no level is being played. A stop is `{ id, x, y, name, size? }`: `x` and `y` are the middle of the thing in CSS px of the window. The `id` stays the same for as long as it is the same place, so that the focus stays on it. The button is 48 px, or `size` if that is more. Where two places lie closer together, or one near the edge of the window, it shrinks so that none lies over another, to no less than 24 px.
 4. A name says where it is, then what is there, then what it can do, in every language: "Tunnel 2, left: mole, mole, otter". It never gives away the solution.
 5. The canvas keeps `aria-hidden`.
 6. A game whose arrow keys or Escape work on the board lets them work from a `.board-button` too.
