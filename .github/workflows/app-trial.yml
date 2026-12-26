@@ -31,11 +31,11 @@ jobs:
     needs: games
     if: "!contains(github.event.head_commit.message, 'only android')"
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        device: ['iPhone', 'iPad']
+        device: ${{ fromJSON(contains(github.event.head_commit.message, 'only iphone') && '["iPhone"]' || '["iPhone", "iPad"]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -51,6 +51,7 @@ jobs:
         with: { name: 'ios-${{ matrix.device }}', path: out, retention-days: 7 }
   android:
     needs: games
+    if: "!contains(github.event.head_commit.message, 'only iphone')"
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -101,6 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get install -y -qq imagemagick > /dev/null 2>&1 || true
+          shopt -s nullglob
           for dir in all/ios-* all/android-*; do
             name=$(basename "$dir"); pics=$(find "$dir" -name '*.png' -size +0 | sort)
             image=none
