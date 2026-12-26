@@ -42,7 +42,49 @@ export function deviceName(userAgent, touchPoints) {
 const AGAINST = {
   shadow4: 'busy', shadow1: 'busy', shadow0: 'busy', sharp89: 'busy', sharp79: 'busy', sharp63: 'busy',
   high: 'busy', low: 'busy', mediump: 'busy', mirror: 'water',
+  held: 'busy', dense: 'busy', pieces: 'busy', pips: 'busy', paper: 'busy', veil: 'busy', kept: 'busy',
 };
+
+/** One line per measurement, and how much slower the second round was. */
+function costLines(cost, drift) {
+  /** @type {string[]} */
+  const lines = [TEXT.cost];
+  for (const [id, values] of Object.entries(cost)) {
+    const s = stats(values);
+    const base = stats(cost[AGAINST[id]] ?? []);
+    const change = s && base ? ` ${percent(s.median, base.median)}` : '';
+    lines.push(` ${NAMES[id]} ${s ? both(s) + change : TEXT.missing}`);
+  }
+  if (drift !== null) lines.push(TEXT.drift(percent(drift, 1)));
+  return lines;
+}
+
+/** Which device it was, and what it draws. */
+function headLines(head, { version, date, device, gpu, screen, drawn, hz }) {
+  const [width, height, ratio] = screen;
+  return [
+    `${head} · ${version} · ${date}`, device, gpu,
+    TEXT.screen(width, height, Math.round(ratio * 100) / 100), TEXT.drawn(drawn[0], drawn[1], hz),
+  ];
+}
+
+/**
+ * The result of the second test (second.js).
+ * @param {{ version: string, date: string, device: string, gpu: string, screen: number[], drawn: number[], hz: number,
+ *           work: { median: number, slow: number }, piles: number[][], turn: number, drift: number|null,
+ *           cost: Record<string, number[]> }} result
+ *   `work`: our own share of a picture. `piles`: so many pictures in one go, and the time they take. `turn`: the
+ *   first picture after another sharpness, above a common one.
+ */
+export function reportSecond(result) {
+  return [
+    ...headLines(TEXT.second, result),
+    TEXT.work(ms(result.work.median), ms(result.work.slow), ms(Math.max(0, result.turn))),
+    TEXT.piles,
+    ` ${result.piles.map(([pile, time]) => `${pile}x ${Math.round(time)}`).join(' · ')}`,
+    ...costLines(result.cost, result.drift),
+  ].join('\n');
+}
 
 /**
  * @param {{ version: string, date: string, device: string, gpu: string, screen: number[],
@@ -54,13 +96,8 @@ const AGAINST = {
  */
 export function reportText(result) {
   const yesNo = (value) => (value === null ? TEXT.unknown : value ? TEXT.yes : TEXT.no);
-  const [width, height, ratio] = result.screen;
   const lines = [
-    `${TEXT.head} · ${result.version} · ${result.date}`,
-    result.device,
-    result.gpu,
-    TEXT.screen(width, height, Math.round(ratio * 100) / 100),
-    TEXT.drawn(result.drawn[0], result.drawn[1], result.hz),
+    ...headLines(TEXT.head, result),
     TEXT.facts(yesNo(result.filter), yesNo(result.parallel)),
     TEXT.compile(Math.round(result.first), Math.round(result.shader)),
     TEXT.real,
@@ -69,13 +106,6 @@ export function reportText(result) {
     const s = stats(values);
     lines.push(` ${NAMES[id]} ${s ? both(s) : TEXT.missing}`);
   }
-  lines.push(TEXT.cost);
-  for (const [id, values] of Object.entries(result.cost)) {
-    const s = stats(values);
-    const base = stats(result.cost[AGAINST[id]] ?? []);
-    const change = s && base ? ` ${percent(s.median, base.median)}` : '';
-    lines.push(` ${NAMES[id]} ${s ? both(s) + change : TEXT.missing}`);
-  }
-  if (result.drift !== null) lines.push(TEXT.drift(percent(result.drift, 1)));
+  lines.push(...costLines(result.cost, result.drift));
   return lines.join('\n');
 }

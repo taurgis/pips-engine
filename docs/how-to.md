@@ -19,7 +19,7 @@
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
 
 ## Measuring on a real device
-Open `https://taurgis.github.io/pips-engine/device/` on the device (once Pages is on; before that `npm run dev` and `/device/` on the same network). One tap, about a minute, then a text to send back. The page is in Dutch, sends nothing and keeps nothing.
+Open `https://taurgis.github.io/pips-engine/device/` on the device (once Pages is on; before that `npm run dev` and `/device/` on the same network). Two buttons, two measurements of about a minute each, then a text to send back. The page is in Dutch, sends nothing and keeps nothing.
 
 The floor, Pip, twelve toys and a pond are not a level of a game. So compare the lines of one result with each other, and the same line between devices; do not read them as the speed of a game.
 
@@ -35,6 +35,21 @@ The floor, Pip, twelve toys and a pond are not a level of a game. So compare the
 | `verschil ronde 2 tegen ronde 1` | how much slower `druk` was the second time. Above about 10% the device warmed up or was busy: trust small differences less |
 
 Each line is the middle value and the value only the slowest 5% are above. What is measured stands in `gallery/device/setups.js`: IM3 (`schaduw`), IM4 (`scherpte`, `zuinig`, `mooi`), IM8 (`spiegel`) and `mediump`.
+
+**The second measurement** (`gallery/device/second.js`) says where there is room for something nicer. Its picture is the same `druk (basis)`, and each line changes one thing:
+
+| Line | What it says |
+| --- | --- |
+| `rekenwerk` | milliseconds our own code and Three.js need for one picture, without the graphics chip |
+| `scherpte wisselen` | how much longer the first picture takes after another sharpness (IM4) |
+| `1x 17 · 2x 17 · 3x 33` | so many pictures drawn in one go, without waiting for each, and the time until the next picture of the screen. This is how a game draws, so it says more about 60 a second than `per beeld`, which waits every time |
+| `leeg, geen schaduw` | the bare cost of measuring: take it off every other line |
+| `schaduw bewaard` | the shadow map is not drawn again |
+| `4x driehoeken` | the same toys from four times as many triangles: 39,000 becomes 157,000, ink line and shadow included |
+| `10x losse stukken` | the same toys in ten pieces each: about 360 draw calls instead of 36 |
+| `8x Pip` | seven more Pips that wave, with their bones, ink line and shadow |
+| `grond met papier`, `waas over alles` | one texture on the ground; one see-through layer over the whole screen |
+| `grond bewaard` | the ground from two pictures of itself instead of worked out anew |
 
 ## A new version
 A game pins the engine by its commit, so a version needs nothing done by hand. A tag is only a convenience for people; sessions that may not push tags leave it out.

@@ -29,7 +29,8 @@ export const SETUPS = Object.freeze([
   { id: 'mirror', show: 'mirror' },
 ]);
 
-const FOUR = `vec2 o = texelSize * shadowRadius * 0.75;
+/** Four fixed places in the shadow map (docs/improvements.md, IM3). */
+export const FOUR = `vec2 o = texelSize * shadowRadius * 0.75;
 shadow = ( texture( shadowMap, vec3( shadowCoord.xy + vec2( -o.x, -o.y * 0.4 ), shadowCoord.z ) )
   + texture( shadowMap, vec3( shadowCoord.xy + vec2( o.x * 0.4, -o.y ), shadowCoord.z ) )
   + texture( shadowMap, vec3( shadowCoord.xy + vec2( o.x, o.y * 0.4 ), shadowCoord.z ) )
