@@ -37,7 +37,7 @@ Forts has a flat drawing of Pip. Sunfair bakes him to pixels from its own copy (
 **Other animals.** Burrow and Penguins `guests/rig.js` and Starfish `animals/rig.js` are three versions of one idea: parts glued into one skinned
 mesh, an ink line, bones placed from the moment alone. Different for a reason: Burrow backs out of its hole, Penguins has `where()`, Starfish has chains, the porthole `fit` and
 the water. The animals themselves are each a game's own. A hedgehog (Fireflies, Burrow), a penguin (Penguins, Starfish, Sunfair) and an otter (Burrow,
-Starfish) exist more than once, each with its own look.
+Starfish) exist more than once, each with its own look. Section 5b says what happens to them.
 Forts draws hundreds of figures at once with its own batches and levels of detail. Its shapes helper (`animal-geo.js`) is the parent of `engine/geo.js`.
 
 **Backgrounds.** Every game has `places/kit.js` with "a place is a recipe", but the kits build different things (a mat, a clearing, floes, a wall, a hill).
@@ -75,6 +75,7 @@ pips-engine/
   src/look/       geo, materials (toon, ink), ink colour, lights, tone, quality, warm, Engine, watch-shaders
   src/fox/        Pip: figure, poses, moods, moves, steps, springs, swim, travel
   src/creatures/  rig (skin, bones, ink line, going over), four-legs, motion sums (ease, arch, blink, breathe), shapes (eyes, limb, spine)
+  src/creatures/animals/  whole animals to pick from (5b), and extras/ such as a nightcap
   src/world/      paint (far land), shapes, place (steps, free, light, sway), timeline, guard, waiting, prepare; later clouds, birds, butterflies, fish
   src/audio/      music engine, mixer, Pip's voice, reading aloud, speech bus
   src/ui/         base, settings, prompts          src/i18n/
@@ -88,6 +89,7 @@ logo and icon, how a finger plays (`src/input`).
 Rules of the engine:
 1. The engine never names a game. What differs is an argument (`extras`, `floor`, `chin`, `side`, a palette, a save key), never `if (game === ...)`.
 2. Something moves in when two games use it, not before. A game may always keep its own.
+   A whole animal may come earlier: it needs one finished game, the common shape and its own tests (5b).
 3. **Moving in changes no pixel.** Compare before and after. A change of look is a version of its own, shown to the owner first, with "looks" on top in the changelog.
 4. No `localStorage` outside the store, no DOM in what has none now, no `Math.random()` in creatures, fox and world.
 5. Colour is never the only signal. In calm mode idle movement drops to about nothing. Never more than 3 flashes a second, and no strong pattern that repeats over more
@@ -115,6 +117,9 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
 | **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. **P** | engine, 2 games | P3 | no |
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
+| **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |
+| **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes; only if the owner chooses it** |
+| **A5** | One penguin for Penguins and Starfish (5b). **P** | engine, 2 games | A2, A3 | **yes; only if the owner chooses it** |
 | **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. **P** | engine, 5 games | P1 | no |
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
@@ -185,7 +190,7 @@ Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `to
 | **SF5** | `pwa-core`, `install`, `back-navigation`, `crash-reports`, `play-limits`, `loop`, `recovery`. The save stays Sunfair's own: its shape and its pictures in IndexedDB differ | D1 | no |
 
 **Order.** SF1, SF3a, SF3b, SF4a, SF4b, SF2, SF5, each as soon as its engine package is done in the puzzle games: Sunfair is the last to take a package, never the first. One at a time.
-**Not for Sunfair:** P2, P3, A1, A2, L1, B1, B2, and AX3 as it is. It draws baked pixels with its own WebGL2; its animals are models for the bake. Its poses may come to the engine if a second game wants them.
+**Not for Sunfair:** P2, P3, A1 to A5, L1, B1, B2, and AX3 as it is. It draws baked pixels with its own WebGL2; its animals are models for the bake. Its poses may come to the engine if a second game wants them.
 If B3 finds something for it (how a bird or a butterfly moves), only the sums, as numbers.
 
 **Tried 2026-12-26** in a throwaway copy, SF1 with the prototype package: the seven files of `art/models/pip/fox/` and `geo.js`, `materials.js` go; in come one file of some 10 lines and small changes in `pip.js` and `poses.js`.
@@ -207,6 +212,62 @@ If B3 finds something for it (how a bird or a butterfly moves), only the sums, a
 - Sunfair's download is nearly full (9.77 of 10 MB by its own count on 25 December). A step may add a few kB, not more; say how many.
 - `bake --check` counts with the shape of the model, not with its files. So it notices by itself when a new engine changes Pip, and `roll-out` has to run `npm run bake pip pip-low` for Sunfair and commit the pictures.
 - Sunfair has no pull requests until it is finished: `roll-out` pushes there to `develop`, by the steps above.
+
+## 5b. Whole animals
+
+Added 2026-12-26.
+
+**What there is.** Burrow's ten that are played with (rabbit, mole, hedgehog, toad, otter, shelduck, bat, squirrel, mouse, badger) and three little ones already have one shape, `Kind` in `render/figures/kinds.js`:
+joints, `neutral`, `parts(preset)`, `shape(s, pose, moment)`, `bend(rig, s)`. They import only `engine/geo`, `engine/materials` and `travel/gaits`. That is some 5,000 lines that a next game would otherwise copy.
+Two draw calls each; 570 to 710 triangles in "saver", 1,000 to 1,260 in "balanced", up to 2,430 in "high" (six of them counted).
+
+| Animal | Where | What happens |
+| --- | --- | --- |
+| Hedgehog | Burrow (four legs, walks, curls up, rolls), Fireflies (a lump in a nest that sits up), Sunfair, Forts | Burrow's is the one of the engine. Fireflies takes it if the owner chooses A4 |
+| Penguin | Penguins (short flippers, hat and scarf), Starfish (slimmer, long flippers that beat under water), Sunfair | Nearly alike already. Advice: leave both. A5 only if the owner chooses it |
+| Otter | Burrow (a river otter), Starfish (a sea otter, on its back with a shell) | Two species. Both stay |
+| Rabbit, mole, mouse, squirrel, owl | Burrow, Sunfair, some in Forts | One in the puzzle games, so nothing to choose there |
+
+**Sunfair** keeps its visitors: they stand upright with a cap, and are drawn to be read as pixels. **Forts** keeps its troops: hundreds at once in its own batches, with a colour for each side.
+**Starfish's animals** and the **guests** of Burrow and Penguins stay in their games on the rig of A1 and A2, until a second game asks for one. The toys of Wind-Ups are toys.
+
+**How a game picks one.** It gives the animal itself, not its name, so that only what it uses is in its download:
+```js
+import { createAnimals } from 'pips-engine/creatures/animals';
+import { hedgehog } from 'pips-engine/creatures/animals/hedgehog';
+import { nightcap } from 'pips-engine/creatures/extras/nightcap';
+
+const animals = createAnimals([{ kind: hedgehog, extras: [nightcap] }], { preset });
+animals.set(0, { x, y, z, turn, how: 'stand', k: 0 });
+animals.update(dt, calm);
+```
+- The gallery has a page with every animal: its poses, sizes, triangles, in grey and in calm, and the import line to copy. A thread that starts a new game looks there first.
+- Poses that every animal has: `stand`, `go`, `turn`, `leap`, `cheer`, and `sleep` with its eyes shut (Burrow's `nest` is close to it). A kind says which others it has (`curl`, `ball`, `climb`, ...). A game may give poses of its own as an argument.
+- An extra (hat, nightcap, scarf) hangs on a joint, as the key of Wind-Ups does on Pip. Colours are an argument.
+- What an animal does in a game, and where it goes, stays in the game.
+
+**Why rule 2 has an exception.** A whole animal has a small, steady front, brings its tests along, and costs a game nothing when it is not imported (check that in A3 by building Fireflies with the engine). If it waited for a
+second user, that user would have to dig it out of another game first, and would rather draw a new one: that is how the doubles came about. A lone animal still has to come from a finished game and be in the common shape. Nobody draws animals for the
+engine that no game has.
+
+**A3, done when**
+1. The animals, `drawing.js`, `parts.js`, `quad*.js`, `chain*.js`, `motion.js` and the gait of each animal are in the engine; signs (`marks.js`) and the ways through the hill stay in Burrow. `balls.js` goes along: it measures the animal, and the clip test needs it.
+   Four legs and motion sums exist once, with those of A1.
+2. Burrow's pictures of all thirteen, three qualities, every pose: 0 differ. `npm run clip` green with its limits untouched, `npm run verify` and `npm run e2e` too.
+3. The gallery page above. An animal that is not imported is not in a build (measured).
+4. `docs/how-to.md` says how to pick an animal and how to add one.
+
+**A4, done when**
+1. The hedgehog sleeps in the nest of today with the pink nightcap, breathes, and sits up with wide eyes when two lights are with it at once. Rules, levels, places and the size of the nest do not change (25 levels have one).
+2. **Asleep and awake are told apart at least as well as now, small, from above and in grey.** Today's round face does that well. In the trial the pointed face came out narrower from above: make its head bigger in the nest, shut eyes that are clear lines, white round the wide ones.
+   Pictures at the size of a phone, old beside new, go to the owner before the merge.
+3. The budget test of the figures stays green, limits untouched.
+4. Not beside another package in Fireflies: ask which one runs there.
+
+**A5, if it is chosen.** Starfish's way out of the porthole, its waddle and its swimming stay; the figure under them becomes that of Penguins without hat, with longer flippers as an argument. It has to keep to `fit` of the porthole and to the clip test of Starfish.
+In Penguins no pixel changes.
+
+**Later changes that meet this:** AX5 makes Burrow's mole and otter stand out from the tunnel. After A3 that is a change in the engine.
 
 ## 6. Traps found
 
