@@ -68,16 +68,18 @@ Each line is the middle value and the value only the slowest 5% are above. What 
 
 | Line | What it says |
 | --- | --- |
-| `rekenwerk` | milliseconds our own code and Three.js need for one picture, without the graphics chip |
+| `rekenwerk` | milliseconds our own code and Three.js need for one picture, without the graphics chip. A result without the line `daarna weer 1x` also counted it behind a queue, where it waits for the chip: too high |
 | `scherpte wisselen` | how much longer the first picture takes after another sharpness (IM4) |
-| `1x 17 · 2x 17 · 3x 33` | so many pictures drawn in one go, without waiting for each, and the time until the next picture of the screen. This is how a game draws, so it says more about 60 a second than `per beeld`, which waits every time |
+| `1x 17 · 2x 17 · 3x 33` | so many pictures drawn in one go, without waiting for each, and the time until the next picture of the screen. This is how a game draws, so it says more about 60 a second than `per beeld`, which waits every time. The mean. A result without `daarna weer 1x` gave the middle value, which says little once there is a queue |
+| `daarna weer 1x` | one picture for each picture of the screen once more. Much less than the first `1x`: the chip had to wake up first |
 | `leeg, geen schaduw` | the bare cost of measuring: take it off every other line |
 | `schaduw bewaard` | the shadow map is not drawn again |
 | `4x driehoeken` | the same toys from four times as many triangles: 39,000 becomes 157,000, ink line and shadow included |
 | `10x losse stukken` | the same toys in ten pieces each: about 360 draw calls instead of 36 |
 | `8x Pip` | seven more Pips that wave, with their bones, ink line and shadow |
 | `grond met papier`, `waas over alles` | one texture on the ground; one see-through layer over the whole screen |
-| `grond bewaard` | the ground from two pictures of itself instead of worked out anew |
+| `grond schaduw 4 vast` | IM3 on the ground only |
+| `grond bewaard` | the ground from two pictures of itself instead of worked out anew. Reads the shadow as the line above, so **compare it with that one** |
 
 ## A new version
 A game pins the engine by its commit, so a version needs nothing done by hand. A tag is only a convenience for people; sessions that may not push tags leave it out.

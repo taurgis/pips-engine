@@ -9,14 +9,14 @@ import {
 } from 'three';
 import { createPip } from '../../src/fox/Pip.js';
 import { actorInk, plainMaterial, soft } from '../../src/look/materials.js';
-import { FOUR, shadowChunk } from './setups.js';
+import { FOUR, material, shadowChunk } from './setups.js';
 
 /** @typedef {ReturnType<typeof import('./scenes.js').createStage>} Stage */
 
 /**
  * `show`: as in setups.js. `extra`: what is put in, on or in place of something. `still`: the shadow map
  * is not drawn again. `shadow: 'off'`: no shadow at all.
- * @type {ReadonlyArray<{ id: string, show: 'empty'|'busy', extra?: 'dense'|'pieces'|'pips'|'paper'|'veil'|'kept', still?: boolean, shadow?: 'off' }>}
+ * @type {ReadonlyArray<{ id: string, show: 'empty'|'busy', extra?: 'dense'|'pieces'|'pips'|'paper'|'veil'|'four'|'kept', still?: boolean, shadow?: 'off' }>}
  */
 export const SECOND = Object.freeze([
   { id: 'bare', show: 'empty', shadow: 'off' },
@@ -27,6 +27,7 @@ export const SECOND = Object.freeze([
   { id: 'pips', show: 'busy', extra: 'pips' },
   { id: 'paper', show: 'busy', extra: 'paper' },
   { id: 'veil', show: 'busy', extra: 'veil' },
+  { id: 'four', show: 'busy', extra: 'four' },
   { id: 'kept', show: 'busy', extra: 'kept' },
 ]);
 
@@ -151,6 +152,8 @@ export function createExtras(stage) {
   const texture = grain();
   const paper = paperMaterial(texture);
   const layer = veil(texture);
+  // Kept ground reads the shadow in four places. Without this line nobody sees what the keeping itself gives.
+  const four = material({ shadow: 'four' });
   const dense = new Group();
   const pieces = new Group();
   for (const toy of /** @type {Mesh[]} */ (toys.children)) {
@@ -196,6 +199,7 @@ export function createExtras(stage) {
     pips.visible = extra === 'pips';
     layer.visible = extra === 'veil';
     if (extra === 'paper') ground.material = paper;
+    if (extra === 'four' && four) ground.material = four;
     if (extra === 'kept' && kept) ground.material = kept;
   }
 
@@ -228,7 +232,7 @@ export function createExtras(stage) {
       for (const pip of crowd) pip.dispose();
       for (const group of [dense, pieces]) for (const mesh of /** @type {Mesh[]} */ (group.children)) mesh.geometry.dispose();
       layer.geometry.dispose();
-      for (const made of [paper, layer.material, texture, kept, ...prints]) made?.dispose();
+      for (const made of [paper, layer.material, texture, four, kept, ...prints]) made?.dispose();
     },
   };
 }

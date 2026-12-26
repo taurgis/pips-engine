@@ -13,7 +13,7 @@ and which of two shaders is cheaper. **They are not frames per second on an iPad
 | **IM1** | A test page that measures on a real tablet or phone | E0 | no | real numbers for all that follows | small, no game touched |
 | **IM2** | Compile what the board needs first, never while playing | L1 | no | first seconds after Play: longest wait 434–672 ms, about 60 ms when all was ready | small |
 | **IM3** | Shadow with four fixed samples instead of five that jump about | L1 | hardly: 0.05–0.54% of the pixels, along the edge of a shadow | 7–15% of a frame | small |
-| **IM4** | A little less sharp before shadow and ink line go | IM3 | only on a device that is too slow, and nicer than now | 17–30% of a frame per step | middle |
+| **IM4** | A steady 30 for who cannot hold 60, and a little less sharp before shadow and ink line go | IM3 | only on a device that is too slow: even instead of jumpy. The owner feels it first | 17–30% of a frame per step | middle |
 | **IM5** | Shader check that tries again, in Burrow too | L1 | no | a rare black or missing figure mends itself | small |
 | **IM6** | Pip's springs in fixed steps, one set of easing sums | A1 | hardly | the same leap on every device | small |
 | **IM7** | Finishes: tin, brass, glass; tone curve per game | L1 | **yes, chosen by the owner** | glass in Fireflies, clear colours in Starfish | small |
@@ -59,7 +59,7 @@ per beeld, ms (midden/traagste 5%)
 verschil ronde 2 tegen ronde 1: -1%
 ```
 
-**How far to trust it.** The screen ran at 30 pictures a second, also in "saver", which needs far less than 33 ms. So something held it there, probably Low Power Mode, and that also slows the chip: the milliseconds may be too high. It has to be measured again without.
+**How far to trust it.** The screen ran at 30 pictures a second, also in "saver", which needs far less than 33 ms. So something held it there, probably Low Power Mode, and that can also slow the chip. It did not: the second measurement below gives the same 22 ms at 60.
 89% sharpness came out cheaper than 79%, so take 2 ms either way. An empty picture already costs 10 ms (clearing, smoothing edges, reading back), so a percentage of a whole line is smaller than the share of the drawing itself.
 
 | For | What it says |
@@ -74,6 +74,43 @@ verschil ronde 2 tegen ronde 1: -1%
 Not a package: `mediump` was 12% cheaper here (2 to 4% dearer in software). Look again with the next result. High quality cost 44% more, so old devices keep stopping at balanced. Whether "saver" can have a shadow again is not decided.
 
 The order after this result stayed the same; later that day IM4 went before IM7 (see "In short").
+
+### The second measurement
+
+The same iPad, later that day, with the second button of the page. Now the screen ran at 60, so the 30 of the first time was probably Low Power Mode.
+
+```
+PIPTEST 2 · 0.2.1 · 2026-12-26
+iPad · Safari 15.6.8
+Apple GPU
+scherm 768x1024 @2
+tekent 1326x904 · 59 Hz
+rekenwerk 5.0/7.0 ms · scherpte wisselen 1.5 ms
+beelden na elkaar, zonder wachten: ms samen
+ 1x 27 · 2x 41 · 3x 52 · 4x 59 · 6x 60
+per beeld, ms (midden/traagste 5%)
+ leeg, geen schaduw 9.5/11
+ druk (basis) 22/23
+ schaduw bewaard 19/21 -12%
+ 4x driehoeken 24/26 +9%
+ 10x losse stukken 25/28 +14%
+ 8x Pip 25/30 +17%
+ grond met papier 21/25 -5%
+ waas over alles 21/24 -2%
+ grond bewaard 18/21 -16%
+verschil ronde 2 tegen ronde 1: +4%
+```
+
+The busy picture took 22 ms both times, so the first result was not slowed down after all: its lines count. What this one says, with the sums and why one picture takes 27 and six take 60, is in [`research/technique.md`](research/technique.md), section 1. In short:
+
+| For | What it says |
+| --- | --- |
+| IM3 | Stays first. Its 4 ms are a third of what the drawing itself takes (12.5) |
+| IM4 | 27 ms for a picture as a game draws it: about 37 a second. 60 is out of reach, also when softer. **A steady 30 at full sharpness** |
+| EN4, kept scenery | −16%, no more than IM3 alone. Put aside |
+| AN1, AN2, LK5: more triangles | Cheap: 0.02 ms for a thousand. A whole Pip more costs 0.5 ms |
+| CL3, LK4: mist, a pool of light | One see-through layer over everything could not be measured. Need not wait for EN4 |
+| IM8 | Not in this one. At a steady 30 a light one of 3 ms at most would fit; the trial took 9. Off until then |
 
 ## Where a frame goes
 
@@ -132,22 +169,34 @@ shadow = ( texture( shadowMap, vec3( shadowCoord.xy + vec2( -o.x, -o.y * 0.4 ), 
 - One place may give **Battery saver a shadow** again, where toys now float. Decide that with IM1.
 - Done when: pictures of all games side by side at three times the size, and no other pixel than along shadows differs.
 
-### IM4 Steps in between
-Now a slow device drops from "balanced" to "saver" in one go: shadow and ink line vanish and the picture gets coarse. Less sharp comes first in the public games below.
+### IM4 A steady pace
+Now a slow device drops from "balanced" to "saver" in one go: shadow and ink line vanish and the picture gets coarse. And between 26 and 57 pictures a second `createFrameWatch` does nothing, which is just where the old iPad is: about 37 (second measurement).
 
-| Sharpness | Fireflies | Burrow | Starfish |
-| --- | --- | --- | --- |
-| ×0.89 | −17% | −9% | −17% |
-| ×0.79 | −29% | −29% | −26% |
-| ×0.79 with IM3 | −35% | −30% | −30% |
-| ×0.63 | −51% | −49% | −49% |
+| Sharpness | Fireflies | Burrow | Starfish | iPad, test scene |
+| --- | --- | --- | --- | --- |
+| ×0.89 | −17% | −9% | −17% | not to be trusted |
+| ×0.79 | −29% | −29% | −26% | −26% |
+| ×0.79 with IM3 | −35% | −30% | −30% | |
+| ×0.63 | −51% | −49% | −49% | −45% |
 
 At ×0.79 the difference is hard to find; the icons on the lanterns stay readable. At ×0.63 edges turn soft, still with shadow and ink.
-- Steps: full, ×0.89, ×0.79, ×0.63, and only then "saver". Change the size between levels or at rest, or draw into a part of the canvas and stretch it as `model-viewer` does: making a new buffer gives a hitch.
-- Judge against the pace of the screen, not against fixed 57, 50 and 26 frames a second: Low Power Mode gives 30, and some home-screen apps on iOS 26 give 120.
-- Now `createFrameWatch` does nothing between 26 and 57 pictures a second, which is just where the old iPad is. A screen of 120 Hz is drawn at 60 at most.
-- Look at the slowest 5%, not only at the mean. A step up that failed stays closed until the game starts again.
-- Done when: the present tests of the watch still hold, with new ones for 30, 60 and 120 pace and for no flipping to and fro.
+
+**The beat** is the pace of the screen, measured, and at most 60: a screen of 120 or 144 Hz draws every second picture. In Low Power Mode it is 30.
+Judge two seconds of lively pictures, by their mean and by the slowest 5%. A picture *holds* when the mean is at most 1.1 beats.
+
+| Found | Do |
+| --- | --- |
+| It holds | nothing |
+| At 60, mean up to 1.3 beats (22 ms) | ×0.89, then ×0.79: that is just enough to get there |
+| At 60, mean over 1.3 beats, or still not holding at ×0.79 | **full sharpness again, and a steady 30**: every second beat |
+| At a steady 30 (or a beat of 30), mean over 36 ms | ×0.89, ×0.79, ×0.63, and only then "saver" |
+
+- So the old iPad goes straight to a steady 30 with everything on: 27 ms now, about 23 after IM3. It does not get softer, and has some 6 ms for R1 to R8 ([`research/technique.md`](research/technique.md), section 1).
+- Even is the point: 33, 33, 33 and never 17, 50. The ticker of `shared/pace.js`, which the games use at rest, can do it; it comes along from the games (the same in four, look at Wind-Ups').
+- Another sharpness took 1.5 ms once on the iPad. So make the canvas smaller; stretching it as `model-viewer` does is not needed. Do it at rest or when a level loads, where nobody sees it.
+- Up again: one step at a level load, after good windows as today. A step up that failed stays closed until the game starts again. What was too slow for 60 is not tried at 60 again in the same visit.
+- **The owner feels it first**, on the old iPad: the game as it is beside a steady 30, also while dragging in Penguins and Fireflies. It changes how the game moves there.
+- Done when: the present tests of the watch still hold where the behaviour is the same, with new ones for a beat of 30, 50, 60 and 120, for the table above, and for no flipping to and fro.
 
 ### IM5 Sturdier
 - **The picture taken away and given back** (`webglcontextlost`): tried in all five games. All come back by themselves; if not, after 4 s there is a notice with a button. Nothing to do, keep the test.
