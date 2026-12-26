@@ -43,7 +43,7 @@ It names every picture that differs, and every count that went up by more than a
 It takes about four minutes a game. A package that moves something no picture shows adds its picture there.
 
 ## The sound of a game, before and after
-`compare:sound` builds both checkouts and plays each one's own `createAudio()` into an offline context in Chromium, on a made-up clock: every scene for ten seconds, every sound with its kinds, sounds cut short, Pip's lines, a line being read, muting, hiding and the sliders (`tools/compare/sound-probe.js`), about four minutes of sound.
+`compare:sound` builds both checkouts and plays each one's own `createAudio()` into an offline context in Chromium, on a made-up clock: every theme for ten seconds (one without a written tune for a minute, and again around a mute), every sound with its kinds, two calls close together, sounds cut short, Pip's lines, a line being read, muting, hiding and the sliders (`tools/compare/sound-probe.js`), about four minutes of sound.
 It renders the old one twice and the new one once, and compares sample by sample. Two renders of the same code differ by some millionths, so up to 0.00002 counts as the same; a button that is 2% louder is 200 times that.
 It takes about two minutes. It does not look at `createReader`, which makes no sound of its own, and it says nothing about how a device plays it.
 
@@ -106,7 +106,7 @@ Steps 1 to 4 above, and then:
 
 | Argument | What the game gives |
 | --- | --- |
-| `themes`, `themeForScene` | its own music (`music/themes.js`), each theme under its own `id`, with a `menu` among them |
+| `themes`, `themeForScene` | its own music (`music/themes.js`), each theme under its own `id`, with a `menu` among them. A theme has a written tune (`song`), or says what its music is made up from (top of `audio/music/generate.js`) |
 | `sounds` | its book of effects, by name |
 | `volumes` | where the sliders start: `DEFAULT_VOLUMES` |
 | `hushes` | the effects that end what Pip was about to say (`button` and `undo`) |
@@ -114,7 +114,7 @@ Steps 1 to 4 above, and then:
 | `createMusic` | only for a music engine of its own on top of the engine's (`new MusicEngine(ctx, graph, { ...options, dress, instruments })`) |
 | `env` | for tests |
 
-2. A sound of the book is `{ trim, plan }`, with what it needs of: `by`, `lead`, `telling`, `dip`, `gap`, `apart`, `channel`, `cuts`. What each does stands at the top of `audio/effects.js`. `createEffects(SOUNDS)` gives `soundOf` and `effectPlan`; `planLength` and `playEffect` come from the same file.
+2. A sound of the book is `{ trim, plan }`, with what it needs of: `by`, `lead`, `telling`, `dip`, `gap`, `apart`, `channel`, `cuts`, `call`. What each does stands at the top of `audio/effects.js`. `createEffects(SOUNDS)` gives `soundOf` and `effectPlan`; `planLength` and `playEffect` come from the same file.
 3. The recipes import their steps from `pips-engine/audio/steps.js` and their notes from `pips-engine/audio/music/theory.js`.
 4. Reading aloud is `createReader` of `pips-engine/audio/read-aloud.js`; `speak` takes `onEnd` and `onUnavailable` and says whether the line was taken, for a game whose own music has to step back. `speechBus` is `pips-engine/audio/speech-bus.js`: there is one, so nothing keeps a copy of its own. A place without `speechSynthesis` hands in `env.lines`.
 5. The copies leave the game, with their tests. Tests of its own tunes and sounds stay. A tool that serves `src/` to a browser has to find `pips-engine/` too.

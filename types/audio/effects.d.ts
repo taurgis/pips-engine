@@ -5,7 +5,9 @@
  */
 export function createEffects(sounds: Readonly<Record<string, Sound>>): {
     soundOf: (name: any) => Sound;
-    effectPlan: (name: any, theme: any, rng: any, detail?: {}) => any[];
+    effectPlan: (name: any, theme: any, rng: any, detail?: {}, { call }?: {
+        call?: boolean;
+    }) => any[];
 };
 /** Seconds from the start of a plan until its last step has faded. */
 export function planLength(plan: any): any;
@@ -21,7 +23,9 @@ export function playEffect(ctx: any, destination: any, plan: any, at: any, budge
  * the same one again within this many seconds is dropped (0.05). `apart`: two of
  * them play at least this far apart, one after the other. `channel`: one sound at
  * a time on it, a new one ends the one before and is never dropped as a double.
- * `cuts`: ends what is on that channel.
+ * `cuts`: ends what is on that channel. `call`: a voice of its own on top, for who
+ * `detail` names; `trim` does not turn it, and sound.js leaves it out when another
+ * call came just before.
  */
 export type Sound = {
     trim: number;
@@ -34,4 +38,5 @@ export type Sound = {
     apart?: number;
     channel?: string;
     cuts?: string;
+    call?: (detail: any) => null | ((k: (index: number, octave?: number) => number, rng: () => number) => any[]);
 };

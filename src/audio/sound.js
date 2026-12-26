@@ -36,6 +36,8 @@ const SFX_VOICE_CAP = 12;
 const STILL_AFTER_MS = 2000;
 const SAME_SOUND_GAP_S = 0.05; // the same note twice at once would only cancel or clip
 const SLEEP_AFTER_MUTE_MS = 100;
+/** A call (effects.js) this soon after another would talk over it, and is left out. */
+const CALL_GAP_S = 0.25;
 /** A kept effect starts this much later, so that the mix has faded in again. */
 const WAKE_LEAD_S = 0.12;
 /** After a silence this long the music starts its tune again instead of going on. */
@@ -113,6 +115,7 @@ export function createSound({
   const budget = new VoiceBudget(SFX_VOICE_CAP, 2);
   const rng = mulberry32(hashSeed(seed, 'sfx'));
   const lastPlayed = new Map();
+  let calledAt = -Infinity;
   /** When the last of each sound that plays apart starts. */
   const lastStart = new Map();
   /** The gain that the sound now on each channel goes through. */
@@ -170,7 +173,9 @@ export function createSound({
       start = Math.max(start, (lastStart.get(name) ?? -Infinity) + sound.apart);
       lastStart.set(name, start);
     }
-    const plan = effectPlan(name, theme(), rng, detail);
+    const call = Boolean(sound.call?.(detail)) && at - calledAt >= CALL_GAP_S;
+    if (call) calledAt = at;
+    const plan = effectPlan(name, theme(), rng, detail, { call });
     playEffect(ctx, outputFor(sound), plan, start, budget);
     if (sound.telling) tellingUntil = Math.max(tellingUntil, start + planLength(plan));
     if (sound.dip) dip(sound.dip);
