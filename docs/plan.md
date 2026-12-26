@@ -143,7 +143,7 @@ What the moves have to leave room for, each at its old value, so that no pixel c
 - **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6.
 
 IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. IM7 and IM8 follow: the owner chose them on 2026-12-26.
-IM8 is off in "saver" and in the quiet picture of AX6. IM4 waits for numbers of IM1 from a real device.
+IM8 is off in "saver", on iPadOS 15 and older until its real cost there is known, and in the quiet picture of AX6. IM4 waits for numbers of IM1 from a real device at 60 Hz; the first result ran at 30.
 
 **Accessibility** (audit of 2026-12-26, its own plan with packages AX1 to AX8; it lands here as `docs/accessibility.md`). No figure in any game relies on colour alone, so moving
 them unchanged is safe. What touches the engine:
