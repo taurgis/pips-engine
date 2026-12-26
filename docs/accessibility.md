@@ -43,9 +43,12 @@ Each package: fix it in every game named, tests with it, 16 languages, the game'
 | **AX3** | The board as buttons: 1 | engine, 5 puzzle games | AX1, engine E0 | no |
 | **AX4** | Drawing lines with taps: 3 | Fireflies | AX3 in Fireflies | no |
 | **AX5** | Readable on a phone: 5 and 6 | 6 games; Sunfair only the 12 px | AX1; figures after the engine moved them | a little, pictures before and after |
-| **AX6** | Switch "Quiet picture" | engine, 5 puzzle games | engine L1 and B2 | no, off by default |
+| **AX6** | Switch "Quiet picture". A stronger one is proposed instead: CL4 in [`research/clarity.md`](research/clarity.md) | engine, 5 puzzle games | engine L1 and B2 | no, off by default |
 | **AX7** | Forts: switch "Slower game", and its forts as buttons | Forts | AX3 | no, off by default |
 | **AX8** | Checks that keep it so | engine tools, all games | AX3 | no |
+
+Whether a child sees at once what matters, also with low vision, was looked into apart: [`research/clarity.md`](research/clarity.md), with packages CL1 to CL7 (proposed, not chosen yet)
+and what they mean for AX5, AX6 and AX8.
 
 Order: AX1 and AX2 now, they touch no file the engine packages move first (check `ui/base` and `package.json` before a rebase). AX3 as soon as the engine has
 its first version. In one game repository only one engine package at a time, also these.
