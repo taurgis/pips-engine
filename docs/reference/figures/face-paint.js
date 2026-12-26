@@ -7,6 +7,7 @@ const f = (n) => Number(n).toFixed(5);
 const glsl = /* glsl */`
 uniform vec4 uEye;   // gaze x, gaze y, pupil size, open width
 uniform vec4 uLid;   // left shut, right shut, joy, worry
+uniform float uSize; // of his eyes, 1 in the first trial; the owner chose 0.78
 uniform vec4 uMouth; // smile, open, brow, blush
 varying vec3 vFace;
 float soft( float d ) { float w = max( fwidth( d ), 1e-5 ); return clamp( 0.5 - d / w, 0.0, 1.0 ); }
@@ -22,6 +23,7 @@ vec3 paintFace( vec3 base ) {
 	vec3 col = base;
 	// Along the round of his head, not straight through it: an eye is as wide from the front as from aside.
 	vec2 e = vec2( ( atan( ax, p.z - 0.03 ) - 0.545 ) * 0.146, p.y - 0.634 );
+	e /= mix( uSize, 1.0, uLid.z * 0.7 );
 	if ( p.z > 0.06 && p.y > 0.5 ) {
 		// blush, soft, on the cheek
 		float bl = length( vec2( ( ax - 0.128 ) / 0.036, ( p.y - 0.567 ) / 0.024 ) );
@@ -88,6 +90,7 @@ vec3 paintFace( vec3 base ) {
 /** One for each Pip: his own face. */
 export function createFacePaint() {
   const uniforms = {
+    uSize: { value: 0.78 },
     uEye: { value: { x: 0, y: 0, z: 1, w: 1 } }, uLid: { value: { x: 0, y: 0, z: 0, w: 0 } }, uMouth: { value: { x: 0.5, y: 0, z: 0, w: 0.75 } },
   };
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });

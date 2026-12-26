@@ -65,7 +65,8 @@ It takes the light, the shade and the shadow of the scene like the rest of him, 
 - **Blink:** quick shut, slower open, 7 to 9 pictures at 30 a second, and all the way shut. Researchers let people compare blinks; that won.
 - **Faces for the moods he has:** arcs for eyes when he cheers, one brow up when he thinks, lids at half when he is sleepy, wide eyes at a surprise.
 - **Rounder skin,** made by the present tool with other numbers: about 5,600 triangles in "high", 3,200 in "balanced", "saver" as it is.
-- **Eyes stay the size they are now, or nearly.** In a study, children from 4 to 10 leaned away from large heads, and chose wide-set eyes most. So better drawn, not bigger and bigger. The trial is at the upper limit.
+- **Eyes stay the size they are now, or nearly.** In a study, children from 4 to 10 leaned away from large heads, and chose wide-set eyes most. So better drawn, not bigger and bigger. The trial was at the upper limit, and the owner found it a little too large.
+  **Chosen on 2026-12-26: 0.78 of the trial, as large as Pip's eyes are now** (`uSize` in `face-paint.js`). The arcs of glad and laughing eyes stay nearly as wide as in the trial. The eyes of Burrow's animals (AN2) take the same care: next to today's, not larger; show them.
 - **To mend from the trial:** half-shut must read as sleepy, not cross; the mouth of a yawn sticks out; a faint arc of ink on the chin; small scraps of ink where the legs meet the chest.
 - **To mind:** `skin.material` becomes a list of two. Whoever swaps or clones it (Wind-Ups' key, Starfish' helmet, warm, `dispose`) has to know. `onBeforeCompile` stacks on the toon light, so `customProgramCacheKey` has to name both.
 - Look changes in every game, so one version, one roll-out. Every place where Pip stands gets a picture before and after, also in grey.
