@@ -7,51 +7,21 @@
  *
  * Run: npm run compare -- <old checkout> <new checkout> <game> [pictures folder]
  */
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { build, preview } from 'vite';
 import { GAMES } from '../games.mjs';
 import { boardsOf } from './boards.mjs';
 import { countsTable, risen } from './counts.mjs';
-
-const here = fileURLToPath(new URL('.', import.meta.url));
-const ENTRY = 'engine-probe';
-const PAGE = '<!doctype html><html lang="en" translate="no"><head><meta charset="UTF-8"><meta name="google" content="notranslate">'
-  + `<title>probe</title></head><body><script type="module" src="./${ENTRY}.js"></script></body></html>`;
+import { resultOf } from './page.mjs';
 
 /** Builds the probe page inside `dir`, with that checkout's own modules, and opens it. */
-async function picturesOf(browser, dir, game) {
-  const out = mkdtempSync(join(tmpdir(), 'pips-probe-'));
-  const files = [`${ENTRY}.html`, `${ENTRY}.js`].map((name) => join(dir, name));
-  if (files.some((file) => existsSync(file))) throw new Error(`${dir} already has an ${ENTRY} file`);
-  let server = null;
-  try {
-    writeFileSync(files[0], PAGE);
-    const { pip, materials } = GAMES[game];
-    writeFileSync(files[1], `import { createPip } from '${pip}';\nimport * as materials from '${materials}';\n`
-      + `import { probe } from '/engine-probes.js';\nprobe({ createPip, materials });\n`);
-    copyFileSync(join(here, 'probes.js'), join(dir, 'engine-probes.js'));
-    const options = { configFile: false, root: dir, base: './', logLevel: 'error', resolve: { dedupe: ['three'] } };
-    await build({ ...options, publicDir: false, build: { outDir: out, emptyOutDir: true, rolldownOptions: { input: files[0] } } });
-    server = await preview({ ...options, build: { outDir: out }, preview: { port: 0 } });
-    const page = await browser.newPage();
-    const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto(`${server.resolvedUrls.local[0]}${ENTRY}.html`);
-    await page.waitForFunction('window.pictures || window.failed', null, { timeout: 600000 });
-    const pictures = await page.evaluate('window.pictures');
-    await page.close();
-    if (!pictures || errors.length) throw new Error(`the probe failed in ${dir}: ${errors.join('; ')}`);
-    return pictures;
-  } finally {
-    server?.httpServer.close();
-    for (const file of [...files, join(dir, 'engine-probes.js')]) rmSync(file, { force: true });
-    rmSync(out, { recursive: true, force: true });
-  }
+function picturesOf(browser, dir, game) {
+  const { pip, materials } = GAMES[game];
+  const entry = `import { createPip } from '${pip}';\nimport * as materials from '${materials}';\n`
+    + `import { probe } from '/engine-probes.js';\nprobe({ createPip, materials });\n`;
+  return resultOf(browser, dir, { entry, copy: 'probes.js', result: 'pictures' });
 }
 
 /** Pip's pictures and those of the game's boards, of one checkout. */

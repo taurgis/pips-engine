@@ -192,7 +192,7 @@ Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `to
 | **SF1** | Pip's skin, bones, joints and head for the bake. His poses in the park, the flag and his eight parts for the ride stay in Sunfair | P1 | **yes, a little** |
 | **SF2** | `licences`, `compat-lint`, `typecheck` (97 to 100% alike) | T1 | no |
 | **SF3a** | Sound that is the same: sequencer, theory, reverb, partials, express, voices, song, mixer, Pip's voice, reading aloud, speech bus | S1 | no |
-| **SF3b** | Music engine, bank, instruments, lines, only if S1's engine takes what Sunfair adds as arguments (feast, voices of rides, the park round you). Otherwise they stay | SF3a | no |
+| **SF3b** | Music engine, bank, instruments, lines. S1 takes the feast (`dress`), more instruments (`instruments`), the voices of rides and the show tune (`levelOf`, `startBar`, `_sample` in a class on top) and a park arranged its own way (`arrange`, `ranges`). Not taken: a second tune to a theme, and the park round you; those are tried first and otherwise stay ([`progress/S1.md`](progress/S1.md)) | SF3a | no |
 | **SF4a** | `ui/base`, `ui/prompts`, `i18n` (92 to 100%) | U1 | no |
 | **SF4b** | `ui/settings` (89%); its own switches and lines become arguments | SF4a | no |
 | **SF5** | `pwa-core`, `install`, `back-navigation`, `crash-reports`, `play-limits`, `loop`, `recovery`. The save stays Sunfair's own: its shape and its pictures in IndexedDB differ | D1 | no |
