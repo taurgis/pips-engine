@@ -1,0 +1,308 @@
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/bat.js trialb/src/render/figures/bat.js
+--- pips-burrow/src/render/figures/bat.js
++++ trialb/src/render/figures/bat.js
+@@ -132,7 +132,7 @@
+     part('body', soft3([0, 0.22, -0.06], [0.135, 0.128, 0.168], seg.body, FUR, belly)),
+     part('head', soft3([0, 0.34, 0.14], [0.138, 0.128, 0.122], seg.head, FUR)),
+     part('head', soft3([0, 0.312, 0.245], [0.068, 0.052, 0.048], seg.snout, PALE)),
+-    ...eyes([0.064, 0.364, 0.252], [0.03, 0.036, 0.022], seg.eye, seg.glint),
++    ...eyes([0.064, 0.364, 0.252], [0.03, 0.036, 0.022], seg.eye, seg.glint, FUR, 1.4, 0.35),
+   ];
+   if (seg.chest) list.push(part('body', soft3([0, 0.235, 0.045], [0.118, 0.115, 0.115], seg.chest, FUR, belly)));
+   if (seg.nose) list.push(part('nose', flat([0, 0.33, 0.293], [0.027, 0.02, 0.016], seg.nose, PINK), false));
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/drawing.js trialb/src/render/figures/drawing.js
+--- pips-burrow/src/render/figures/drawing.js
++++ trialb/src/render/figures/drawing.js
+@@ -14,10 +14,13 @@
+ } from 'three';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { merge } from '../engine/geo.js';
+-import { actorInk, plainMaterial } from '../engine/materials.js';
++import { actorInk } from '../engine/materials.js';
+ import { KINDS, LITTLE, LITTLE_KINDS } from './kinds.js';
+ import { ease } from './motion.js';
+ import { toJoint } from './parts.js';
++import { joins, oneSkin } from './oneskin.js';
++import { createAnimalMaterial } from './animal-face.js';
++import { createLoose } from './loose.js';
+ import { FEET, WRAPS } from './quad-pose.js';
+ 
+ /** @typedef {import('../../contracts.js').Figure} Figure */
+@@ -54,6 +57,7 @@
+  */
+ function* making(kind, preset) {
+   const names = kind.joints.map(([name]) => name);
++  const raw = [];
+   const own = ({ joint, shape, line }) => {
+     const index = names.indexOf(joint);
+     if (index < 0) throw new Error(`${kind.name} has no joint ${joint}`);
+@@ -62,9 +66,12 @@
+   const made = kind.parts(preset);
+   const list = [];
+   for (const some of Array.isArray(made) ? [made] : made) {
+-    list.push(...some.map(own));
+-    yield;
++    raw.push(...some);
+   }
++  const skin = raw.filter((each) => joins(each) && !kind.skin?.apart?.test(each.joint));
++  list.push(...raw.filter((each) => !skin.includes(each)).map(own));
++  if (skin.length) list.unshift({ shape: oneSkin(skin, names, { ...kind.skin, name: kind.name }), line: true });
++  yield;
+   const lined = list.filter((each) => each.line).map((each) => each.shape.clone());
+   const [some, rest] = halves(list.map((each) => each.shape));
+   const first = merge(some);
+@@ -114,10 +121,12 @@
+   .flatMap((kind) => Array.from({ length: PIECES }, () => () => { further(/** @type {Kind} */ (kind), preset); }));
+ 
+ /** A copy of one animal's shape whose vertices follow the bones from `first` on, `AWAY` under. */
+-function copy(geometry, first) {
++function copy(geometry, first, id) {
+   const own = geometry.clone();
+   const joints = own.getAttribute('skinIndex').array;
+-  for (let i = 0; i < joints.length; i += 4) joints[i] += first;
++  for (let i = 0; i < joints.length; i++) joints[i] += first;
++  const eye = own.getAttribute('eye').array;
++  for (let i = 2; i < eye.length; i += 3) if (eye[i]) eye[i] = Math.sign(eye[i]) * (1 + id);
+   return own.translate(0, -AWAY, 0);
+ }
+ 
+@@ -156,6 +165,7 @@
+   const inverses = [];
+   const byId = new Map();
+   const parts = { solid: [], line: [] };
++  const face = createAnimalMaterial();
+ 
+   for (const { figure, id, kind } of who) {
+     const own = bonesOf(/** @type {Kind} */ (kind));
+@@ -163,8 +173,8 @@
+     bones.push(...own.bones);
+     for (const [, , rest] of kind.joints) inverses.push(new Matrix4().makeTranslation(-rest[0], AWAY - rest[1], -rest[2]));
+     const made = shapesOf(/** @type {Kind} */ (kind), preset);
+-    parts.solid.push(copy(made.solid, first));
+-    parts.line.push(copy(made.line, first));
++    parts.solid.push(copy(made.solid, first, byId.size));
++    parts.line.push(copy(made.line, first, byId.size));
+     object.add(own.bones[0]);
+     // Nobody is seen before it has a place.
+     own.bones[0].scale.setScalar(0);
+@@ -182,6 +192,7 @@
+       tread: 0,
+       step: 0,
+       turned: 0,
++      face: face.faces[byId.size], glad: 0, loose: createLoose(kind.neutral), dt: 0, now: {},
+     });
+   }
+ 
+@@ -189,7 +200,7 @@
+   let skeleton = null;
+   if (who.length) {
+     skeleton = new Skeleton(bones, inverses);
+-    for (const [which, material] of /** @type {const} */ ([['solid', plainMaterial], ['line', actorInk]])) {
++    for (const [which, material] of /** @type {const} */ ([['solid', face.material], ['line', actorInk]])) {
+       const geometry = mergeGeometries(parts[which], false);
+       for (const each of parts[which]) each.dispose();
+       geometries.push(geometry);
+@@ -234,7 +245,13 @@
+       const wave = Math.sin(p.step);
+       for (const [i, foot] of FEET.entries()) shown[`${foot}y`] += Math.max(0, i === 0 || i === 3 ? wave : -wave) * 0.045 * p.tread;
+     }
+-    kind.bend(p.rig, shown);
++    const now = Object.assign(p.now, shown);
++    p.loose.step(now, { y: pose.y + shown.ry + shown.bob, z: 0, p: (shown.rpitch ?? 0) + shown.pitch }, p.dt, calm);
++    if (p.dt > 0) p.glad += ((pose.how === 'cheer' || p.poked > time ? 1 : 0) - p.glad) * Math.min(1, p.dt * 14);
++    p.face.set(Math.min(1, Math.max(0, 1 - shown.eyes) * 1.12), p.glad, (target.headYaw ?? 0) * 1.1, 0);
++    now.eyes = 1;
++    p.dt = 0;
++    kind.bend(p.rig, now);
+     const root = p.rig.root.bone;
+     root.position.set(pose.x, pose.y, pose.z);
+     root.rotation.set(pose.tilt?.[0] ?? 0, pose.turn, pose.tilt?.[1] ?? 0, 'YXZ');
+@@ -258,6 +275,7 @@
+       p.pose = { ...pose };
+       apply(p);
+     },
++    poke(id) { const p = byId.get(id); if (p) { p.poked = time + 1.2; p.loose.kick(); } },
+     /** @param {number} dt seconds @param {boolean} still calm motion */
+     update(dt, still) {
+       ticking = true;
+@@ -272,6 +290,7 @@
+         const treads = pose.how === 'stand' && turned > TREADS;
+         p.tread += ((treads ? 1 : 0) - p.tread) * Math.min(1, dt * 12);
+         p.step += dt * 16;
++        p.dt = dt;
+         apply(p);
+       }
+     },
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/hedgehog.js trialb/src/render/figures/hedgehog.js
+--- pips-burrow/src/render/figures/hedgehog.js
++++ trialb/src/render/figures/hedgehog.js
+@@ -79,7 +79,7 @@
+     part('head', soft3([0, 0.285, 0.15], [0.155, 0.145, 0.14], seg.head, CREAM)),
+     part('head', cyl({ c: [0, 0.272, 0.315], r: 0.085, top: 0.028, len: 0.14, sides: seg.snout, axis: 'z' }, soft(CREAM))),
+     part('nose', flat([0, 0.28, 0.39], [0.043, 0.038, 0.032], seg.nose, INK)),
+-    ...eyes([0.068, 0.342, 0.268], [0.032, 0.038, 0.025], seg.eye, seg.glint),
++    ...eyes([0.068, 0.342, 0.268], [0.032, 0.038, 0.025], seg.eye, seg.glint, '#fbe3c4', 1.5, 0.35),
+   ];
+   for (const side of [-1, 1]) {
+     if (seg.ear) {
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/mole.js trialb/src/render/figures/mole.js
+--- pips-burrow/src/render/figures/mole.js
++++ trialb/src/render/figures/mole.js
+@@ -39,10 +39,10 @@
+     part('head', soft3([0, 0.325, 0.15], [0.18, 0.168, 0.17], seg.head, FUR, chin)),
+     part('head', soft3([0, 0.29, 0.29], [0.095, 0.075, 0.09], seg.snout, PALE)),
+     part('nose', flat([0, 0.305, 0.375], [0.058, 0.046, 0.042], seg.nose, NOSE)),
+-    ...eyes([0.078, 0.392, 0.288], [0.031, 0.036, 0.024], seg.eye, seg.glint),
++    ...eyes([0.078, 0.392, 0.288], [0.031, 0.036, 0.024], seg.eye, seg.glint, FUR, 1.55, 0.35),
+   ];
+   if (seg.tail) list.push(part('tail', flat([0, 0.355, -0.37], [0.028, 0.07, 0.028], seg.tail, PINK, [-0.45, 0, 0])));
+-  if (seg.rim) {
++  if (false) {
+     // Round rims about the little eyes.
+     for (const side of [-1, 1]) {
+       list.push(part('eyes', ring({ c: [0.078 * side, 0.392, 0.305], radius: 0.05, tube: 0.01, seg: seg.rim }, INK), false));
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/mouse.js trialb/src/render/figures/mouse.js
+--- pips-burrow/src/render/figures/mouse.js
++++ trialb/src/render/figures/mouse.js
+@@ -42,7 +42,7 @@
+     part('head', soft3([0, 0.268, 0.13], [0.124, 0.112, 0.118], seg.head, FUR, muzzle)),
+     part('head', soft3([0, 0.246, 0.228], [0.068, 0.056, 0.074], seg.snout, WHITE)),
+     part('nose', flat([0, 0.252, 0.3], [0.028, 0.024, 0.02], seg.nose, PINK)),
+-    ...eyes([0.064, 0.298, 0.218], [0.032, 0.038, 0.025], seg.eye, seg.glint),
++    ...eyes([0.066, 0.312, 0.222], [0.032, 0.038, 0.025], seg.eye, seg.glint, FUR, 1.4, 0.42),
+   ];
+   yield list;
+   const fine = [
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/otter.js trialb/src/render/figures/otter.js
+--- pips-burrow/src/render/figures/otter.js
++++ trialb/src/render/figures/otter.js
+@@ -49,7 +49,7 @@
+     part('head', soft3([0, 0.44, 0.232], [0.148, 0.112, 0.132], seg.head, FUR, chin)),
+     part('head', soft3([0, 0.405, 0.335], [0.1, 0.058, 0.066], seg.muzzle, PALE)),
+     part('nose', flat([0, 0.43, 0.398], [0.038, 0.027, 0.024], seg.dot, NOSE)),
+-    ...eyes([0.074, 0.475, 0.327], [0.028, 0.032, 0.022], seg.eye, seg.glint),
++    ...eyes([0.074, 0.475, 0.327], [0.028, 0.032, 0.022], seg.eye, seg.glint, FUR, 1.6, 0.45),
+     part('tail', flat([0.012, 0.165, -0.26], [0.078, 0.068, 0.105], seg.tail, BACK, [-0.55, -0.2, 0])),
+     part('tail2', flat([0.052, 0.108, -0.322], [0.062, 0.052, 0.09], seg.tail, BACK, [-0.4, -0.8, 0])),
+     part('tail3', flat([0.11, 0.07, -0.333], [0.072, 0.036, 0.044], seg.tail, DARK, [0, 0.2, -0.2])),
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/parts.js trialb/src/render/figures/parts.js
+--- pips-burrow/src/render/figures/parts.js
++++ trialb/src/render/figures/parts.js
+@@ -4,7 +4,7 @@
+  */
+ 
+ import {
+-  BufferAttribute, ConeGeometry, Quaternion, Vector3,
++  BufferAttribute, ConeGeometry, Euler, Matrix4, Quaternion, Vector3,
+ } from 'three';
+ import { blob, paint, soft } from '../engine/geo.js';
+ 
+@@ -14,6 +14,8 @@
+ 
+ export const INK = '#26353f';
+ 
++const finer = (seg) => [Math.round(seg[0] * 1.35), Math.round(seg[1] * 1.35)];
++const note = (g, soft) => { g.userData = { soft }; return g; };
+ /** @returns {Part} */
+ export const part = (joint, shape, line = true) => ({ joint, shape, line });
+ 
+@@ -22,11 +24,11 @@
+  * pale belly: `{ color, w(x, y, z) }` blends where `w` says so.
+  */
+ export function soft3(c, r, seg, colour, masks, rot = null) {
+-  return blob({ c, r, seg, rot }, masks ? { ...soft(colour), masks } : soft(colour));
++  return note(blob({ c, r, seg: finer(seg), rot }, masks ? { ...soft(colour), masks } : soft(colour)), { c, r, rot, colour, masks });
+ }
+ 
+ /** A flat colour that the light still shapes. */
+-export const flat = (c, r, seg, colour, rot = null) => blob({ c, r, seg, rot }, colour);
++export const flat = (c, r, seg, colour, rot = null) => note(blob({ c, r, seg: finer(seg), rot }, colour), { c, r, rot, colour });
+ 
+ /**
+  * Two dark eyes with a glint. `at` is the right one, mirrored for the left. They
+@@ -34,13 +36,19 @@
+  * @param {Triple} at @param {Triple} r @param {number[]} seg @param {number[]|null} glint
+  * @returns {Part[]}
+  */
+-export function eyes([x, y, z], r, seg, glint) {
+-  return [-1, 1].flatMap((side) => {
+-    const list = [part('eyes', flat([x * side, y, z], r, seg, INK), false)];
+-    if (glint) {
+-      list.push(part('eyes', flat([x * side - r[0] * 0.3, y + r[1] * 0.38, z + r[2] * 0.85], [r[0] * 0.34, r[1] * 0.28, r[2] * 0.4], glint, '#ffffff'), false));
++export function eyes([x, y, z], r, seg, glint, fur = '#888888', big = 1.5, out = 0.42) {
++  return [-1, 1].map((side) => {
++    const rot = [-0.08, out * side, 0];
++    const c = [x * side * 1.04, y + r[1] * 0.12, z - r[2] * 0.15];
++    const g = blob({ c, r: [r[0] * big, r[1] * big, r[2] * 0.62], seg: [16, 8], rot }, fur);
++    const back = new Matrix4().makeRotationFromEuler(new Euler(...rot)).invert();
++    const at = g.attributes.position; const eye = new Float32Array(at.count * 3); const v = new Vector3();
++    for (let i = 0; i < at.count; i++) {
++      v.fromBufferAttribute(at, i).sub(new Vector3(...c)).applyMatrix4(back);
++      eye.set([v.x / (r[0] * big), v.y / (r[1] * big), side], i * 3);
+     }
+-    return list;
++    g.setAttribute('eye', new BufferAttribute(eye, 3));
++    return part('eyes', g, false);
+   });
+ }
+ 
+@@ -87,6 +95,7 @@
+     const much = 1 + taper * Math.max(-1, Math.min(1, ((at.getY(i) - hip[1]) / long) * 2 + 1));
+     at.setXYZ(i, hip[0] + (at.getX(i) - hip[0]) * much, at.getY(i), hip[2] + (at.getZ(i) - hip[2]) * much);
+   }
++  note(shape, { cone: [[hip[0], hip[1] - 0.02, hip[2]], [hip[0], hip[1] - long, hip[2]], wide * (1 + taper * 0.4), wide * (1 - taper * 0.75)], colour });
+   return part(joint, shape);
+ }
+ 
+@@ -99,6 +108,7 @@
+     index[i * 4] = joint;
+     weight[i * 4] = 1;
+   }
++  if (!shape.attributes.eye) shape.setAttribute('eye', new BufferAttribute(new Float32Array(count * 3), 3));
+   shape.setAttribute('skinIndex', new BufferAttribute(index, 4));
+   shape.setAttribute('skinWeight', new BufferAttribute(weight, 4));
+   return shape;
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/rabbit.js trialb/src/render/figures/rabbit.js
+--- pips-burrow/src/render/figures/rabbit.js
++++ trialb/src/render/figures/rabbit.js
+@@ -39,7 +39,7 @@
+     part('body', soft3([0, 0.285, 0.07], [0.165, 0.18, 0.165], seg.chest, FUR, belly)),
+     part('head', soft3([0, 0.52, 0.165], [0.197, 0.175, 0.17], seg.head, FUR, muzzle)),
+     part('tail', flat([0, 0.33, -0.335], [0.085, 0.085, 0.07], seg.tail, WHITE)),
+-    ...eyes([0.082, 0.552, 0.305], [0.045, 0.054, 0.033], seg.eye, seg.glint),
++    ...eyes([0.082, 0.552, 0.305], [0.045, 0.054, 0.033], seg.eye, seg.glint, FUR, 1.3, 0.42),
+     part('nose', flat([0, 0.497, 0.343], [0.03, 0.022, 0.018], seg.dot, PINK), false),
+   ];
+   yield list.splice(0);
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/shelduck.js trialb/src/render/figures/shelduck.js
+--- pips-burrow/src/render/figures/shelduck.js
++++ trialb/src/render/figures/shelduck.js
+@@ -56,7 +56,7 @@
+     part('head', soft3([0, 0.625, 0.175], [0.112, 0.108, 0.115], seg.head, GREEN)),
+     part('nose', flat([0, 0.572, 0.305], [0.052, 0.027, 0.066], seg.bill, RED, [0.12, 0, 0])),
+     part('tail', white([0, 0.338, -0.29], [0.052, 0.034, 0.078], seg.tail, [{ color: BLACK, w: (x, y, z) => clamp01((-0.32 - z) * 40) }])),
+-    ...eyes([0.076, 0.642, 0.254], [0.027, 0.031, 0.022], seg.eye, seg.glint),
++    ...eyes([0.076, 0.642, 0.254], [0.027, 0.031, 0.022], seg.eye, seg.glint, '#1f4a44', 1.4, 0.8),
+   ];
+   if (seg.breast) list.push(part('body', white([0, 0.32, 0.065], [0.14, 0.14, 0.115], seg.breast, coat)));
+   if (seg.dot) list.push(part('nose', flat([0, 0.612, 0.282], [0.026, 0.028, 0.026], seg.dot, RED)));
+diff -ruN -x skins.json -x oneskin.js -x loose.js -x animal-face.js pips-burrow/src/render/figures/squirrel.js trialb/src/render/figures/squirrel.js
+--- pips-burrow/src/render/figures/squirrel.js
++++ trialb/src/render/figures/squirrel.js
+@@ -51,7 +51,7 @@
+     part('body', soft3([0, 0.275, 0.04], [0.118, 0.142, 0.118], seg.chest, FUR, belly)),
+     part('head', soft3([0, 0.452, 0.152], [0.145, 0.134, 0.132], seg.head, FUR, muzzle)),
+     part('head', flat([0, 0.422, 0.262], [0.068, 0.052, 0.052], seg.muzzle, CREAM)),
+-    ...eyes([0.074, 0.482, 0.257], [0.036, 0.043, 0.028], seg.eye, seg.glint),
++    ...eyes([0.074, 0.482, 0.257], [0.036, 0.043, 0.028], seg.eye, seg.glint, FUR, 1.4, 0.42),
+     part('nose', flat([0, 0.447, 0.312], [0.027, 0.02, 0.018], seg.dot, PINK), false),
+   ];
+   for (const side of [-1, 1]) {
+@@ -78,6 +78,7 @@
+ /** @type {import('./kinds.js').Kind} */
+ export const squirrel = {
+   name: 'squirrel',
++  skin: { apart: /_f[lr]$/ },
+   joints: [...jointsOf(plan), ...extras.joints],
+   neutral: {
+     ...neutralOf(plan), lean: 0, bend: 0, curl: 0, sway: 0, sleek: 0,

@@ -12,7 +12,12 @@ Status: done. The page is online, and the first result from a real device is in 
 
 On the software renderer the differences came out close to those in the research: four fixed shadow samples -11 and -12%, sharpness 79% -31 and -27%, the reflection +12 and +13%.
 
+## The second measurement
+Added after the first result, for what it left open: triangles, draw calls, figures, a texture, a see-through layer, a kept ground, and the pace when nobody waits for each picture. `docs/how-to.md` says how to read it.
+Run from start to end in headless Chromium at 375x667 and 1024x768: under a minute, 20 lines, no errors, no requests to other servers. Four times as many triangles, loose pieces and the kept ground give the same picture as the basis (0.00 to 0.73% of the pixels differ, along edges).
+
 ## Not checked
+- The second measurement on a real device.
 - No iPhone or Android device, and no result yet at 60 pictures a second.
 - Whether reading a pixel back after each draw costs the same share on an iPad's graphics chip as on others. `leeg` shows the bare cost of it.
 - The pond with its reflection is a stand-in for the trial of IM8, not that trial.

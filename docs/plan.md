@@ -115,7 +115,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. `createFigure` returns `skin` since v0.1.0. **P** | 3 games | E0 | no |
 | **P2** | Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
 | **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
-| **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. **P** | engine, 2 games | P3 | no |
+| **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. Leaves room for faces, one skin and loose parts ([`animals.md`](animals.md)). **P** | engine, 2 games | P3 | no |
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
 | **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |
 | **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes, chosen by the owner on 2026-12-26** |
@@ -140,12 +140,14 @@ all games. Findings for the fox may land after P3, for light and quality after L
 "Room for an app" below; read the newest findings about it before S1, L1 and D1 start.
 What was found for shading, reflections, movement, speed and sturdiness, with packages IM1 to IM9, is in [`improvements.md`](improvements.md).
 How the games answer a finger, win and go on, with packages GF1 to GF6 (`src/feel/`, new code, so after no move but B2 and A1 for a part), is in [`game-feel.md`](game-feel.md). Proposed: what is chosen, and when, is decided together with the other reviews of that day.
+What was found for faces, shapes and movement of Pip and the animals, with packages AN1 to AN6, is in [`animals.md`](animals.md). **Not chosen yet: the owner picks from pictures first.** Its list of what the rig has to leave room for counts for A1, A2 and A3 in any case.
 What the moves have to leave room for, each at its old value, so that no pixel changes yet:
 - **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
   A quality preset holds a sharpness factor, 1 for now (IM4). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
   lights is constant. Burrow gets `watch-shaders`, which it lacks.
 - **B2:** Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
 - **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6.
+  A part keeps its drawing beside its triangles, faces are numbers in the pose, and there is one place after the pose where springs can be laid over it ([`animals.md`](animals.md)).
 
 IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. IM7 and IM8 follow: the owner chose them on 2026-12-26.
 IM8 is off in "saver", on iPadOS 15 and older until its real cost there is known, and in the quiet picture of AX6. IM4 waits for numbers of IM1 from a real device at 60 Hz; the first result ran at 30.

@@ -8,11 +8,11 @@ export const WORDS = Object.freeze({
   failed: (why) => `De test lukte niet. Stuur dit door: ${why}`,
   copied: 'Gekopieerd. Plak het in een bericht.',
   notCopied: 'Kopiëren lukte niet. Maak een schermfoto.',
-  again: 'Nog eens meten',
 });
 
 export const TEXT = Object.freeze({
   head: 'PIPTEST 1',
+  second: 'PIPTEST 2',
   unknown: 'onbekend',
   yes: 'ja',
   no: 'nee',
@@ -23,6 +23,8 @@ export const TEXT = Object.freeze({
   real: 'in het echt, ms (midden/traagste 5%)',
   cost: 'per beeld, ms (midden/traagste 5%)',
   drift: (percent) => `verschil ronde 2 tegen ronde 1: ${percent}`,
+  work: (middle, slow, turn) => `rekenwerk ${middle}/${slow} ms · scherpte wisselen ${turn} ms`,
+  piles: 'beelden na elkaar, zonder wachten: ms samen',
   missing: 'niet gemeten',
 });
 
@@ -45,4 +47,12 @@ export const NAMES = Object.freeze({
   mediump: 'mediump',
   water: 'water',
   mirror: 'water met spiegel',
+  bare: 'leeg, geen schaduw',
+  held: 'schaduw bewaard',
+  dense: '4x driehoeken',
+  pieces: '10x losse stukken',
+  pips: '8x Pip',
+  paper: 'grond met papier',
+  veil: 'waas over alles',
+  kept: 'grond bewaard',
 });
