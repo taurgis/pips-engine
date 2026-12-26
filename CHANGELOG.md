@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.3.0
+
+No look changes, and nothing sounds different.
+
+- `audio/`: the sound of the games. `createSound` (music, effects, Pip's voice, taking turns, sleeping and waking, `close()`), the music engine with its instruments, the effects player, the mixer and `createReader` for reading aloud. A game brings its own tunes and effects ([`docs/how-to.md`](docs/how-to.md), "A game takes the sound").
+- `npm run compare:sound` compares what two checkouts of a game let you hear.
+
 ## 0.2.1
 
 No look changes.

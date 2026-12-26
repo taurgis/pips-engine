@@ -29,3 +29,23 @@ test('fox/ and look/ use no DOM, no storage and no Math.random()', () => {
     .filter((file) => /\b(document|window|navigator|localStorage)\s*[.[]|Math\.random/.test(source(file)));
   assert.deepEqual(wrong, []);
 });
+
+test('audio/, ui/, i18n/ and platform/ import no three, also not through another file', () => {
+  // An app loads these before any picture, and a tool may load them without one.
+  const wrong = [];
+  for (const start of files().filter((file) => /^src\/(audio|ui|i18n|platform)\//.test(file))) {
+    const seen = new Set([start]);
+    for (const file of seen) {
+      for (const specifier of importsOf(source(file))) {
+        if (specifier.startsWith('.')) seen.add(posix.join(posix.dirname(file), specifier));
+        else if (specifier === 'three' || specifier.startsWith('three/')) wrong.push(`${start} reaches ${specifier} through ${file}`);
+      }
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('every file of audio/ loads where there is no window', () => {
+  // Node has none: importing must not ask for one.
+  return Promise.all(files().filter((file) => file.startsWith('src/audio/')).map((file) => import(join(root, file))));
+});

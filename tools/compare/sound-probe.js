@@ -1,0 +1,165 @@
+/**
+ * Runs in the page: the game's own `createAudio()` on an OfflineAudioContext,
+ * through a set script of taps, scenes and lines. Time and timers are made up, so
+ * that two runs do the same at the same sample, and what would be heard is
+ * returned as the samples and the level of every second.
+ */
+
+const RATE = 44100;
+const STEP_S = 0.025;
+/** How long each scene plays with nothing else going on: long enough for its notes to be built. */
+const SCENE_S = 10;
+const DETAILS = [{}, { kind: 'wood' }, { kind: 'iron' }, { kind: 'float' }, { keep: true }];
+const LINES = [
+  ['Tik een zeester aan, dan een gat.', 'talk'],
+  ['De octopus is vrij!', 'cheer'],
+  ['Zo lukt het niet meer. Een stap terug!', 'oops'],
+];
+
+/** What happens when, in seconds: the scenes alone, then every sound, then the rest. */
+function script({ audio, names, scenes, speechBus }) {
+  const events = [];
+  const at = (time, run) => events.push({ time, run });
+  at(0.1, () => audio.unlock());
+  let t = 0.5;
+  for (const scene of scenes) {
+    at(t, () => audio.scene(scene));
+    t += SCENE_S;
+  }
+  let call = 0;
+  for (const name of names) {
+    for (const detail of DETAILS) {
+      at(t, () => audio.sfx(name, detail));
+      t += 0.3;
+      if (++call % 17 === 0) {
+        const [text, mood] = LINES[call % LINES.length];
+        at(t, () => audio.pipSay(text, mood));
+        t += 1.2;
+      }
+    }
+  }
+  t += 2;
+  // Effects alone, one cut short by another and by stepping back.
+  at(t, () => audio.setVolumes({ music: 0 }));
+  for (const name of names) {
+    const then = { then: { text: LINES[1][0], mood: 'cheer' } };
+    at(t + 0.5, () => audio.sfx(name));
+    at(t + 0.65, () => audio.sfx('undo'));
+    at(t + 0.7, () => audio.sfx(name, then));
+    at(t + 0.72, () => audio.pipSay(LINES[0][0]));
+    t += 1.6;
+  }
+  t += 2;
+  const then = (gap, run) => {
+    t += gap;
+    at(t, run);
+  };
+  then(0, () => audio.setVolumes({ music: 1 }));
+  then(3, () => speechBus.set(true));
+  then(0.5, () => audio.pipSay(LINES[0][0]));
+  then(2, () => speechBus.set(false));
+  then(3, () => audio.setMuted(true));
+  then(1, () => audio.setMuted(false));
+  then(4, () => audio.setMuted(true));
+  then(5, () => audio.setMuted(false));
+  then(4, () => audio.suspend());
+  then(3, () => audio.resume());
+  then(3, () => audio.setVolumes({ master: 0.5, sfx: 0.4 }));
+  then(3, () => audio.setVolumes({ master: 1, sfx: 1, music: 0.6 }));
+  then(2, () => audio.scene('nowhere'));
+  return { events, seconds: Math.ceil(t + 6) };
+}
+
+/** Timers on the made-up clock, in the order in which they fall due. */
+function clock() {
+  const timers = new Map();
+  let id = 0;
+  const made = { ms: 0 };
+  const add = (run, delay, every) => {
+    timers.set(++id, { id, run, at: made.ms + Math.max(0, delay), every });
+    return id;
+  };
+  const due = () => [...timers.values()].filter((timer) => timer.at <= made.ms + 1e-6).sort((a, b) => a.at - b.at || a.id - b.id)[0];
+  return {
+    made,
+    window: {
+      setTimeout: (run, delay = 0) => add(run, delay, 0),
+      clearTimeout: (timer) => timers.delete(timer),
+      setInterval: (run, every) => add(run, every, every),
+      clearInterval: (timer) => timers.delete(timer),
+      addEventListener() {},
+      removeEventListener() {},
+      performance: { now: () => made.ms },
+    },
+    run() {
+      for (let timer = due(); timer; timer = due()) {
+        if (timer.every) timer.at += timer.every;
+        else timers.delete(timer.id);
+        timer.run();
+      }
+    },
+  };
+}
+
+/** The samples as they are, to be carried out of the page. */
+function packed(data) {
+  const bytes = new Uint8Array(data.buffer);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(text);
+}
+
+async function render({ createAudio, SOUND_NAMES, THEMES, speechBus }) {
+  const time = clock();
+  const doc = { hidden: false };
+  let ctx = null;
+  const audio = createAudio({
+    window: { ...time.window, AudioContext: function Context() { return ctx; } },
+    document: doc,
+    seed: 7,
+    now: () => time.made.ms,
+  });
+  const { events, seconds } = script({ audio, names: [...SOUND_NAMES], scenes: Object.keys(THEMES), speechBus });
+  ctx = new OfflineAudioContext(2, seconds * RATE, RATE);
+  const holdAt = ctx.suspend.bind(ctx);
+  const goOn = ctx.resume.bind(ctx);
+  // To the game this is a context that runs and takes no notice of being put to sleep.
+  Object.defineProperty(ctx, 'state', { get: () => 'running' });
+  for (const name of ['resume', 'suspend', 'close']) ctx[name] = () => Promise.resolve();
+  let next = 0;
+  const problems = [];
+  for (let k = 1; k * STEP_S < seconds; k++) {
+    holdAt(k * STEP_S).then(() => {
+      try {
+        time.made.ms = k * STEP_S * 1000;
+        while (next < events.length && events[next].time <= k * STEP_S) events[next++].run();
+        time.run();
+      } catch (error) {
+        problems.push(error.stack ?? error.message);
+      }
+      goOn();
+    });
+  }
+  const sound = await ctx.startRendering();
+  if (problems.length) throw new Error(problems[0]);
+  const [left, right] = [sound.getChannelData(0), sound.getChannelData(1)];
+  const takes = [];
+  for (let second = 0; second < seconds; second++) {
+    const both = new Float32Array(RATE * 2);
+    both.set(left.subarray(second * RATE, (second + 1) * RATE), 0);
+    both.set(right.subarray(second * RATE, (second + 1) * RATE), RATE);
+    const rms = Math.sqrt(both.reduce((sum, v) => sum + v * v, 0) / both.length);
+    takes.push({ samples: packed(both), rms });
+  }
+  return { takes, events: next };
+}
+
+export function listen(game) {
+  render(game).then(
+    (heard) => { window.heard = heard; },
+    (error) => {
+      console.error(error.stack ?? String(error));
+      window.failed = true;
+    },
+  );
+}
