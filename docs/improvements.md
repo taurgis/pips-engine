@@ -16,9 +16,11 @@ and which of two shaders is cheaper. **They are not frames per second on an iPad
 | **IM4** | A little less sharp before shadow and ink line go | L1, IM1 | only on a device that is too slow, and nicer than now | 17–30% of a frame per step | middle: thresholds need IM1 |
 | **IM5** | Shader check that tries again, in Burrow too | L1 | no | a rare black or missing figure mends itself | small |
 | **IM6** | Pip's springs in fixed steps, one set of easing sums | A1 | hardly | the same leap on every device | small |
-| **IM7** | Finishes: tin, brass, glass; tone curve per game | L1 | **yes, the owner chooses** | glass in Fireflies, clear colours in Starfish | small |
-| **IM8** | Reflections in still water | L1, B2 | **yes, the owner chooses** | water looks like water, in Penguins first | middle: 8–13% of a frame there |
+| **IM7** | Finishes: tin, brass, glass; tone curve per game | L1 | **yes, chosen by the owner** | glass in Fireflies, clear colours in Starfish | small |
+| **IM8** | Reflections in still water | L1, B2 | **yes, chosen by the owner** | water looks like water, in Penguins first | middle: 8–13% of a frame there |
 | **IM9** | Three.js 0.188 | IM2, IM3 | must not | stay up to date | middle: it changes the light our look hangs on |
+
+The owner saw pictures of IM7 (glass in Fireflies, clear colours in Starfish) and IM8 (Penguins) on 2026-12-26 and wants all three. Anything beyond those is shown first.
 
 Order: IM1 can start now. After L1: IM2, IM3, IM5, then IM7, IM4, IM8. IM9 last. One at a time, each a version of its own.
 

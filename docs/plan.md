@@ -142,7 +142,7 @@ What the moves have to leave room for, each at its old value, so that no pixel c
 - **B2:** Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
 - **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6.
 
-IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. IM7 and IM8 only as far as the owner chooses them.
+IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. IM7 and IM8 follow: the owner chose them on 2026-12-26.
 IM8 is off in "saver" and in the quiet picture of AX6. IM4 waits for numbers of IM1 from a real device.
 
 **Accessibility** (audit of 2026-12-26, its own plan with packages AX1 to AX8; it lands here as `docs/accessibility.md`). No figure in any game relies on colour alone, so moving
