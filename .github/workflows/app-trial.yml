@@ -105,7 +105,7 @@ jobs:
             name=$(basename "$dir"); pics=$(find "$dir" -name '*.png' -size +0 | sort)
             image=none
             if [ -n "$pics" ]; then
-              montage $pics -tile 4x -geometry 300x300+4+4 sheet.png
+              montage $pics -tile 5x -geometry 300x300+4+4 sheet.png
               for q in 70 55 40 25 15; do convert sheet.png -quality $q sheet.jpg; [ "$(base64 -w0 sheet.jpg | wc -c)" -lt 64000 ] && break; done
               image=$(base64 -w0 sheet.jpg)
             fi

@@ -12,9 +12,10 @@ xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b > /dev/null
 xcrun simctl install "$id" "$app"
 show() { # page, name of the picture, more environment
   env SIMCTL_CHILD_PIP_PAGE="$1" ${3:-} xcrun simctl launch --terminate-running-process "$id" games.pip.trial > /dev/null
-  sleep 16; xcrun simctl io "$id" screenshot "$out/$2.png" > /dev/null 2>&1
+  sleep ${4:-22}; xcrun simctl io "$id" screenshot "$out/$2.png" > /dev/null 2>&1
 }
 show index.html start
 for game in $(cd "$www" && ls -d pips-*); do show "$game/index.html" "$game"; done
 show pips-pocket-forts/index.html forts-after-wipe SIMCTL_CHILD_PIP_WIPE=1
-xcrun simctl spawn "$id" log show --last 6m --style compact --predicate 'process == "PipTrial"' | grep -o 'PIP .*' | tee "$out/report.txt"
+show "index.html#tour" after-tour "" 170
+xcrun simctl spawn "$id" log show --last 15m --style compact --predicate 'process == "PipTrial"' | grep -o 'PIP .*' | tee "$out/report.txt"

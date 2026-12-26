@@ -1,6 +1,23 @@
 /** Measures a page from inside and gives one line to `report`. Runs in the browser, on iOS and on Android. */
 (function () {
   if (window.top !== window) return;
+  // index.html#tour: every game twice in one go, as a child who keeps switching. Shows whether memory and WebGL come back.
+  if (location.hash === '#tour') {
+    addEventListener('load', function () {
+      var games = [].map.call(document.querySelectorAll('a'), function (a) { return a.href; });
+      sessionStorage.setItem('trial.tour', JSON.stringify(games.concat(games)));
+      next();
+    });
+    return;
+  }
+  function next() {
+    var left = JSON.parse(sessionStorage.getItem('trial.tour') || 'null');
+    if (!left) return;
+    if (!left.length) { sessionStorage.removeItem('trial.tour'); return window.report('tour done'); }
+    var to = left.shift();
+    sessionStorage.setItem('trial.tour', JSON.stringify(left));
+    location.href = to;
+  }
   var errors = [];
   addEventListener('error', function (e) { errors.push(String(e.message || (e.target && (e.target.src || e.target.href)))); }, true);
   addEventListener('unhandledrejection', function (e) { errors.push('promise ' + (e.reason && e.reason.message || e.reason)); });
@@ -28,6 +45,7 @@
         worker: 'serviceWorker' in navigator, vibrate: typeof navigator.vibrate, visitsOnThisOrigin: seen, keys: keys,
         inner: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent, errors: errors.slice(0, 5)
       }));
+      next();
     });
   }, 6000);
 })();
