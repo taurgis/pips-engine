@@ -141,9 +141,11 @@ separately since 2026-12-26. They come in as versions of their own, after the pa
 all games. Findings for the fox may land after P3, for light and quality after L1, for saves and offline in an app after D1. What the app needs is in
 "Room for an app" below; read the newest findings about it before S1, L1 and D1 start.
 What was found for shading, reflections, movement, speed and sturdiness, with packages IM1 to IM9, is in [`improvements.md`](improvements.md).
+How the games answer a finger, win and go on, with packages GF1 to GF6 (`src/feel/`, new code, so after no move but B2 and A1 for a part), is in [`game-feel.md`](game-feel.md). Proposed: what is chosen, and when, is decided together with the other reviews of that day.
 What was found for faces, shapes and movement of Pip and the animals, with packages AN1 to AN6, is in [`animals.md`](animals.md). **Not chosen yet: the owner picks from pictures first.** Its list of what the rig has to leave room for counts for A1, A2 and A3 in any case.
 What was found for speed, memory, tests and Three.js, with **the budget of the old iPad** and packages EN1 to EN5, is in [`research/technique.md`](research/technique.md). They change no look.
 **EN1 (tests that draw, and pictures of boards) comes before L1.** EN2 and EN3 are part of L1, EN4 follows B2, EN5 goes along with A1 and A3. Read its section 1 before proposing anything that covers more than a fifth of the screen.
+What was found for colour, light, places, maps and how alike the games look, with packages LK1 to LK7, is in [`research/visual.md`](research/visual.md). Not chosen yet either.
 What the moves have to leave room for, each at its old value, so that no pixel changes yet:
 - **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
   A quality preset holds a sharpness factor, 1 for now (IM4). `plainMaterial` gives one material for each kind of mesh, and the toon light no longer replaces `RE_IndirectSpecular`, or Three.js 0.188 breaks it (EN2). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of

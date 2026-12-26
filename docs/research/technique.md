@@ -1,7 +1,7 @@
 # The technique: what a critical engine builder sees
 
 Looked into on 2026-12-26: this repository, the plan and [`../improvements.md`](../improvements.md), and `main` of Wind-Ups, Fireflies, Starfish, Penguins and Burrow. Pocket Forts and Sunfair were read, not measured.
-Faces and movement are in [`../animals.md`](../animals.md), being clear in [`clarity.md`](clarity.md). This is about speed, memory, loading, devices, Three.js, tests, and how much room there is for something nicer.
+Faces and movement are in [`../animals.md`](../animals.md), being clear in [`clarity.md`](clarity.md), the look in [`visual.md`](visual.md), how it feels in [`../game-feel.md`](../game-feel.md). This is about speed, memory, loading, devices, Three.js, tests, and how much room there is for something nicer.
 
 **Where a number comes from** is said each time:
 - **iPad**: the one result of the device page so far (Safari 15.6.8, 1.2 million pixels, at 30 pictures a second, so probably in Low Power Mode). Good to 2 ms.
@@ -62,6 +62,14 @@ So with IM3, EN4 and ×0.79 a busy picture comes to about 12 or 13 ms: **just** 
 | Many see-through layers, large smoke | no | every layer is a full price again. Small sparks are fine |
 
 **The rule for whoever designs a look: spend it on what is small on the screen or stands still.** Say of each new thing how much of the screen it covers. More than a fifth of it, every picture anew: measure it on the page first.
+
+**The wishes of the other reports against this budget.** Several of them say "IM3 pays for it". It pays once: 4 ms, and the old iPad needs those itself to come near 60.
+
+| Fits as it is | Fits once EN4 is there, or painted into the scenery | Spends IM3 a second time |
+| --- | --- | --- |
+| AN1, AN3 to AN6, CL1, CL2, CL5, CL6, LK1, LK2, LK3, LK7, GF1 to GF6. AN2 by triangles; put four animals on the page first | CL3 (mist), LK4 (pool of light), LK5 (rounder places) | LK6 (sharper): only on a device that holds the pace of its screen with it, decided by IM4. Never on this iPad |
+
+GF1 moves the camera at the end of a level, so kept scenery (EN4) draws the ordinary way for that second. Nobody plays then, so that is fine.
 
 **30 or 60?** The games already draw 30 at rest. A steady 30 with everything on looks calmer than a picture that jumps between 35 and 50. So the order for a slow device: full at 60; ×0.89 and ×0.79 at 60; if that does not hold, **full sharpness at a steady 30**;
 only then ×0.63 and "saver". While a finger drags something, 60 matters most, so sharpness goes first there. This is a proposal, to be looked at on the iPad with IM4.
@@ -136,7 +144,7 @@ Ranked by what they give. **None of them changes a look** except where it says s
 | # | Id | What | When | Size and risk |
 | --- | --- | --- | --- | --- |
 | 1 | **EN1** | Tests that draw | **now, before L1** | middle, only this repository |
-| 2 | **IM3, then IM4** | Cheaper shadow, then steps in sharpness against the pace of the screen, at most 60 | right after L1, **before** IM7, IM8, CL2, CL3 and AN1 reach a game | middle. The largest gain for the old iPad |
+| 2 | **IM3, then IM4** | Cheaper shadow, then steps in sharpness against the pace of the screen, at most 60 | right after L1, **before** IM7, IM8 and any new look reaches a game | middle. The largest gain for the old iPad |
 | 3 | **EN2** | A light that does not hang on Three.js' arguments; one material for each kind of mesh | in L1 | small |
 | 4 | **EN3** | The start screen gives its memory back | in L1 | small |
 | 5 | **EN4** | Scenery that stands still is drawn once | after B2: Burrow, Wind-Ups, Fireflies | middle to large. Makes room for rich places |
