@@ -134,6 +134,7 @@ P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and 
 separately since 2026-12-26. They come in as versions of their own, after the part they change has moved: first move without a changed pixel, then improve once for
 all games. Findings for the fox may land after P3, for light and quality after L1, for saves and offline in an app after D1. What the app needs is in
 "Room for an app" below; read the newest findings about it before S1, L1 and D1 start.
+What was found for shading, reflections, movement, speed and sturdiness, with packages IM1 to IM9, is in [`improvements.md`](improvements.md).
 
 **Accessibility** (audit of 2026-12-26, its own plan with packages AX1 to AX8; it lands here as `docs/accessibility.md`). No figure in any game relies on colour alone, so moving
 them unchanged is safe. What touches the engine:
