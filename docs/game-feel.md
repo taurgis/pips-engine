@@ -125,6 +125,8 @@ In the first fight five sticker notices came in 25 s, each across the top of the
 **Do.** During a fight only a small sticker flies to its button; the words come on the card at the end, which already shows them. One at a time.
 When the last fort falls the island stands still for 1.3 s, with two notices over that very fort, and then the card comes. That second is there already: let the notices go and let the forts cheer, as in GF1, with its own code.
 
+**Done** in Forts ([pull request 125](https://github.com/taurgis/pips-pocket-forts/pull/125), commit `cca842d`). The fight has no album button, so a book shows in the top corner only while a sticker flies to it. At the win the capture notice and the attack warnings go too. Not seen on a real iPad and not tried with a child.
+
 ## What is good and has to stay
 
 - Wind-Ups: winding up, dust, the "!" of who wakes, the tune in the chest that grows with every toy, the count. Copy the thinking, not the code.
