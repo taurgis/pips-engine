@@ -1,0 +1,22 @@
+# IM1: a test page for real devices
+
+Status: built. No result from a real device yet. The page is online only once Pages of this repository is on (Settings, Pages, Source: GitHub Actions).
+
+## What the plan asks, and how it was checked
+- **One big button, a few scenes in the variants of IM3, IM4 and IM8, a short text to copy.** Run from start to end in headless Chromium (software renderer) at 375x667 and 1024x768: about a minute each, 27 lines of result, copying worked, no errors, no requests to other servers.
+- **Draws more than once per picture.** Each measurement draws as often as fits in about 40 ms and reads a pixel back after every draw, so the pace of the screen does not hide the cost.
+- **Runs on Safari 15 without errors.** Only the compatibility lint of the sources and the bundle (`npm run lint:compat`). Not run in Safari.
+- **The text fits a message.** A test keeps it at 30 lines of 48 signs or less, with made-up values.
+- **`docs/how-to.md` says how to read it.** Section "Measuring on a real device".
+- **Stops cleanly** when the page is left or the picture is taken away: both tried in Chromium.
+
+On the software renderer the differences came out close to those in the research: four fixed shadow samples -11 and -12%, sharpness 79% -31 and -27%, the reflection +12 and +13%.
+
+## Not checked
+- No iPad, iPhone or Android device, and not Safari or WebKit at all.
+- Whether reading a pixel back after each draw costs the same share on an iPad's graphics chip as on others. `leeg` shows the bare cost of it.
+- The pond with its reflection is a stand-in for the trial of IM8, not that trial.
+- Chromium warns that reading pixels stalls the graphics chip. That stall is what is wanted here.
+
+## For the games
+Nothing changes in a game. The results decide the thresholds of IM4 and whether Battery saver can have a shadow again.
