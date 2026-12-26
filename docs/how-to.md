@@ -9,6 +9,7 @@
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
+| Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
@@ -20,6 +21,7 @@
 - `npm run draw`: draws the engine in a real browser (below). Not part of `verify`.
 - `npm run hooks`: turns on the pre-commit checks. It is not called `prepare`, on purpose: see below.
 - `npm run compare -- <old checkout> <new checkout> <game> [folder]`: Pip and the game's levels, before and after, to the last pixel (below). Both checkouts need `npm ci` first.
+- `npm run compare:sound -- <old checkout> <new checkout>`: what a child hears, before and after (below).
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
 
 ## The test that draws
@@ -39,6 +41,11 @@ Types, lint and sums never draw: a shader that does not compile passes them all,
 
 It names every picture that differs, and every count that went up by more than a tenth: draw calls and triangles of a picture, programs of a level, programs built while playing, and kilobytes a picture throws away (this one wobbles by a tenth by itself). With a folder, the differing pictures and `counts.md` are kept there. Say in the pull request what went up.
 It takes about four minutes a game. A package that moves something no picture shows adds its picture there.
+
+## The sound of a game, before and after
+`compare:sound` builds both checkouts and plays each one's own `createAudio()` into an offline context in Chromium, on a made-up clock: every scene for ten seconds, every sound with its kinds, sounds cut short, Pip's lines, a line being read, muting, hiding and the sliders (`tools/compare/sound-probe.js`), about four minutes of sound.
+It renders the old one twice and the new one once, and compares sample by sample. Two renders of the same code differ by some millionths, so up to 0.00002 counts as the same; a button that is 2% louder is 200 times that.
+It takes about two minutes. It does not look at `createReader`, which makes no sound of its own, and it says nothing about how a device plays it.
 
 ## Measuring on a real device
 Open `https://taurgis.github.io/pips-engine/device/` on the device (once Pages is on; before that `npm run dev` and `/device/` on the same network). Two buttons, two measurements of about a minute each, then a text to send back. The page is in Dutch, sends nothing and keeps nothing.
@@ -62,16 +69,18 @@ Each line is the middle value and the value only the slowest 5% are above. What 
 
 | Line | What it says |
 | --- | --- |
-| `rekenwerk` | milliseconds our own code and Three.js need for one picture, without the graphics chip |
+| `rekenwerk` | milliseconds our own code and Three.js need for one picture, without the graphics chip. A result without the line `daarna weer 1x` also counted it behind a queue, where it waits for the chip: too high |
 | `scherpte wisselen` | how much longer the first picture takes after another sharpness (IM4) |
-| `1x 17 · 2x 17 · 3x 33` | so many pictures drawn in one go, without waiting for each, and the time until the next picture of the screen. This is how a game draws, so it says more about 60 a second than `per beeld`, which waits every time |
+| `1x 17 · 2x 17 · 3x 33` | so many pictures drawn in one go, without waiting for each, and the time until the next picture of the screen. This is how a game draws, so it says more about 60 a second than `per beeld`, which waits every time. The mean. A result without `daarna weer 1x` gave the middle value, which says little once there is a queue |
+| `daarna weer 1x` | one picture for each picture of the screen once more. Much less than the first `1x`: the chip had to wake up first |
 | `leeg, geen schaduw` | the bare cost of measuring: take it off every other line |
 | `schaduw bewaard` | the shadow map is not drawn again |
 | `4x driehoeken` | the same toys from four times as many triangles: 39,000 becomes 157,000, ink line and shadow included |
 | `10x losse stukken` | the same toys in ten pieces each: about 360 draw calls instead of 36 |
 | `8x Pip` | seven more Pips that wave, with their bones, ink line and shadow |
 | `grond met papier`, `waas over alles` | one texture on the ground; one see-through layer over the whole screen |
-| `grond bewaard` | the ground from two pictures of itself instead of worked out anew |
+| `grond schaduw 4 vast` | IM3 on the ground only |
+| `grond bewaard` | the ground from two pictures of itself instead of worked out anew. Reads the shadow as the line above, so **compare it with that one** |
 
 ## A new version
 A game pins the engine by its commit, so a version needs nothing done by hand. A tag is only a convenience for people; sessions that may not push tags leave it out.
@@ -89,6 +98,29 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 6. What Pip wears besides goes in as `extras`: `createPip({ extras })`, with `{ bones, parts, move }` (`src/fox/shape.js`). `pipSteps(preset, extras)` makes the same shapes ahead.
 7. What moved leaves the game: the copies, their tests (`fox.test.js`, `steps.test.js`), `tools/pip-fox` and `npm run pip`. A test that needs the inside of the fox imports it from `pips-engine/fox/`. The game's documents say where Pip is now.
 8. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
+
+## A game takes the sound
+Steps 1 to 4 above, and then:
+
+1. `src/audio/index.js` keeps `createAudio(env)` and hands the game's own things to `createSound` of `pips-engine/audio/sound.js`:
+
+| Argument | What the game gives |
+| --- | --- |
+| `themes`, `themeForScene` | its own music (`music/themes.js`), each theme under its own `id`, with a `menu` among them |
+| `sounds` | its book of effects, by name |
+| `volumes` | where the sliders start: `DEFAULT_VOLUMES` |
+| `hushes` | the effects that end what Pip was about to say (`button` and `undo`) |
+| `sfxRoom` | how much of the effects goes into the room (0.1) |
+| `createMusic` | only for a music engine of its own on top of the engine's (`new MusicEngine(ctx, graph, { ...options, dress, instruments })`) |
+| `env` | for tests |
+
+2. A sound of the book is `{ trim, plan }`, with what it needs of: `by`, `lead`, `telling`, `dip`, `gap`, `apart`, `channel`, `cuts`. What each does stands at the top of `audio/effects.js`. `createEffects(SOUNDS)` gives `soundOf` and `effectPlan`; `planLength` and `playEffect` come from the same file.
+3. The recipes import their steps from `pips-engine/audio/steps.js` and their notes from `pips-engine/audio/music/theory.js`.
+4. Reading aloud is `createReader` of `pips-engine/audio/read-aloud.js`; `speak` takes `onEnd` and `onUnavailable` and says whether the line was taken, for a game whose own music has to step back. `speechBus` is `pips-engine/audio/speech-bus.js`: there is one, so nothing keeps a copy of its own. A place without `speechSynthesis` hands in `env.lines`.
+5. The copies leave the game, with their tests. Tests of its own tunes and sounds stay. A tool that serves `src/` to a browser has to find `pips-engine/` too.
+6. `npm run compare:sound -- <main> <branch>`: the same.
+
+`audio.close()` stops every sound and closes the context, for a game that can be left (an app). `reader.close()` does the same for reading aloud.
 
 ## A game takes its board from the engine
 What is a game's own stays in the game and goes in as arguments. Its `render/engine/` files become a few lines each.

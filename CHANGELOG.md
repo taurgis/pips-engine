@@ -2,7 +2,7 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.3.0
+## 0.4.0
 
 No look changes. A game that takes the engine's `materials.js` draws the same; the rest is new and for a game to take up ([`docs/how-to.md`](docs/how-to.md), "A game takes its board from the engine").
 
@@ -11,6 +11,25 @@ No look changes. A game that takes the engine's `materials.js` draws the same; t
 - The toon light no longer replaces `RE_IndirectSpecular`, so it does not hang on Three.js' arguments there.
 - `materials.js`: `soft('tin')` and `soft('brass')`, and `sceneryMaterial` with `setMist` for a "quiet picture", at 0.
 - `shadow.js`: the one place where the sun's shadow lookup can be replaced. Nothing calls it yet.
+
+## 0.3.1
+
+Commit `4ec728d04c4507f41caf5dae3d13c77564910d74`.
+
+No look changes, and nothing sounds different.
+
+- `audio/read-aloud.js`: `speak` of `createReader` takes `onEnd` and `onUnavailable` and says whether the line was taken, so a game with its own music can use the reader.
+- `generateImpulse` gives the room as `createReverb` plays it, with the two ears alike in part; what is heard is as before.
+- `RESYNC_AFTER_S` (sequencer), `contourSemitones` (Pip's voice) and `LineReader` are exported, for the checks a game keeps on them.
+
+## 0.3.0
+
+Commit `ca8a3c6a10be860a91b27063663ee64af24c0895`.
+
+No look changes, and nothing sounds different.
+
+- `audio/`: the sound of the games. `createSound` (music, effects, Pip's voice, taking turns, sleeping and waking, `close()`), the music engine with its instruments, the effects player, the mixer and `createReader` for reading aloud. A game brings its own tunes and effects ([`docs/how-to.md`](docs/how-to.md), "A game takes the sound").
+- `npm run compare:sound` compares what two checkouts of a game let you hear.
 
 ## 0.2.1
 

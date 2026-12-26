@@ -42,7 +42,7 @@ export function deviceName(userAgent, touchPoints) {
 const AGAINST = {
   shadow4: 'busy', shadow1: 'busy', shadow0: 'busy', sharp89: 'busy', sharp79: 'busy', sharp63: 'busy',
   high: 'busy', low: 'busy', mediump: 'busy', mirror: 'water',
-  held: 'busy', dense: 'busy', pieces: 'busy', pips: 'busy', paper: 'busy', veil: 'busy', kept: 'busy',
+  held: 'busy', dense: 'busy', pieces: 'busy', pips: 'busy', paper: 'busy', veil: 'busy', four: 'busy', kept: 'busy',
 };
 
 /** One line per measurement, and how much slower the second round was. */
@@ -71,9 +71,10 @@ function headLines(head, { version, date, device, gpu, screen, drawn, hz }) {
 /**
  * The result of the second test (second.js).
  * @param {{ version: string, date: string, device: string, gpu: string, screen: number[], drawn: number[], hz: number,
- *           work: { median: number, slow: number }, piles: number[][], turn: number, drift: number|null,
+ *           work: { median: number, slow: number }, piles: number[][], again: number, turn: number, drift: number|null,
  *           cost: Record<string, number[]> }} result
- *   `work`: our own share of a picture. `piles`: so many pictures in one go, and the time they take. `turn`: the
+ *   `work`: our own share of a picture. `piles`: so many pictures in one go, and the mean time they take. `again`: one
+ *   picture, measured after the others. `turn`: the
  *   first picture after another sharpness, above a common one.
  */
 export function reportSecond(result) {
@@ -82,6 +83,7 @@ export function reportSecond(result) {
     TEXT.work(ms(result.work.median), ms(result.work.slow), ms(Math.max(0, result.turn))),
     TEXT.piles,
     ` ${result.piles.map(([pile, time]) => `${pile}x ${Math.round(time)}`).join(' · ')}`,
+    TEXT.again(Math.round(result.again)),
     ...costLines(result.cost, result.drift),
   ].join('\n');
 }

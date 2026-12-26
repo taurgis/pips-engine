@@ -123,7 +123,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **L1** | **Engine part done 2026-12-26** ([`progress/L1.md`](progress/L1.md)); the games take it next. Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. With EN2 and EN3. **P** | engine, 5 games | P1, EN1 | no |
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
-| **EN4** | Scenery that stands still is drawn once and kept: Burrow, Wind-Ups, Fireflies ([`research/technique.md`](research/technique.md)). **P** | engine, 3 games | B2 | no |
+| **EN4** | Scenery that stands still is drawn once and kept. **Not now:** on the old iPad it gave no more than IM3 alone ([`research/technique.md`](research/technique.md)) | engine, Burrow | a trial there | no |
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
 | **U1** | Base, settings, prompts, languages | engine, 5 games | S1 | no |
@@ -144,19 +144,19 @@ What was found for shading, reflections, movement, speed and sturdiness, with pa
 How the games answer a finger, win and go on, with packages GF1 to GF6 (`src/feel/`, new code, so after no move but B2 and A1 for a part), is in [`game-feel.md`](game-feel.md).
 What was found for faces, shapes and movement of Pip and the animals, with packages AN1 to AN6, is in [`animals.md`](animals.md). Its list of what the rig has to leave room for counts for A1, A2 and A3 in any case.
 What was found for speed, memory, tests and Three.js, with **the budget of the old iPad** and packages EN1 to EN5, is in [`research/technique.md`](research/technique.md). They change no look.
-**EN1 (tests that draw, and pictures of boards) comes before L1.** EN2 and EN3 are part of L1, EN4 follows B2, EN5 goes along with A1 and A3. Read its section 1 before proposing anything that covers more than a fifth of the screen.
+**EN1 (tests that draw, and pictures of boards) comes before L1.** EN2 and EN3 are part of L1, EN4 is put aside until a trial on the iPad, EN5 goes along with A1 and A3. Read its section 1 before proposing anything that works out light or shadow over the whole screen.
 What was found for colour, light, places, maps and how alike the games look, with packages LK1 to LK7, is in [`research/visual.md`](research/visual.md).
 **One order for all of these reviews, with their clashes solved, is in section 5c.**
 What the moves have to leave room for, each at its old value, so that no pixel changes yet:
 - **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
   A quality preset holds a sharpness factor, 1 for now (IM4). `plainMaterial` gives one material for each kind of mesh, and the toon light no longer replaces `RE_IndirectSpecular`, or Three.js 0.188 breaks it (EN2). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
   lights is constant. Burrow gets `watch-shaders`, which it lacks.
-- **B2:** a place says which of its parts stand still (`still`), for EN4. Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
+- **B2:** Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
 - **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6.
   A part keeps its drawing beside its triangles, faces are numbers in the pose, and there is one place after the pose where springs can be laid over it ([`animals.md`](animals.md)).
 
 IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. **IM4 is next**, before anything that makes the picture heavier. IM7 and IM8 follow: the owner chose them on 2026-12-26.
-IM8 is off in "saver", on iPadOS 15 and older until its real cost there is known, and in the quiet picture of AX6. IM4 judges against the pace of the screen itself, so it does not wait for a result at 60 Hz; such a result only tunes its numbers.
+IM8 is off in "saver", on iPadOS 15 and older until its real cost there is known, and in the quiet picture of AX6. IM4 has its numbers since the second measurement on the old iPad: a steady 30 at full sharpness there ([`improvements.md`](improvements.md)). The owner feels it on that iPad before it goes live.
 
 **Accessibility** (audit of 2026-12-26, its own plan with packages AX1 to AX8; it lands here as `docs/accessibility.md`). No figure in any game relies on colour alone, so moving
 them unchanged is safe. What touches the engine:
@@ -192,7 +192,7 @@ Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `to
 | **SF1** | Pip's skin, bones, joints and head for the bake. His poses in the park, the flag and his eight parts for the ride stay in Sunfair | P1 | **yes, a little** |
 | **SF2** | `licences`, `compat-lint`, `typecheck` (97 to 100% alike) | T1 | no |
 | **SF3a** | Sound that is the same: sequencer, theory, reverb, partials, express, voices, song, mixer, Pip's voice, reading aloud, speech bus | S1 | no |
-| **SF3b** | Music engine, bank, instruments, lines, only if S1's engine takes what Sunfair adds as arguments (feast, voices of rides, the park round you). Otherwise they stay | SF3a | no |
+| **SF3b** | Music engine, bank, instruments, lines. S1 takes the feast (`dress`), more instruments (`instruments`), the voices of rides and the show tune (`levelOf`, `startBar`, `_sample` in a class on top) and a park arranged its own way (`arrange`, `ranges`). Not taken: a second tune to a theme, and the park round you; those are tried first and otherwise stay ([`progress/S1.md`](progress/S1.md)) | SF3a | no |
 | **SF4a** | `ui/base`, `ui/prompts`, `i18n` (92 to 100%) | U1 | no |
 | **SF4b** | `ui/settings` (89%); its own switches and lines become arguments | SF4a | no |
 | **SF5** | `pwa-core`, `install`, `back-navigation`, `crash-reports`, `play-limits`, `loop`, `recovery`. The save stays Sunfair's own: its shape and its pictures in IndexedDB differ | D1 | no |
@@ -286,22 +286,22 @@ This puts them in one order. The reports say why and how; **where they differ, t
 
 | Step | What a child sees | Packages, together | Repos | After | Cost of a frame, in software |
 | --- | --- | --- | --- | --- | --- |
-| **R0** | Nothing; it runs lighter, and mistakes are found | EN1, then L1 with EN2 and EN3, then IM2, IM3, IM5 and IM4 | engine, 5 games | P1 | −7 to −15%; 4 ms on the old iPad |
+| **R0** | Nothing; it runs lighter, and mistakes are found | EN1, then L1 with EN2 and EN3, then IM2, IM3, IM5 and IM4 | engine, 5 games | P1 | −7 to −15%; 4 ms on the old iPad, and an even pace there |
 | **R1** | Penguins you can tell apart, near | CL1 | Penguins | P1 | +11% there, Penguins is the lightest game |
 | **R2** | Fireflies that shine | LK1, with IM7's glass, the signs of AX5 | Fireflies | P1, L1 | +1% |
-| **R3** | Everything on the board stands out, in fresher colours | CL2 with LK3, and CL3 with LK4 painted into the scenery, one version | engine, 5 games | R0 | 0 to +7% while painted; a mist as a uniform only after EN4 |
+| **R3** | Everything on the board stands out, in fresher colours | CL2 with LK3, and CL3 with LK4, one version | engine, 5 games | R0 | 0 to +9%; on the old iPad a layer over the whole screen could not be measured |
 | **R4** | Winning is a party, a touch is answered, no hard cuts | GF1 to GF4 | engine, 5 games; GF3 Forts too | L1; per game after AX3 | about nothing, 1 to 2 ms for 0.7 s between levels |
 | **R5** | Pip laughs, doubts, blinks; the same Pip on the buttons | AN1, AN4, AN6, IM6 | engine, 5 games | P3 | +12% of a picture with only Pip and a floor |
 | **R6** | The map is a walk through the real places | LK2 | engine, 5 games; Burrow first | R5, U1 | none, about 250 KB a game |
 | **R7** | Burrow's animals are of one piece, ears and tails sway on | AN2, AN3, AN5 | engine, Burrow, Penguins | A3 | +20% for four animals close up |
 | **R8** | One family: buttons, titles, start screens; "Extra clear" as a choice | LK7 with CL5, CL4 instead of AX6 | engine, 5 games | R3, U1 | see CL4 |
-| **R9** | Rounder and richer scenery, a sharper picture where a device can | EN4 first, then LK5, LK6; GF6 in Forts at any time | engine, 5 games | B2 | nothing in kept scenery; LK6 never on the old iPad |
+| **R9** | Rounder and richer scenery, a sharper picture where a device can | LK5, LK6; GF6 in Forts at any time. EN4 only if a trial of Burrow on the old iPad gives 3 ms or more on top of IM3 | engine, 5 games | B2 | LK5 under 1 ms on the old iPad; LK6 never there |
 
 BD1 and BD2 (light tunnels, larger animals in Burrow) are being built already and belong at the top of this list. IM8 keeps its place after B2. CL7, the clarity sums, comes with R3 and guards everything after it.
 
 **Clashes, solved**
 1. *The line* (CL2, LK3): hue from the figure, darkness and thickness from the floor, a cream edge on dark floors. One shader. On Battery saver too, but only the pieces.
-2. *Surroundings* (CL3, LK4, B3): one setting for each place. Painted into the corners of what stands still, which is free. What shares a mesh with the board is cut loose or waits for EN4. Paler by day, **darker by night**: a pale mist would put out Fireflies' night.
+2. *Surroundings* (CL3, LK4, B3): one setting for each place. As a few sums in the shader of the scenery, or painted into the corners, whichever is simpler: nothing has to be cut loose or wait for EN4. Paler by day, **darker by night**: a pale mist would put out Fireflies' night.
 3. *Fresher colours make scenery louder* (LK3 against CL3): never one without the other, so R3 is one version.
 4. *Fireflies changes its look once:* IM7's glass waits for R2. For Starfish, choose IM7's tone curve with R3 on.
 5. *Rings.* Fireflies, Starfish and Penguins use rings to say something. So GF3's ring only comes where a touch has no answer of its own, and never looks like those: thin, short, gone in 0.42 s. What can be moved answers with "give". In calm it only fades.
@@ -311,11 +311,12 @@ BD1 and BD2 (light tunnels, larger animals in Burrow) are being built already an
 9. *Bigger hats and Pip nearer* (CL1, AN): Pip may not cover a penguin; he moves aside on a tablet. Clip limits stay, so hats may end at 1.25.
 10. *One game, one pull request at a time.* Order in a game: move (P, L), AX3, then R. R1 and R2 may run side by side with each other and with moves elsewhere.
 
-**The budget.** A busy picture takes about 22 ms on the old iPad, most of it for each pixel. IM3 gives back 4 of them **once**, and that iPad keeps them. So R1 to R8 have to cost next to nothing there:
-they change colours, corners and small things, not the whole screen. What covers more than a fifth of the screen waits for EN4. A step that costs more than 1 ms on the device page goes back, or gets a lighter form there.
+**The budget** (after the second measurement on the old iPad, 2026-12-26; the sums are in [`research/technique.md`](research/technique.md), section 1). A busy picture takes 27 ms there as a game draws it, about 37 a second and uneven. 60 is out of reach, so IM4 makes it a **steady 30**, at full sharpness.
+That leaves about 2 ms now and **about 6 after IM3**. Triangles, figures, draw calls and one simple layer are cheap; light and shadow worked out for every pixel are dear. R1 to R8 together come to about 3 ms, so they fit. A step that costs more than 1 ms on the device page goes back, or gets a lighter form there.
+IM8 fits only as a light one, 3 ms at most, and stays off there until that is measured.
 
 **For every step.** Pictures before and after at 375x667 and 1024x768, in colour and grey. What the owner chose from pictures may go live when the checks are green; anything that turned out different is shown again. Calm mode is tried.
-The device page gets a line for R3, R5 and R7 before they reach an old iPad.
+The device page gets a line for Pip's painted face, large, with R5. R3 and R7 need not wait for one: layers and triangles are measured.
 
 ## 6. Traps found
 

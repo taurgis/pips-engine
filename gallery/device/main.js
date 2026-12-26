@@ -16,7 +16,7 @@ import { material, SETUPS } from './setups.js';
 /** Milliseconds per measurement, in each of the two rounds. */
 const ROUND_MS = 1500;
 const REAL_MS = 3000;
-/** Pictures drawn for each picture of the screen in the second test, without waiting for them. */
+/** Pictures drawn for each picture of the screen in the second test, without waiting for them. One once more at the end: did the device have to wake up first? */
 const PILES = [1, 2, 3, 4, 6];
 const PILE_MS = 1000;
 
@@ -165,7 +165,7 @@ async function secondTest(desk) {
     size();
     extras.keep(renderer);
     const measured = SECOND.filter((setup) => setup.extra !== 'kept' || extras.kept);
-    const progress = counter(measured.length * 2 + PILES.length + 1);
+    const progress = counter(measured.length * 2 + PILES.length + 2);
     progress();
     await intervals(state, 500);
     const screen = stats(await intervals(state, 1000));
@@ -174,11 +174,14 @@ async function secondTest(desk) {
     take(busy);
     const work = [];
     const piles = [];
-    for (const pile of PILES) {
+    for (const pile of [...PILES, 1]) {
       progress();
-      piles.push(stats(await intervals(state, PILE_MS, () => {
-        for (let i = 0; i < pile; i++) work.push(timed(draw));
-      })).median);
+      const times = await intervals(state, PILE_MS, () => {
+        // Our own share only where the chip keeps up: behind a queue it would be waiting too.
+        for (let i = 0; i < pile; i++) (pile === 1 ? work : []).push(timed(draw));
+      });
+      // The mean: with a queue the times go long, short, long, and the middle one says nothing.
+      piles.push(times.reduce((sum, time) => sum + time, 0) / times.length);
     }
     // Another sharpness means other memory for the picture: how long is that felt?
     const turns = [];
@@ -192,7 +195,7 @@ async function secondTest(desk) {
     const { cost, drift } = await twice(state, measured, progress, take, picture);
     for (const { id } of SECOND) cost[id] ??= [];
     return reportSecond({
-      ...about(desk, screen.median), drawn, work: stats(work.slice(work.length >> 1)), piles: PILES.map((pile, i) => [pile, piles[i]]), turn: stats(turns).median, drift, cost,
+      ...about(desk, screen.median), drawn, work: stats(work), piles: PILES.map((pile, i) => [pile, piles[i]]), again: piles[PILES.length], turn: stats(turns).median, drift, cost,
     });
   } finally {
     extras.dispose();
