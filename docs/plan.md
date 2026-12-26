@@ -89,7 +89,8 @@ Rules of the engine:
 2. Something moves in when two games use it, not before. A game may always keep its own.
 3. **Moving in changes no pixel.** Compare before and after. A change of look is a version of its own, shown to the owner first, with "looks" on top in the changelog.
 4. No `localStorage` outside the store, no DOM in what has none now, no `Math.random()` in creatures, fox and world.
-5. Colour is never the only signal, and everything that moves has a calm version. What the accessibility audit asks of figures, lines and motion is made here once.
+5. Colour is never the only signal. In calm mode idle movement drops to about nothing. Never more than 3 flashes a second, and no strong pattern that repeats over more
+   than a fifth of the screen. When a look changes: aim at 3:1 between a figure and what is behind it, also in grey.
 6. The hard rules of the games hold: iOS 15, no requests to other servers, files under 400 lines, public repository without names or links to conversations.
 
 ## 4. How a change reaches every game
@@ -113,7 +114,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
 | **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. **P** | engine, 2 games | P3 | no |
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
-| **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`. Wind-Ups keeps its own tone curve and floor through arguments. **P** | engine, 5 games | P1 | no |
+| **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. **P** | engine, 5 games | P1 | no |
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
@@ -129,10 +130,20 @@ P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and 
 Its figures are baked pixels; the numbers of the fox (`rig`, `solve`, `head`) could feed its bake later, which is a decision for then.
 **A new game** starts from the engine instead of from a copy of the last game.
 
-**Improvements** (shading, reflections, animation, speed, sturdiness, devices, accessibility, the Android and iPhone app) are looked into by other
-threads since 2026-12-26. They come in as versions of their own, after the part they change has moved: first move without a changed pixel, then improve once for
+**Improvements** (shading, reflections, animation, speed, sturdiness, devices, accessibility, the Android and iPhone app) are looked into
+separately since 2026-12-26. They come in as versions of their own, after the part they change has moved: first move without a changed pixel, then improve once for
 all games. Findings for the fox may land after P3, for light and quality after L1, for saves and offline in an app after D1. What the app needs is in
 "Room for an app" below; read the newest findings about it before S1, L1 and D1 start.
+
+**Accessibility** (audit of 2026-12-26, its own plan with packages AX1 to AX8; it lands here as `docs/accessibility.md`). No figure in any game relies on colour alone, so moving
+them unchanged is safe. What touches the engine:
+- **AX3, the board as buttons:** `src/ui/board-buttons/`, real, named, see-through buttons over the board for switches, VoiceOver and Tab. New code, so it need not wait for U1: the focus
+  ring and the texts are arguments. Needs v0.1.0. Engine and Burrow may run beside P1, Starfish after P2, Wind-Ups, Penguins and Fireflies after P1; Burrow has to be done before P3 starts there.
+- **AX5, figures that stand out:** Penguins' blue earmuffs, Burrow's mole and otter against the tunnel. Versions with a changed look, after P3, A1 and L1. What is a game's own (the wall
+  of a tunnel, a hat) is changed in the game.
+- **AX6, "Quiet picture":** L1 makes `sceneryMaterial` beside `plainMaterial`, with one uniform that mixes the paint towards its mean, at 0. B2 lets places use it, figures never. The switch
+  itself comes after B2. At 0 the pictures must be the same as before; count what the extra shader costs on starting up.
+- **AX8, checks:** axe, smallest letter and target, Tab and Enter through a level, the colour check of Forts, flashes. They join `tools/` with T1, or earlier if AX3 needs one.
 
 **Room for an app** (from the app research, 2026-12-26; its trial is still running). Each game stays a web build; an Android and iPhone app would hold those builds and open them in a WebView.
 - *One seam, chosen at build time.* What differs between web and app sits behind small modules: service worker, install, crash reports, saving, reading aloud, vibration, links to
