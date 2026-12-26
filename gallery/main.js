@@ -3,6 +3,7 @@ import { Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Web
 import { createPip } from '../src/fox/Pip.js';
 import { POSES } from '../src/fox/gestures.js';
 import { installToonShading } from '../src/look/materials.js';
+import { boardDemo } from './board.js';
 import pack from '../package.json';
 
 /** The poses, under the names a game asks for them by. */
@@ -130,6 +131,7 @@ function live() {
 }
 
 el('version').textContent = `v${pack.version}`;
+boardDemo();
 try {
   installToonShading();
   sheet();

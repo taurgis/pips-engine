@@ -70,7 +70,7 @@ morning), the start screen, the shelf page and the name on the start screen. `pa
 repeats over more than a fifth of the screen may differ more than about 0.2 in relative luminance. Measure it in a test from the colours, before the light.
 
 ### AX3 The board as buttons
-One shared file in the engine, `src/ui/board-buttons/`, used by all five.
+One shared part in the engine, `src/ui/board-buttons/`, used by all five. In the engine since 0.2.0; how a game takes it is in [`how-to.md`](how-to.md). The games follow one by one.
 - **What.** A `div role="group"` with a name, before the other buttons in the page, holding one real `<button>` for every place that can be tapped now, also Pip where a tap makes him walk
   (Penguins). Transparent, at least 48 px, over the thing. `pointer-events: none`, so a finger still goes to the canvas and nothing changes for anybody else.
 - **Contract.** `createBoardButtons({ root, label, press, say })` and `update(stops)`, a stop being `{ id, x, y, name }`. The list comes from the game's own `stops()` (now only points: add

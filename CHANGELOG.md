@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.2.0
+
+No look changes: nothing is visible until somebody uses a key or a switch.
+
+- `ui/board-buttons/`: real, named, see-through buttons over a board, for switches, VoiceOver and Tab. `board-buttons.css` comes with it ([`docs/how-to.md`](docs/how-to.md), "A game puts buttons over its board").
+
 ## 0.1.0
 
 Commit `17ad803aff5afbcbd3e15b42ddffcbca3337f37d`.

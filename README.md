@@ -2,7 +2,7 @@
 
 The code that the Pip games share. The Pip games are small puzzle games for children of about seven, with no ads and no tracking. A fix made here reaches every game by taking a new version.
 
-For now it holds Pip, the fox who is in the games, and the soft-toy look he is drawn in. What moves in next is in [`docs/plan.md`](docs/plan.md).
+For now it holds Pip, the fox who is in the games, the soft-toy look he is drawn in, and buttons over a board so that switches and screen readers can play. What moves in next is in [`docs/plan.md`](docs/plan.md).
 
 ## Use
 ```json
