@@ -146,6 +146,7 @@ What was found for faces, shapes and movement of Pip and the animals, with packa
 What was found for speed, memory, tests and Three.js, with **the budget of the old iPad** and packages EN1 to EN5, is in [`research/technique.md`](research/technique.md). They change no look.
 **EN1 (tests that draw, and pictures of boards) comes before L1.** EN2 and EN3 are part of L1, EN4 follows B2, EN5 goes along with A1 and A3. Read its section 1 before proposing anything that covers more than a fifth of the screen.
 What was found for colour, light, places, maps and how alike the games look, with packages LK1 to LK7, is in [`research/visual.md`](research/visual.md). Not chosen yet either.
+**One order for all of these reviews, with their clashes solved, is in section 5c.**
 What the moves have to leave room for, each at its old value, so that no pixel changes yet:
 - **L1:** the tone curve is an argument of each game, never one for all: Wind-Ups' curve hides the free places on Penguins' ice. The shadow lookup sits in one spot that can be replaced (IM3).
   A quality preset holds a sharpness factor, 1 for now (IM4). `plainMaterial` gives one material for each kind of mesh, and the toon light no longer replaces `RE_IndirectSpecular`, or Three.js 0.188 breaks it (EN2). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
@@ -272,6 +273,47 @@ engine that no game has.
 4. Not beside another package in Fireflies: ask which one runs there.
 
 **Later changes that meet this:** AX5 makes Burrow's mole and otter stand out from the tunnel. After A3 that is a change in the engine.
+
+## 5c. After the five reviews: one list
+
+On 2026-12-26 the games were looked at five times, each time with other eyes: how they look ([`research/visual.md`](research/visual.md), LK), Pip and the animals ([`animals.md`](animals.md), AN),
+how they answer ([`game-feel.md`](game-feel.md), GF), what a child sees at once ([`research/clarity.md`](research/clarity.md), CL), and how the engine is built ([`research/technique.md`](research/technique.md), EN).
+This puts them in one order. The reports say why and how; **where they differ, this section counts.**
+
+**What all five say.** The puzzles and places are good. What a child looks at and touches is the weakest part: small, without a face, slow to answer, and no louder than its surroundings. None of it needs a heavier way of drawing.
+
+| Step | What a child sees | Packages, together | Repos | After | Cost of a frame, in software |
+| --- | --- | --- | --- | --- | --- |
+| **R0** | Nothing; it runs lighter, and mistakes are found | EN1, then L1 with EN2 and EN3, then IM2, IM3, IM5 and IM4 | engine, 5 games | P1 | −7 to −15%; 4 ms on the old iPad |
+| **R1** | Penguins you can tell apart, near | CL1 | Penguins | P1 | +11% there, Penguins is the lightest game |
+| **R2** | Fireflies that shine | LK1, with IM7's glass, the signs of AX5 | Fireflies | P1, L1 | +1% |
+| **R3** | Everything on the board stands out, in fresher colours | CL2 with LK3, and CL3 with LK4 painted into the scenery, one version | engine, 5 games | R0 | 0 to +7% while painted; a mist as a uniform only after EN4 |
+| **R4** | Winning is a party, a touch is answered, no hard cuts | GF1 to GF4 | engine, 5 games; GF3 Forts too | L1; per game after AX3 | about nothing, 1 to 2 ms for 0.7 s between levels |
+| **R5** | Pip laughs, doubts, blinks; the same Pip on the buttons | AN1, AN4, AN6, IM6 | engine, 5 games | P3 | +12% of a picture with only Pip and a floor |
+| **R6** | The map is a walk through the real places | LK2 | engine, 5 games; Burrow first | R5, U1 | none, about 250 KB a game |
+| **R7** | Burrow's animals are of one piece, ears and tails sway on | AN2, AN3, AN5 | engine, Burrow, Penguins | A3 | +20% for four animals close up |
+| **R8** | One family: buttons, titles, start screens; "Extra clear" as a choice | LK7 with CL5, CL4 instead of AX6 | engine, 5 games | R3, U1 | see CL4 |
+| **R9** | Rounder and richer scenery, a sharper picture where a device can | EN4 first, then LK5, LK6; GF6 in Forts at any time | engine, 5 games | B2 | nothing in kept scenery; LK6 never on the old iPad |
+
+BD1 and BD2 (light tunnels, larger animals in Burrow) are being built already and belong at the top of this list. IM8 keeps its place after B2. CL7, the clarity sums, comes with R3 and guards everything after it.
+
+**Clashes, solved**
+1. *The line* (CL2, LK3): hue from the figure, darkness and thickness from the floor, a cream edge on dark floors. One shader. On Battery saver too, but only the pieces.
+2. *Surroundings* (CL3, LK4, B3): one setting for each place. Painted into the corners of what stands still, which is free. What shares a mesh with the board is cut loose or waits for EN4. Paler by day, **darker by night**: a pale mist would put out Fireflies' night.
+3. *Fresher colours make scenery louder* (LK3 against CL3): never one without the other, so R3 is one version.
+4. *Fireflies changes its look once:* IM7's glass waits for R2. For Starfish, choose IM7's tone curve with R3 on.
+5. *Rings.* Fireflies, Starfish and Penguins use rings to say something. So GF3's ring only comes where a touch has no answer of its own, and never looks like those: thin, short, gone in 0.42 s. What can be moved answers with "give". In calm it only fades.
+6. *Pace* (GF2, GF5). Motion was made slower on the owner's wish, and that holds. Only a second touch of the child speeds something up, over 0.4 to 0.5 s and not 0.25 (in calm as now, at once), and what is new in a level is always shown at its own pace once. Walking faster in Burrow (GF5) is a question of its own.
+7. *Triangles* (AN1, AN2, LK5): Pip and the animals first, they are looked at. Scenery gets what is left in the budgets of the tests; budgets are not raised for it.
+8. *Sharper or richer* (LK6): last. First everything above within the time of today, measured on the device. IM4 decides which device may have it.
+9. *Bigger hats and Pip nearer* (CL1, AN): Pip may not cover a penguin; he moves aside on a tablet. Clip limits stay, so hats may end at 1.25.
+10. *One game, one pull request at a time.* Order in a game: move (P, L), AX3, then R. R1 and R2 may run side by side with each other and with moves elsewhere.
+
+**The budget.** A busy picture takes about 22 ms on the old iPad, most of it for each pixel. IM3 gives back 4 of them **once**, and that iPad keeps them. So R1 to R8 have to cost next to nothing there:
+they change colours, corners and small things, not the whole screen. What covers more than a fifth of the screen waits for EN4. A step that costs more than 1 ms on the device page goes back, or gets a lighter form there.
+
+**For every step.** Pictures before and after at 375x667 and 1024x768, in colour and grey. What the owner chose from pictures may go live when the checks are green; anything that turned out different is shown again. Calm mode is tried.
+The device page gets a line for R3, R5 and R7 before they reach an old iPad.
 
 ## 6. Traps found
 

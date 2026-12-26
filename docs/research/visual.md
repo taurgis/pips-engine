@@ -46,7 +46,7 @@ Percentages of one frame of level 60, "balanced", 1024x768, drawn by the process
 | Everything together | +7 | +11 | +11 | +13 | +3 |
 
 What "everything" is made of: rounder shapes +8% in Fireflies, coming nearer +11% in Penguins (more ice on the screen), glow +1%. Rounding *everything* takes Wind-Ups from 53,000 to 94,000 triangles and Fireflies from 44,000 to 82,000, over the budgets of their tests. So LK5 rounds only what is large and has a visible corner.
-IM3 gives back 7 to 15% of a frame, and 4 of 22 ms on the old iPad. **It pays for all of this, and should come first.**
+IM3 gives back 7 to 15% of a frame, and 4 of 22 ms on the old iPad. It should come first, but it pays only once: on the old iPad those 4 ms are needed to run evenly ([`technique.md`](technique.md)). What covers the whole screen (LK4 as a uniform, LK5, LK6) therefore waits for scenery that is drawn once (EN4).
 
 **Line.** The hull takes the vertex colour of the figure, 1.5 times as saturated, brought to the darkness that the ink has today (luminance 0.055) and mixed with a third of the ink. So it is as dark as before and only its hue changes: contrast does not drop.
 **Shade.** In the soft band between light and dark, colour is pushed away from its own grey (0.55 of the distance); the light from below uses a colour 1.35 times as saturated. No extra lookup, a few sums a pixel.
@@ -79,7 +79,7 @@ Not solved by it: the halves of a lantern are still alike in grey (AX5), the hat
 
 ## 5. Packages
 
-All change the look: pictures before and after go to the owner first. The combined order of all audits is in [`../plan.md`](../plan.md) once the owner has chosen.
+All change the look: pictures before and after go to the owner first. The combined order of all five reviews is in section 5c of [`../plan.md`](../plan.md); where it differs, that counts.
 
 | Id | What | Where | After | Cost |
 | --- | --- | --- | --- | --- |
