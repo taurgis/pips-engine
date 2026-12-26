@@ -33,14 +33,14 @@ function setup(more = {}) {
   return { doc, root, other, board, group, status, log, ids, button, click, touch, fire };
 }
 
-test('a named group of real buttons comes before every other button', () => {
+test('a named region of real buttons comes before every other button', () => {
   const { root, other, board, group, ids, button } = setup();
   assert.equal(group.hidden, true);
   board.update(three);
   assert.equal(root.children[0], group);
   assert.equal(root.children.at(-1), other);
   assert.equal(group.hidden, false);
-  assert.equal(group.getAttribute('role'), 'group');
+  assert.equal(group.getAttribute('role'), 'region');
   assert.equal(group.getAttribute('aria-label'), 'Board');
   assert.deepEqual(ids(), ['a', 'b', 'c']);
   assert.equal(button('a').type, 'button');
