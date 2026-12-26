@@ -146,6 +146,8 @@ export function createFigure({ preset = 'balanced', extras = NO_EXTRAS, geometry
   return {
     group,
     bones,
+    /** His skin as one mesh, for a tool that reads it. */
+    skin,
     /** @param {import('./poses.js').Sheet} sheet @param {Face} face */
     apply: (sheet, face) => apply(bones, sheet, face),
     dispose() {

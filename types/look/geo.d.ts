@@ -23,7 +23,7 @@ export function blob({ c, r, seg, shape, rot }: {
     seg: any;
     shape?: any;
     rot?: any;
-}, spec: any, tint: any): any;
+}, spec: any, tint?: number): any;
 /**
  * Rounded box. The coarsest quality makes a squared-off ball, at a third of the cost.
  * @param {{ c?: number[], size: number[], radius: number, rot?: number[],
@@ -50,7 +50,7 @@ export function cyl({ c, r, top, len, axis, sides, rot }: {
     axis?: string;
     sides: any;
     rot?: any;
-}, spec: any, tint: any): any;
+}, spec: any, tint?: number): any;
 /** Ring from a torus; `arc` below a full turn gives a bent sausage. */
 export function ring({ c, radius, tube: thickness, rot, seg, arc }: {
     c: any;
@@ -59,13 +59,13 @@ export function ring({ c, radius, tube: thickness, rot, seg, arc }: {
     rot?: any;
     seg: any;
     arc?: number;
-}, spec: any, tint: any): any;
+}, spec: any, tint?: number): any;
 /** Flat box without rounding, for strokes and planks. */
 export function slab({ c, size, rot }: {
     c: any;
     size: any;
     rot?: any;
-}, spec: any, tint: any): any;
+}, spec: any, tint?: number): any;
 /** Swept tube along a smooth path, closed at both ends: tails. */
 export function tube({ path, steps, sides, radius, color }: {
     path: any;

@@ -126,7 +126,7 @@ function place(geometry, c, rot) {
 }
 
 /** Ellipsoid. `shape(v, u)` may bend point v; u is the same point on the unit sphere. */
-export function blob({ c, r, seg, shape = null, rot = null }, spec, tint) {
+export function blob({ c, r, seg, shape = null, rot = null }, spec, tint = 0) {
   const geometry = new SphereGeometry(1, seg[0], seg[1]);
   const at = geometry.attributes.position;
   const u = new Vector3();
@@ -160,7 +160,7 @@ export function box({ c, size: [w, h, d], radius, rot = null, detail }, spec, ti
 }
 
 /** Cylinder or cone along an axis, with crisp flat ends. */
-export function cyl({ c, r, top = r, len, axis = 'y', sides, rot = null }, spec, tint) {
+export function cyl({ c, r, top = r, len, axis = 'y', sides, rot = null }, spec, tint = 0) {
   const geometry = new CylinderGeometry(top, r, len, sides, 1);
   geometry.deleteAttribute('uv');
   if (axis === 'x') geometry.rotateZ(Math.PI / 2);
@@ -170,7 +170,7 @@ export function cyl({ c, r, top = r, len, axis = 'y', sides, rot = null }, spec,
 }
 
 /** Ring from a torus; `arc` below a full turn gives a bent sausage. */
-export function ring({ c, radius, tube: thickness, rot = null, seg, arc = Math.PI * 2 }, spec, tint) {
+export function ring({ c, radius, tube: thickness, rot = null, seg, arc = Math.PI * 2 }, spec, tint = 0) {
   const geometry = new TorusGeometry(radius, thickness, seg[0], seg[1], arc);
   place(geometry, c, rot);
   if (arc < Math.PI * 2) {
@@ -181,7 +181,7 @@ export function ring({ c, radius, tube: thickness, rot = null, seg, arc = Math.P
 }
 
 /** Flat box without rounding, for strokes and planks. */
-export function slab({ c, size, rot = null }, spec, tint) {
+export function slab({ c, size, rot = null }, spec, tint = 0) {
   const geometry = new BoxGeometry(.../** @type {[number, number, number]} */ (size));
   geometry.deleteAttribute('uv');
   place(geometry, c, rot);

@@ -10,6 +10,8 @@ export function createFigure({ preset, extras, geometry }?: {
 }): {
     group: any;
     bones: Record<string, Bone>;
+    /** His skin as one mesh, for a tool that reads it. */
+    skin: any;
     /** @param {import('./poses.js').Sheet} sheet @param {Face} face */
     apply: (sheet: import("./poses.js").Sheet, face: Face) => void;
     dispose(): void;

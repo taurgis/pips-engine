@@ -1,7 +1,8 @@
 /**
  * A new version of the engine in every game that takes it: a branch per game,
  * checked, committed, and pushed only with `--push`. The pull requests are
- * opened by whoever runs this; a game that must wait stays on its version.
+ * opened by whoever runs this; a game that must wait stays on its version. A
+ * game with `pullRequests: false` (games.json) is pushed straight to its branch.
  *
  * Run: npm run roll-out -- v0.x.y [--push] [game ...]
  */
@@ -9,7 +10,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addressOf, clone, GAMES, run, usesEngine } from './games.mjs';
+import { addressOf, branchOf, clone, GAMES, run, usesEngine } from './games.mjs';
 
 const ENGINE = 'https://github.com/taurgis/pips-engine';
 const args = process.argv.slice(2);
@@ -44,8 +45,10 @@ for (const game of named.length ? named : Object.keys(GAMES)) {
     run('npm', ['run', 'verify'], dir);
     run('git', ['add', 'package.json', 'package-lock.json'], dir);
     run('git', ['commit', '--quiet', '-m', `engine: ${version}`], dir);
-    if (push) run('git', ['push', '--quiet', '-u', 'origin', branch], dir);
-    results.push([game, push ? `pushed: ${addressOf(game)}/compare/${branch}` : `checked, in ${dir}`]);
+    const direct = GAMES[game].pullRequests === false;
+    if (push) run('git', ['push', '--quiet', 'origin', direct ? `HEAD:${branchOf(game)}` : branch], dir);
+    const pushed = direct ? `pushed to ${branchOf(game)}` : `pushed: ${addressOf(game)}/compare/${branch}`;
+    results.push([game, push ? pushed : `checked, in ${dir}`]);
   } catch (error) {
     results.push([game, `FAILED in ${dir}: ${error.message.split('\n')[0]}`, true]);
   }

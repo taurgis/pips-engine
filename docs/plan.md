@@ -109,7 +109,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | Id | What | Repos | After | Look changes |
 | --- | --- | --- | --- | --- |
 | **E0** | The repository: package, types, tests, lint, licences, CI, CLAUDE.md, how-to, gallery page on Pages, `try` and `roll-out`. `look/geo`, `look/materials`, `fox/` of Fireflies with `extras` and `turnsTo`, `tools/pip-fox` and the fox tests. Starts from the proof. Tag v0.1.0 | engine | repo | no |
-| **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. **P** | 3 games | E0 | no |
+| **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. `createFigure` returns `skin` since v0.1.0. **P** | 3 games | E0 | no |
 | **P2** | Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
 | **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
 | **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. **P** | engine, 2 games | P3 | no |
@@ -118,7 +118,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
-| **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too | engine, 6 games | E0 | no |
+| **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
 | **U1** | Base, settings, prompts, languages | engine, 5 games | S1 | no |
 | **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one | engine, 5 games | U1 | no |
 | **D1** | Platform and the app shell, with the web/app seam. Saves last and alone: every key and every byte of an old save stays valid, tested with a save of each game | engine, 5 games | T1 | no |
@@ -126,8 +126,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and S1 may run beside them. In one game repository only one engine package at a time.
 
 **Forts** takes S1, then the parts of U1 and D1 that are the same (`locale-list`, `number-words`, back button, slid taps, gate). Its troops and flat Pip stay.
-**Sunfair** is still being built, elsewhere. Nothing is done there now. Once it is finished it can take S1, U1, T1 and most of D1 almost as they are (nearly all 90 to 100% alike).
-Its figures are baked pixels; the numbers of the fox (`rig`, `solve`, `head`) could feed its bake later, which is a decision for then.
+**Sunfair** moves over too, in steps of its own: section 5a.
 **A new game** starts from the engine instead of from a copy of the last game.
 
 **Improvements** (shading, reflections, animation, speed, sturdiness, devices, accessibility, the Android and iPhone app) are looked into
@@ -156,6 +155,45 @@ them unchanged is safe. What touches the engine:
   alone does not promise (L1). An optional `onHome` lets a shared start screen take over (D1).
 - *Paths and secure contexts.* Everything relative (`base: './'`, already so in all six). No AudioWorklet or other API that needs a secure context without a way around it;
   a search on 2026-12-26 found no AudioWorklet or `crypto` in the games' `src`.
+
+## 5a. Sunfair, step by step
+
+Since 2026-12-26 the owner allows this, also as larger work. It holds for the engine only: no new attractions, parks or packages of Sunfair's own plan.
+Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `tools`, Pip's model) also stand in another Pip game. The park, the day, the rides, its shaders and its animals are its own.
+
+| Step | What | After | Look changes |
+| --- | --- | --- | --- |
+| **SF1** | Pip's skin, bones, joints and head for the bake. His poses in the park, the flag and his eight parts for the ride stay in Sunfair | P1 | **yes, a little** |
+| **SF2** | `licences`, `compat-lint`, `typecheck` (97 to 100% alike) | T1 | no |
+| **SF3a** | Sound that is the same: sequencer, theory, reverb, partials, express, voices, song, mixer, Pip's voice, reading aloud, speech bus | S1 | no |
+| **SF3b** | Music engine, bank, instruments, lines, only if S1's engine takes what Sunfair adds as arguments (feast, voices of rides, the park round you). Otherwise they stay | SF3a | no |
+| **SF4a** | `ui/base`, `ui/prompts`, `i18n` (92 to 100%) | U1 | no |
+| **SF4b** | `ui/settings` (89%); its own switches and lines become arguments | SF4a | no |
+| **SF5** | `pwa-core`, `install`, `back-navigation`, `crash-reports`, `play-limits`, `loop`, `recovery`. The save stays Sunfair's own: its shape and its pictures in IndexedDB differ | D1 | no |
+
+**Order.** SF1, SF3a, SF3b, SF4a, SF4b, SF2, SF5, each as soon as its engine package is done in the puzzle games: Sunfair is the last to take a package, never the first. One at a time.
+**Not for Sunfair:** P2, P3, A1, A2, L1, B1, B2, and AX3 as it is. It draws baked pixels with its own WebGL2; its animals are models for the bake. Its poses may come to the engine if a second game wants them.
+If B3 finds something for it (how a bird or a butterfly moves), only the sums, as numbers.
+
+**Tried 2026-12-26** in a throwaway copy, SF1 with the prototype package: the seven files of `art/models/pip/fox/` and `geo.js`, `materials.js` go; in come one file of some 10 lines and small changes in `pip.js` and `poses.js`.
+- `pip` and `pip-low` bake in 6 s; the tests of Pip, bake, pack, lanterns and riding along are green (82), type check, lint and build too. Not run: `clip`, `e2e`, the rest of the tests, the real game on a screen.
+- 249 of his 252 pictures differ. In the 14 laid side by side it is a thicker scarf and more white on chest and belly, what the other games got on 24 and 25 December; poses and size look the same.
+- `tall` in `pip.json` stays 3.81. His shapes for the ride grow from 666 to 731 kB before packing: look at the budget of the set `pip`.
+
+**How not to be in the way.** Others push to `develop` all day.
+1. One step is one push, made in one go: fetch, change, `npm run quick`, `npm run verify`, fetch and rebase, `npm run quick`, push to `develop`. Do not keep a branch open for days.
+2. **Leave the old path.** A file that moves to the engine becomes one line, `export * from 'pips-engine/...'`, so that work in progress elsewhere still finds it. The old paths go in a last push, when no open work uses them.
+   Types do not come through `export *` from plain JS (section 6): name the exports if the type check asks for it.
+3. Before a step, look at the last commits and the open branches of the files it touches. Somebody busy in them: take another step first.
+4. A conflict: keep what is on `develop`, see what changed there, and bring that to the engine or make it an argument. Never put the engine's version over it.
+5. With the first step, `CLAUDE.md` and `docs/architecture.md` section 9 of Sunfair say which files come from the engine and that a change to them is made there.
+
+**Rules for the engine that follow from it.**
+- `src/audio`, `src/ui`, `src/i18n` and `src/platform` import no Three.js, not even through another file, with a test. Nothing in Sunfair's `src/` may; only `art/` and `tools/` do, where it is a dev dependency.
+- `createFigure` also returns `skin`, so that the bake finds the mesh without searching (now it is found by its name `pip`). The bake asks for the size `high` and skips the ink line.
+- Sunfair's download is nearly full (9.77 of 10 MB by its own count on 25 December). A step may add a few kB, not more; say how many.
+- `bake --check` counts with the shape of the model, not with its files. So it notices by itself when a new engine changes Pip, and `roll-out` has to run `npm run bake pip pip-low` for Sunfair and commit the pictures.
+- Sunfair has no pull requests until it is finished: `roll-out` pushes there to `develop`, by the steps above.
 
 ## 6. Traps found
 

@@ -15,6 +15,10 @@
     "pip": "/src/render/pip/Pip.js",
     "materials": "/src/render/engine/materials.js"
   },
+  "pips-sunfair": {
+    "branch": "develop",
+    "pullRequests": false
+  },
   "pips-burrow": {
     "pip": "/src/render/pip/Pip.js",
     "materials": "/src/render/engine/materials.js"
