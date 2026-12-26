@@ -109,6 +109,8 @@ export function createStage() {
     camera,
     sun,
     pip,
+    ground,
+    toys,
     /** The same view on a tall and on a wide screen. */
     frame(width, height) {
       const aspect = width / height;
