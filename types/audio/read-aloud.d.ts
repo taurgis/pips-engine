@@ -29,38 +29,6 @@ export const READ_RATE: 0.85;
  * What speaks for the reader: one line at a time. `speak` says whether the line
  * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
  * be read after all.
- */
-export type Lines = {
-    canSpeak(locale: string): boolean;
-    speak(text: string, locale: string, hooks?: {
-        onEnd?: () => void;
-        onUnavailable?: () => void;
-    }): boolean;
-    cancel(): void;
-    dispose?(): void;
-    voiceListeners: Set<() => void>;
-};
-/**
- * What speaks for the reader: one line at a time. `speak` says whether the line
- * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
- * be read after all.
- */
-export type Reader = {
-    canSpeak(): boolean;
-    silenced(): boolean;
-    hasVoice(): boolean;
-    onVoices(listener: () => void): void;
-    speak(text: string, hooks?: {
-        onEnd?: () => void;
-        onUnavailable?: () => void;
-    }): boolean;
-    stop(): void;
-    close(): void;
-};
-/**
- * What speaks for the reader: one line at a time. `speak` says whether the line
- * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
- * be read after all.
  *
  * @typedef {{
  *   canSpeak(locale: string): boolean,
@@ -76,8 +44,11 @@ export type Reader = {
  *   stop(): void, close(): void,
  * }} Reader
  */
-/** One reader: speaks one line at a time, cancels the previous one. */
-declare class LineReader {
+/**
+ * One reader: speaks one line at a time, cancels the previous one. Games use
+ * createReader; this is here for their tests of what a device does.
+ */
+export class LineReader {
     /**
      * @param {{
      *   synth?: object,
@@ -148,4 +119,35 @@ declare class LineReader {
     /** Stops speech and pending voice waits; a cancelled line's callbacks are NOT called. */
     cancel(): void;
 }
-export {};
+/**
+ * What speaks for the reader: one line at a time. `speak` says whether the line
+ * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
+ * be read after all.
+ */
+export type Lines = {
+    canSpeak(locale: string): boolean;
+    speak(text: string, locale: string, hooks?: {
+        onEnd?: () => void;
+        onUnavailable?: () => void;
+    }): boolean;
+    cancel(): void;
+    dispose?(): void;
+    voiceListeners: Set<() => void>;
+};
+/**
+ * What speaks for the reader: one line at a time. `speak` says whether the line
+ * was taken; `onEnd` is called when it is done, `onUnavailable` when it could not
+ * be read after all.
+ */
+export type Reader = {
+    canSpeak(): boolean;
+    silenced(): boolean;
+    hasVoice(): boolean;
+    onVoices(listener: () => void): void;
+    speak(text: string, hooks?: {
+        onEnd?: () => void;
+        onUnavailable?: () => void;
+    }): boolean;
+    stop(): void;
+    close(): void;
+};

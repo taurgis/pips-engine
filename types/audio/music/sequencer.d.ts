@@ -22,6 +22,7 @@ export function advanceSequencer(seq: any, now: any, { onStep, stepSeconds, look
 }): string;
 export const SCHEDULER_INTERVAL_MS: 50;
 export const LOOKAHEAD_S: 0.25;
+export const RESYNC_AFTER_S: 0.5;
 export function stepSecondsFor(bpm: any): number;
 /** Bounded polyphony: counts voices still sounding at `at`; refuses when over the cap. */
 export class VoiceBudget {

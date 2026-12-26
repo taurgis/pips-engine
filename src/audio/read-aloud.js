@@ -87,8 +87,11 @@ export function pickVoice(voices, locale) {
  * }} Reader
  */
 
-/** One reader: speaks one line at a time, cancels the previous one. */
-class LineReader {
+/**
+ * One reader: speaks one line at a time, cancels the previous one. Games use
+ * createReader; this is here for their tests of what a device does.
+ */
+export class LineReader {
   /**
    * @param {{
    *   synth?: object,
