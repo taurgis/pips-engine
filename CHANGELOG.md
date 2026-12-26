@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.3.1
+
+No look changes, and nothing sounds different.
+
+- `audio/read-aloud.js`: `speak` of `createReader` takes `onEnd` and `onUnavailable` and says whether the line was taken, so a game with its own music can use the reader.
+
 ## 0.3.0
 
 No look changes, and nothing sounds different.

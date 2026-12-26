@@ -109,6 +109,27 @@ test('the reader: hidden without a voice, off when turned off, one line at a tim
   unsubscribe();
 });
 
+test('the reader says whether it took a line, and how that line went', () => {
+  const { synth, timers, env } = fakeSpeech([xander]);
+  let enabled = true;
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => enabled }, env);
+  const heard = [];
+  const hooks = { onEnd: () => heard.push('end'), onUnavailable: () => heard.push('unavailable') };
+  assert.equal(reader.speak('Een.', hooks), true);
+  synth.spoken[0].onend();
+  assert.equal(reader.speak('Twee.', hooks), true);
+  reader.stop();
+  synth.spoken[1].onend();
+  assert.deepEqual(heard, ['end'], 'a stopped line calls nothing');
+  enabled = false;
+  assert.equal(reader.speak('Drie.', hooks), false);
+  enabled = true;
+  synth.getVoices = () => [];
+  assert.equal(reader.speak('Vier.', hooks), true, 'queued until the voices are there');
+  timers.at(-1)();
+  assert.deepEqual(heard, ['end', 'unavailable']);
+});
+
 const online = { name: 'Online', lang: 'nl-NL', localService: false };
 
 test('an online voice is never used: no button, no speech, the music stays', () => {
