@@ -1,0 +1,83 @@
+# Trial: the finished games inside a thin app on a simulated iPhone, iPad and Android phone.
+# Only for the branch of the trial. It publishes nothing.
+name: App trial
+on:
+  push:
+    branches: ['claude/project-thread-zxkw7p']
+    paths: ['docs/reference/app-trial/**', '.github/workflows/app-trial.yml']
+permissions:
+  contents: read
+concurrency:
+  group: app-trial
+  cancel-in-progress: true
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build the six games
+        run: |
+          mkdir games && cd games
+          one() { git clone -q --depth 1 "https://github.com/taurgis/$1" && cd "$1" && npm ci --no-audit --no-fund > /dev/null && npx vite build > /dev/null && git log -1 --format="$1 %h"; }
+          export -f one
+          printf '%s\n' pips-pocket-forts pips-wind-ups pips-fireflies pips-starfish pips-penguins pips-burrow | xargs -P 3 -I{} bash -c 'one {}'
+      - run: node docs/reference/app-trial/assemble.mjs games www && du -sh www
+      - uses: actions/upload-artifact@v4
+        with: { name: www, path: www, retention-days: 7 }
+  ios:
+    needs: games
+    runs-on: macos-26
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ['iPhone', 'iPad']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: www, path: www }
+      - run: |
+          xcodebuild -version; xcrun simctl list devices available | grep -E '^--|iPhone|iPad' | head -40
+          name=$(xcrun simctl list devices available | grep -oE "^    ${{ matrix.device }}[^(]*(\([^)]*(inch|generation)[^)]*\))?" | head -1 | sed 's/^ *//; s/ *$//')
+          echo "device: $name"
+          docs/reference/app-trial/ios/run.sh www out "$name"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'ios-${{ matrix.device }}', path: out, retention-days: 7 }
+  android:
+    needs: games
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: www, path: www }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk=$ANDROID_HOME/cmdline-tools/latest/bin
+          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | $sdk/sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "$image" emulator platform-tools > /dev/null
+          docs/reference/app-trial/android/build.sh www pip-trial.apk
+          echo no | $sdk/avdmanager create avd -n trial -k "$image" -d pixel_6 > /dev/null
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          $ANDROID_HOME/emulator/emulator -avd trial -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          docs/reference/app-trial/android/run.sh pip-trial.apk www out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.api }}
+          retention-days: 7
+          path: |
+            out
+            pip-trial.apk
