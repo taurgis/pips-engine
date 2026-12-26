@@ -5,13 +5,15 @@ Store rules were read that day, some through a tool that summarises pages. Follo
 
 ## In short
 
-- **One app with all finished games**, behind a start screen where a child picks a game. The web versions stay as they are.
+- **An app for each game.** The owner chose this on 2026-12-26; the advice was one app with all games. The web versions stay as they are.
 - **The games stay web builds.** The app carries the built files inside it and shows them in the WebView of the device. Nothing is rebuilt in Unity or as native code.
 - **A thin shell of our own, or Capacitor 8.** Not Capacitor 9: it needs iOS 16, and an iPad Air 2 stops at iPadOS 15.
 - **Android first.** It costs less, can be tried on a phone without a store, and the shell is the same idea.
 - **Sentry and the support link are not in the app**, also not hidden.
 
 ## One app or an app for each game
+
+**Decided on 2026-12-26: an app for each game.** The comparison below is kept as it was before the choice.
 
 | | One app | One app for each game |
 | --- | --- | --- |
@@ -20,13 +22,20 @@ Store rules were read that day, some through a tool that summarises pages. Follo
 | Apple's rule on spam ([4.3](https://developer.apple.com/app-store/review/guidelines/)) | no question | six apps that share Pip, screens and settings invite it, though the puzzles differ |
 | Apple's rule on repackaged websites (4.2) | stronger: more to do, a start screen of its own | weaker for each |
 | Size | about 12 MB of games, before the shell | 2 to 3 MB each |
-| Settings for parents, play time, language | could be shared later | six times |
+| Settings for parents, play time, language | could be shared later | set in every game |
 | Found by someone who searches "match 3" | harder: one name, one icon | easier |
 | Name | needs a name for the series. "Pip's Games" is not advised | names exist |
 | A bug in one game | an update of the whole app | an update of that game |
 
-One app fits a free hobby series best. The games keep their own names inside it. A game that does well can still get an app of its own later; the reverse,
-six apps that become one, leaves saves behind on people's devices.
+The advice was one app, as the least work. What the choice for an app each means:
+
+- **One shell, many apps.** The shell is written once and shared. A game adds only its name, app number (such as `...starfish`), icon, colours and store texts. Never six copies of a shell.
+- **Out one at a time.** The first game goes through both stores alone. What the review says is settled in the shell before the next one follows. This also answers Apple's rule 4.3 best:
+  each app shows another puzzle, with its own name, icon, pictures and text. Do not send in six look-alike apps in one week.
+- **Google's 12 testers:** count on 14 days for every game, until the first account shows otherwise. The same people may test all of them.
+- **Yearly work times the number of apps:** Google's new Android version every August, Apple's new SDK every spring. So a workflow has to build and send in all of them, not a person.
+- **No name for the series is needed**, and no shared start screen. Each game's name needs a new look at the trademark registers before its release.
+- **Saves:** each app has storage of its own. As on the web, progress, play time and language are not shared between the games.
 
 ## Ways to make it
 
@@ -136,16 +145,16 @@ Built and run on GitHub's machines: simulators and emulators, not real devices.
 3. Reading aloud behind an interface that the shell can fill.
 4. Every path relative, every file local.
 5. The Android WebView offers service workers and the iPhone does not. The app needs none, so the app build must not register one. (Both shells count as a secure context; that worry from before the trial is gone.)
-6. Each game is a page of its own, and has an optional way "home". Changing page gives memory and WebGL back by itself.
-   A text for a device that is too old that fits an app.
+6. A text for a device that is too old that fits an app. (An optional way "home" to a shared start screen is not needed, now that each game is an app.)
 7. A build has one entry that the app can include: the `dist` folder without source maps, launch images, screenshots and the worker (`docs/reference/app-trial/assemble.mjs` does this today).
 
 ## Order of work
 
 1. The engine work goes on as planned; nothing waits for the app.
-2. After the platform package (D1): an app repository with the two shells, the start screen, and a workflow that builds both. First result: an APK to try on a phone.
-3. The owner chooses a name for the series (with a trademark search), and opens the Google account. Closed test with 12 people.
+2. After the platform package (D1): one shared shell for each system, what a game adds to it, and a workflow that builds both. First result: an APK of one game to try on a phone.
+3. The owner chooses which game goes first and opens the Google account. Closed test with 12 people.
 4. The Apple account, TestFlight on a real iPhone and an old iPad, then the App Store.
+5. The other games, one after the other.
 
 ## Not checked
 

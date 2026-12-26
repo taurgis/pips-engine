@@ -155,15 +155,16 @@ them unchanged is safe. What touches the engine:
   itself comes after B2. At 0 the pictures must be the same as before; count what the extra shader costs on starting up.
 - **AX8, checks:** axe, smallest letter and target, Tab and Enter through a level, the colour check of Forts, flashes. They join `tools/` with T1, or earlier if AX3 needs one.
 
-**Room for an app** ([`research/app-stores.md`](research/app-stores.md); tried on 2026-12-26 with the six finished games, unchanged, in one app). Each game stays a web build; an Android and iPhone app would hold those builds and open them in a WebView.
+**Room for an app** ([`research/app-stores.md`](research/app-stores.md); tried on 2026-12-26 with the six finished games, unchanged, in one app).
+The owner chose an app for each game, so a shared start screen is not needed. Each game stays a web build; an Android and iPhone app would hold those builds and open them in a WebView.
 - *One seam, chosen at build time.* What differs between web and app sits behind small modules: service worker, install, crash reports, saving, reading aloud, vibration, links to
   outside, back button. Proposed: an export condition of the package (`resolve.conditions` in Vite), with web as the default, so `node --test` and today's builds
   notice nothing. Not tried yet. The app variant has no service worker, install page, crash reports or support link **in the bundle**, not only hidden. (D1; E0 only keeps the name `app` free.)
 - *Saves stay synchronous for the game.* The app fills the store from its own native copy before the game boots, and writes to both. So `loadStore()` need not become async.
-  Keys stay per game: the games share one origin in the app too. (D1)
+  Keys stay per game: on the web the games share one origin. (D1)
 - *Reading aloud behind an interface.* Android's WebView has no `speechSynthesis`; a native voice must be able to take its place. In all six games only `audio/read-aloud.js` touches it. (S1)
 - *Leaving a game.* `close()` on the sound stops everything and closes its context (S1); `close()` on the renderer also gives back the WebGL context, which `renderer.dispose()`
-  alone does not promise (L1). An optional `onHome` lets a shared start screen take over (D1). In the trial each game was a page of its own: opening all six twice in one go worked.
+  alone does not promise (L1). In the trial each game was a page of its own: opening all six twice in one go worked.
 - *Paths and secure contexts.* Everything relative (`base: './'`, already so in all six). Both shells of the trial count as a secure context.
 - *No worker in the app.* Android's WebView offers service workers, the iPhone's does not. The app needs none: every file is in it. (D1)
 - *Too old a device.* The page "your browser needs an update" needs a text for the app: update Android System WebView. (D1)
