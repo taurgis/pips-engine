@@ -1,0 +1,162 @@
+# Pip's engine: plan
+
+Written 2026-12-26 from the newest `main` of the five finished 3D games, Pocket Forts, and `develop` of Sunfair.
+Measured, unless it says "expected". This is the copy that counts: later changes to the plan are made here.
+
+## 1. What is there now
+
+Lines of code in the five 3D games (Burrow, Fireflies, Penguins, Starfish, Wind-Ups), without levels, and how many of them
+are the same as in the most common version of that file (only files that at least three games have at the same path):
+
+| Part | Lines, five games together | The same |
+| --- | --- | --- |
+| Settings, prompts, languages | 15,200 | 98% |
+| `src/platform` (saves, install, updates, crash reports, back button) | 5,100 | 96% |
+| `src/render/engine` (renderer, light, material, quality) | 4,700 | 94% |
+| `src/audio/music` | 10,600 | 93% |
+| `src/render/pip` | 12,900 | 86% |
+| Other sound | 7,300 | 77% |
+| `src/ui/base` | 9,400 | 76% |
+| `src/app` | 9,100 | 60% |
+| `render/stage` (start screen) | 9,500 | 11% |
+| `render/places` (backgrounds of levels) | 18,500 | 6% |
+| `render/figures` (what is played with) | 12,400 | 4% |
+| `src/input` | 1,000 | 4% |
+
+So about 80,000 of 182,000 lines in `src` are copies. Levels, rules, backgrounds and game pieces are really a game's own.
+
+**Pip.** Fireflies, Penguins and Wind-Ups have the same fox to the letter, but for: the key of Wind-Ups (`extras.js`), its
+`turnsTo`, and where the ink colour is imported from. Starfish adds `fox/swim.js`, a helmet and a cheer under water, and lacks the newer joy hop
+(`hopping`, `landing`) that the others got; under water it does not need it. **Burrow is a branch of its own**: 276 lines of `moves.js`
+for travelling through the hill, and it lacks what the others got on 24 and 25 December (white belly fur, no bare patch between his hind legs, legs
+that never stretch over 1.1, the shoulder blade, the steps, `docs/research/fox-motion.md`). Burrow's Pip still points and cheers
+sitting up like a person, the others on four legs. It also still carries the figure before the fox
+(`Fox.js`, `pipModel.js`), reached only from its tests: check before removing.
+Forts has a flat drawing of Pip. Sunfair bakes him to pixels from its own copy (`art/models/pip/`, 70 to 97% alike).
+
+**Other animals.** Burrow and Penguins `guests/rig.js` and Starfish `animals/rig.js` are three versions of one idea: parts glued into one skinned
+mesh, an ink line, bones placed from the moment alone. Different for a reason: Burrow backs out of its hole, Penguins has `where()`, Starfish has chains, the porthole `fit` and
+the water. The animals themselves are each a game's own. A hedgehog (Fireflies, Burrow), a penguin (Penguins, Starfish, Sunfair) and an otter (Burrow,
+Starfish) exist more than once, each with its own look.
+Forts draws hundreds of figures at once with its own batches and levels of detail. Its shapes helper (`animal-geo.js`) is the parent of `engine/geo.js`.
+
+**Backgrounds.** Every game has `places/kit.js` with "a place is a recipe", but the kits build different things (a mat, a clearing, floes, a wall, a hill).
+Really the same: the painter of far land (`land/paint.js`: `soup`, `dome`, `spike`, `post`, `rise`, ...; Fireflies = Starfish, Wind-Ups an older copy), the random numbers,
+glueing, freeing, making in steps, warming up, the timeline and the guard. Redrawn in every game: disc, patch, stone, tuft, blade, stick, tree, cloud, lamp.
+
+## 2. How the games get it
+
+A repository of its own, `taurgis/pips-engine`, public, MIT. A game takes it as an **npm package straight from GitHub, at a fixed version**:
+`"pips-engine": "github:taurgis/pips-engine#v0.3.0"`. The lock file pins the commit. Vite builds it into the game, so playing offline does not change.
+
+| | npm from GitHub | Git submodule | Copies with a script |
+| --- | --- | --- | --- |
+| `npm ci` on GitHub and in a cloud session | works as is | every workflow and clone needs an extra step | works |
+| A game can drift | no, it is not in the game's tree | only by a commit in the submodule | yes, unless a test guards it |
+| Which version a game has | readable in `package.json` | a commit hash | in a note |
+| Try an unpublished change | `npm i ../pips-engine/pips-engine-x.tgz` | edit in place | copy |
+
+A submodule is not wrong, only more to go wrong: there are open reports that cloud sessions do not fetch submodules (found by search, page not readable, so not checked).
+One monorepo was dropped: the address of each game and its saves hang on its own repository's Pages.
+
+**Tried 2026-12-26** (a throwaway proof): the fox, `geo.js` and `materials.js` moved to a package and used by Fireflies and Wind-Ups.
+- 120 pictures per game (3 qualities, 10 poses, 4 moments, 300x300, SwiftShader): **0 differ** from before.
+- About 3,470 lines leave each game. Fireflies' bundle grows by 1.3 kB of 1.4 MB.
+- Lint, build, compatibility lint for iOS 15: green. Tests: Fireflies 904 of 907, Wind-Ups 1174 of 1176. What failed: the fox test that needs `tools/pip-fox` (moves to the engine), the
+  test of import rules (has to allow `pips-engine/`), and one that measures time and ran beside other work ("help takes less than 100 ms", 177 ms).
+- Not green yet: licences (the engine must be named in `THIRD_PARTY_NOTICES.txt`), dead code (same `tools/pip-fox` import), types in Wind-Ups (see traps).
+- Installing a package from GitHub was tried with npm 10 and npm 12 in a cloud session. Not tried: GitHub Actions, a real iPad.
+
+## 3. What goes in, and what stays
+
+```
+pips-engine/
+  src/look/       geo, materials (toon, ink), ink colour, lights, tone, quality, warm, Engine, watch-shaders
+  src/fox/        Pip: figure, poses, moods, moves, steps, springs, swim, travel
+  src/creatures/  rig (skin, bones, ink line, going over), four-legs, motion sums (ease, arch, blink, breathe), shapes (eyes, limb, spine)
+  src/world/      paint (far land), shapes, place (steps, free, light, sway), timeline, guard, waiting, prepare; later clouds, birds, butterflies, fish
+  src/audio/      music engine, mixer, Pip's voice, reading aloud, speech bus
+  src/ui/         base, settings, prompts          src/i18n/
+  src/platform/   saves, install, updates, crash reports, back button, play limits        src/app/ loop, play time, recovery
+  tools/          pip-fox, licences, compat lint, lint rules, privacy plugin, type check, try-games, compare, gallery page
+```
+
+**Stays in a game:** rules, levels, solver, `contracts.js`, board and pieces, places and rooms (the recipes and the kit), animals only it has, tunes and themes, effects, its texts, colours,
+logo and icon, how a finger plays (`src/input`).
+
+Rules of the engine:
+1. The engine never names a game. What differs is an argument (`extras`, `floor`, `chin`, `side`, a palette, a save key), never `if (game === ...)`.
+2. Something moves in when two games use it, not before. A game may always keep its own.
+3. **Moving in changes no pixel.** Compare before and after. A change of look is a version of its own, shown to the owner first, with "looks" on top in the changelog.
+4. No `localStorage` outside the store, no DOM in what has none now, no `Math.random()` in creatures, fox and world.
+5. Colour is never the only signal, and everything that moves has a calm version. What the accessibility audit asks of figures, lines and motion is made here once.
+6. The hard rules of the games hold: iOS 15, no requests to other servers, files under 400 lines, public repository without names or links to conversations.
+
+## 4. How a change reaches every game
+
+1. Change it in the engine, on a branch. `npm run verify` and the gallery page show it.
+2. `npm run try -- all` (made in E0): packs the branch, installs it in a fresh clone of every game that uses the engine, runs that game's `verify`, and compares pictures.
+3. Pull request to the engine's `main`, then a tag: `v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not.
+4. `npm run roll-out -- v0.x.y` makes the branch with the new version in each game. One pull request per game, which its own checks and deploy handle as always.
+   A game that must wait stays on its version.
+The engine itself is pushed straight to `main` until v0.1.0. From then on by pull request.
+
+## 5. Packages
+
+Each is one thread, small enough to review. **P** gives pictures before and after.
+
+| Id | What | Repos | After | Look changes |
+| --- | --- | --- | --- | --- |
+| **E0** | The repository: package, types, tests, lint, licences, CI, CLAUDE.md, how-to, gallery page on Pages, `try` and `roll-out`. `look/geo`, `look/materials`, `fox/` of Fireflies with `extras` and `turnsTo`, `tools/pip-fox` and the fox tests. Starts from the proof. Tag v0.1.0 | engine | repo | no |
+| **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. **P** | 3 games | E0 | no |
+| **P2** | Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
+| **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
+| **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. **P** | engine, 2 games | P3 | no |
+| **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
+| **L1** | Engine, lights, tone, quality, warm, shader watch, `close()`. Wind-Ups keeps its own tone curve and floor through arguments. **P** | engine, 5 games | P1 | no |
+| **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
+| **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
+| **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
+| **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too | engine, 6 games | E0 | no |
+| **U1** | Base, settings, prompts, languages | engine, 5 games | S1 | no |
+| **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one | engine, 5 games | U1 | no |
+| **D1** | Platform and the app shell, with the web/app seam. Saves last and alone: every key and every byte of an old save stays valid, tested with a save of each game | engine, 5 games | T1 | no |
+
+P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and S1 may run beside them. In one game repository only one engine package at a time.
+
+**Forts** takes S1, then the parts of U1 and D1 that are the same (`locale-list`, `number-words`, back button, slid taps, gate). Its troops and flat Pip stay.
+**Sunfair** is still being built, elsewhere. Nothing is done there now. Once it is finished it can take S1, U1, T1 and most of D1 almost as they are (nearly all 90 to 100% alike).
+Its figures are baked pixels; the numbers of the fox (`rig`, `solve`, `head`) could feed its bake later, which is a decision for then.
+**A new game** starts from the engine instead of from a copy of the last game.
+
+**Improvements** (shading, reflections, animation, speed, sturdiness, devices, accessibility, the Android and iPhone app) are looked into by other
+threads since 2026-12-26. They come in as versions of their own, after the part they change has moved: first move without a changed pixel, then improve once for
+all games. Findings for the fox may land after P3, for light and quality after L1, for saves and offline in an app after D1. What the app needs is in
+"Room for an app" below; read the newest findings about it before S1, L1 and D1 start.
+
+**Room for an app** (from the app research, 2026-12-26; its trial is still running). Each game stays a web build; an Android and iPhone app would hold those builds and open them in a WebView.
+- *One seam, chosen at build time.* What differs between web and app sits behind small modules: service worker, install, crash reports, saving, reading aloud, vibration, links to
+  outside, back button. Proposed: an export condition of the package (`resolve.conditions` in Vite), with web as the default, so `node --test` and today's builds
+  notice nothing. Not tried yet. The app variant has no service worker, install page, crash reports or support link **in the bundle**, not only hidden. (D1; E0 only keeps the name `app` free.)
+- *Saves stay synchronous for the game.* The app fills the store from its own native copy before the game boots, and writes to both. So `loadStore()` need not become async.
+  Keys stay per game: the games share one origin in the app too. (D1)
+- *Reading aloud behind an interface.* Android's WebView has no `speechSynthesis`; a native voice must be able to take its place. In all six games only `audio/read-aloud.js` touches it. (S1)
+- *Leaving a game.* `close()` on the sound stops everything and closes its context (S1); `close()` on the renderer also gives back the WebGL context, which `renderer.dispose()`
+  alone does not promise (L1). An optional `onHome` lets a shared start screen take over (D1).
+- *Paths and secure contexts.* Everything relative (`base: './'`, already so in all six). No AudioWorklet or other API that needs a secure context without a way around it;
+  a search on 2026-12-26 found no AudioWorklet or `crypto` in the games' `src`.
+
+## 6. Traps found
+
+- `plainMaterial` and the toon light must exist once. A game that keeps its own `materials.js` beside the engine's installs the light twice. Re-export the engine's.
+- `sceneInk` depends on the height of the floor: -0.3 in Wind-Ups, 0 elsewhere. Pass it.
+- The tin and brass of Wind-Ups are `#ifdef`s in the toon light. They can be in the engine's light for all: without the define the picture is the same.
+- `NAMES` (bones) was a constant that counted the key. With `extras` it is `namesWith(extras)`, also in the tests of the key.
+- TypeScript reads no exports through `export *` from plain JS in `node_modules`. The package ships `.d.ts` files (`tsc --declaration`), kept in git, with a test that they are up to date.
+  Fireflies is green then. Wind-Ups checks more and uses TypeScript 7.1 where the others use 5.9: `geo.js` must keep the JSDoc types of its own copy.
+- npm 12 refuses packages from GitHub. Put `allow-git=root` in `.npmrc` of every game now; npm 10 does not mind it.
+- The engine may not have a `prepare` script: npm would install its tools in every game. The games use `prepare` for the hooks; name it otherwise here.
+- `three` is a peer dependency with the exact version of the games. A second copy breaks `instanceof` and doubles the download.
+- `sideEffects` must name the CSS files, or the build drops them.
+- Tests that measure time fail when the machine is busy. Run them alone.
+- `node --test` needs the CSS stub of `tests/helpers/register.mjs` for CSS in the package too; it already works on any path.

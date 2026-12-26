@@ -1,0 +1,57 @@
+{
+  "name": "pips-engine",
+  "version": "0.1.0",
+  "description": "Shared engine of the Pip games",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:taurgis/pips-engine",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./types/*.d.ts",
+      "default": "./src/*.js"
+    }
+  },
+  "files": [
+    "src",
+    "types"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "pages": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "tsc -p tsconfig.json",
+    "types": "node tools/types.mjs",
+    "deadcode": "fallow dead-code && fallow dead-code --production",
+    "test": "node --import ./tests/helpers/register.mjs --test \"tests/**/*.test.js\"",
+    "lint:compat": "node tools/compat-lint.mjs",
+    "lint:licenses": "node tools/check-licenses.mjs",
+    "pip": "node tools/pip-fox/build.mjs",
+    "try": "node tools/try.mjs",
+    "compare": "node tools/compare/run.mjs",
+    "roll-out": "node tools/roll-out.mjs",
+    "hooks": "git config core.hooksPath .githooks",
+    "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run pages && npm run lint:compat && npm run lint:licenses"
+  },
+  "peerDependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "acorn": "8.19.2",
+    "fallow": "3.59.0",
+    "oxlint": "1.98.0",
+    "playwright": "1.63.0",
+    "three": "0.187.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  }
+}
