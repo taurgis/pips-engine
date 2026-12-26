@@ -46,8 +46,9 @@ glueing, freeing, making in steps, warming up, the timeline and the guard. Redra
 
 ## 2. How the games get it
 
-A repository of its own, `taurgis/pips-engine`, public, MIT. A game takes it as an **npm package straight from GitHub, at a fixed version**:
-`"pips-engine": "github:taurgis/pips-engine#v0.3.0"`. The lock file pins the commit. Vite builds it into the game, so playing offline does not change.
+A repository of its own, `taurgis/pips-engine`, public, MIT. A game takes it as an **npm package straight from GitHub, pinned to a commit**:
+`"pips-engine": "github:taurgis/pips-engine#<full commit>"`. The version of that commit is in the engine's `package.json`, and `CHANGELOG.md` names the commit of each version.
+A tag is only a convenience for people: nothing waits for one. Vite builds the engine into the game, so playing offline does not change.
 
 | | npm from GitHub | Git submodule | Copies with a script |
 | --- | --- | --- | --- |
@@ -97,10 +98,10 @@ Rules of the engine:
 
 1. Change it in the engine, on a branch. `npm run verify` and the gallery page show it.
 2. `npm run try -- all` (made in E0): packs the branch, installs it in a fresh clone of every game that uses the engine, runs that game's `verify`, and compares pictures.
-3. Pull request to the engine's `main`, then a tag: `v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not.
-4. `npm run roll-out -- v0.x.y` makes the branch with the new version in each game. One pull request per game, which its own checks and deploy handle as always.
+3. Pull request to the engine's `main`, with a new version: `v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not.
+4. `npm run roll-out` makes the branch with the new commit in each game. One pull request per game, which its own checks and deploy handle as always.
    A game that must wait stays on its version.
-The engine itself is pushed straight to `main` until v0.1.0. From then on by pull request.
+The engine itself was pushed straight to `main` until v0.1.0. From then on by pull request.
 
 ## 5. Packages
 
@@ -108,7 +109,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 
 | Id | What | Repos | After | Look changes |
 | --- | --- | --- | --- | --- |
-| **E0** | The repository: package, types, tests, lint, licences, CI, CLAUDE.md, how-to, gallery page on Pages, `try` and `roll-out`. `look/geo`, `look/materials`, `fox/` of Fireflies with `extras` and `turnsTo`, `tools/pip-fox` and the fox tests. Starts from the proof. Tag v0.1.0 | engine | repo | no |
+| **E0** | The repository: package, types, tests, lint, licences, CI, CLAUDE.md, how-to, gallery page on Pages, `try` and `roll-out`. `look/geo`, `look/materials`, `fox/` of Fireflies with `extras` and `turnsTo`, `tools/pip-fox` and the fox tests. Starts from the proof. Version v0.1.0 | engine | repo | no |
 | **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. `createFigure` returns `skin` since v0.1.0. **P** | 3 games | E0 | no |
 | **P2** | Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
 | **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |

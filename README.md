@@ -6,8 +6,10 @@ For now it holds Pip, the fox who is in the games, and the soft-toy look he is d
 
 ## Use
 ```json
-"dependencies": { "pips-engine": "github:taurgis/pips-engine#v0.1.0" }
+"dependencies": { "pips-engine": "github:taurgis/pips-engine#17ad803aff5afbcbd3e15b42ddffcbca3337f37d" }
 ```
+The commit of each version is in [`CHANGELOG.md`](CHANGELOG.md).
+
 ```js
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { installToonShading } from 'pips-engine/look/materials.js';

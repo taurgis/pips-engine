@@ -48,7 +48,7 @@ Each package: fix it in every game named, tests with it, 16 languages, the game'
 | **AX8** | Checks that keep it so | engine tools, all games | AX3 | no |
 
 Order: AX1 and AX2 now, they touch no file the engine packages move first (check `ui/base` and `package.json` before a rebase). AX3 as soon as the engine has
-its first tag. In one game repository only one engine package at a time, also these.
+its first version. In one game repository only one engine package at a time, also these.
 
 Other work on Burrow's look and on Fireflies' first levels started on 2026-12-26. Read its outcome first: if it takes the tunnels or the lantern boards along,
 AX5 leaves those; if it changes how a push or a line works, AX3 and AX4 follow them.
