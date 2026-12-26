@@ -128,7 +128,8 @@ Built and run on GitHub's machines: simulators and emulators, not real devices.
 | Service worker | not offered | offered; the trial has none, and the games ran without | the same | the same |
 | Counts as a secure context | yes | yes | yes | yes |
 
-**iPhone (iOS 26).** Five of the six games were seen working, with the save back after wiping. Pip's Penguins still showed its loading picture after 16 seconds on a very slow test machine; on the iPad it was there in 1 to 2 seconds. A longer run follows.
+**iPhone (iOS 26).** The same as the iPad: all six games start, every game twice in one go works, no errors, the save is back after wiping, 68 voices. In an earlier run on a very slow test machine
+Pip's Penguins still showed its loading picture after 16 seconds; in the longer run it was there in under 4, so that was the machine.
 
 - **Size.** The six games are 12 MB as files, 4.4 MB zipped, without source maps, launch images, screenshots and the worker.
 - **Frames per second say nothing here.** The emulators draw on the processor (3 to 9 frames per second on Android), the iPad simulator uses the graphics chip of a Mac (up to 60).
