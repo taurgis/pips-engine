@@ -36,6 +36,7 @@ export const POSES: Readonly<{
      * Cheering, as a fox plays: he gathers and wiggles his rump, springs up as for a mouse, comes down
      * on his front paws, bows with his tail going, and does it again. Then he sits, glad. He does it with
      * his flank to the child and his face too: straight from the front all of this is behind his head.
+     * A swimmer under water swims a round (swim.js), and only his face and tail are left to do here.
      */
     jump(T: any, t: any, now: any): void;
     /** Hello and goodnight. A front leg of a fox goes forward and up, hardly aside: he leans over to
@@ -98,11 +99,12 @@ export const FIDGETS: Readonly<{
 }>;
 export type Targets = Record<string, number>;
 /**
- * airborne 0..1, under water 0..1, which side he turns to for a cheer, and what he points at.
+ * airborne 0..1, under water 0..1, which side he turns to for a cheer, what he points at, and whether he swims (swim.js).
  */
 export type Now = {
     air: number;
     wet: number;
     side: number;
     aim: number[] | null;
+    swims?: boolean;
 };

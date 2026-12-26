@@ -13,7 +13,7 @@
  */
 
 /** @typedef {Record<string, number>} Targets */
-/** @typedef {{ air: number, wet: number, side: number, aim: number[] | null }} Now airborne 0..1, under water 0..1, which side he turns to for a cheer, and what he points at. */
+/** @typedef {{ air: number, wet: number, side: number, aim: number[] | null, swims?: boolean }} Now airborne 0..1, under water 0..1, which side he turns to for a cheer, what he points at, and whether he swims (swim.js). */
 
 const { sin, min, max } = Math;
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
@@ -94,9 +94,17 @@ export const POSES = Object.freeze({
    * Cheering, as a fox plays: he gathers and wiggles his rump, springs up as for a mouse, comes down
    * on his front paws, bows with his tail going, and does it again. Then he sits, glad. He does it with
    * his flank to the child and his face too: straight from the front all of this is behind his head.
+   * A swimmer under water swims a round (swim.js), and only his face and tail are left to do here.
    */
   jump(T, t, now) {
     const wet = now.wet > 0.5;
+    if (wet && now.swims) {
+      T.mouth = 0.6;
+      T.wag = 0.3;
+      T.wagSpeed = 9;
+      T.keySpeed = 9;
+      return;
+    }
     const { at, every } = wet ? HOPS.jumpWet : HOPS.jump;
     const round = t % every;
     const air = now.air;

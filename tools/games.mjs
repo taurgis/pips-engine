@@ -15,8 +15,15 @@ export const GAMES = JSON.parse(readFileSync(join(root, 'tools', 'games.json'), 
 export const addressOf = (game) => `https://github.com/taurgis/${game}`;
 export const branchOf = (game) => GAMES[game].branch ?? 'main';
 
+/**
+ * The environment as this started. A build of Vite in this process, for the
+ * pictures of a game, leaves NODE_ENV=production behind, and with that the next
+ * game's `npm ci` would leave out what its checks need.
+ */
+const ENV = { ...process.env };
+
 /** Runs a command, showing what it says; throws when it fails. */
-export const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' });
+export const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: ENV });
 
 /** A fresh clone of the newest branch of a game (or of a checkout on disk) into `dir`. */
 export function clone(source, dir) {

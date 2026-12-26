@@ -2,7 +2,16 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.4.1
+
+No look changes, and nothing moves differently.
+
+- `fox/swim.js`: Pip swims. With `createPip({ swim: SWIM })` he cheers under water by swimming a round, and with something round his head (`setGuard`) he only bobs when he hops. Without it everything is as before.
+- `npm run compare` also draws a Pip that knows the water under it, and with the water on its way.
+
 ## 0.4.0
+
+Commit `99e02969a3204a5d8591c6d120f54be7539c2292`.
 
 No look changes. A game that takes the engine's `materials.js` draws the same; the rest is new and for a game to take up ([`docs/how-to.md`](docs/how-to.md), "A game takes its board from the engine").
 

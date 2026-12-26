@@ -24,7 +24,7 @@
     }
   },
   "pips-starfish": {
-    "pip": "/src/render/pip/Pip.js",
+    "pip": "/src/render/pip/diver.js",
     "materials": "/src/render/engine/materials.js",
     "board": {
       "save": "pip-starfish.v1",

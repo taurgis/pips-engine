@@ -23,6 +23,8 @@ const BLEND = 0.37;
 const BLEND_ROUND = 0.6;
 /** He is drawn this much larger than the mesh, and so as large as the figure has always been. */
 const LARGE = 1.12;
+/** The middle of his chest over the floor, when he leans. */
+const CHEST = 0.3;
 /** Where a pose of gestures.js looks over a moment that the body shows: when he looks back while
  *  he points, and when he throws his weight on what he holds. */
 const ASKS = { from: 1.5, to: 2.3, first: 1.1, every: 2.6 };
@@ -49,8 +51,10 @@ function asksAt(/** @type {number} */ t) {
  * @param {number} chin how far his chin is up and his head back, for a camera that looks down on him
  * @param {import('three').Object3D} group what the caller places and turns: the figure is inside it
  * @param {boolean} [sits] he stays sitting to point (poses.js `spotting`)
+ * @param {import('./shape.js').Extras} [extras] what a game has him wear besides
+ * @param {import('./swim.js').Swim | null} [swim] for a fox that swims under water
  */
-export function createMoves(figure, motion, chin, group, sits = false, extras = undefined) {
+export function createMoves(figure, motion, chin, group, sits = false, extras = undefined, swim = null) {
   /** @type {Act|null} */
   let act = null;
   let calm = false;
@@ -75,6 +79,7 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
   const nameOf = () => {
     if (act) return act.how;
     if (motion.pose === 'lean' || motion.pose === 'heave') return 'hold';
+    if (motion.out.swim >= 0) return 'swim';
     return motion.pose === 'point' ? 'point' : 'sit';
   };
 
@@ -85,6 +90,7 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
     // Landed, he gives with it for a moment.
     if (name === 'stand') return mix(STAND, CROUCH, clamp(motion.at.crouch, -0.1, 1));
     if (name === 'hold') return holding(motion.pose === 'heave' && !calm ? heaveAt(held) : 0);
+    if (name === 'swim') return swim.sheet(motion.out.swim);
     if (name === 'point') return sits ? spotting(aim) : pointing(aim, chin);
     return resting(motion);
   }
@@ -100,7 +106,7 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
       for (const end of PAWS) for (const of of 'xyzft') rest[end + of] = 0;
       if (how === 'leap' && !calm) motion.speed.crouch += 9;
       since = 0;
-      long = (name === 'point' || how === 'point') && !sits && !calm ? BLEND_ROUND : BLEND;
+      long = ((name === 'point' || how === 'point') && !sits || how === 'swim') && !calm ? BLEND_ROUND : BLEND;
       how = name;
     }
     if (!rest) {
@@ -128,8 +134,11 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
     /** After his mood has moved in this frame. @param {number} dt @param {number} held seconds in his pose */
     update(dt, held) {
       sheet(dt, held);
+      const tucked = guard?.tucked ?? 0;
+      // A swimmer with something round his head only bobs; whoever else wears one still hops for joy.
+      const joy = swim ? 0 : tucked;
       // A leap of its own leaves no room for the hop of a mood.
-      const off = act || motion.out.hop <= 0 ? 0 : max(motion.out.leap, guard?.tucked ?? 0);
+      const off = act || motion.out.hop <= 0 ? 0 : swim ? motion.out.leap * (1 - tucked) : max(motion.out.leap, tucked);
       air = dt <= 0 ? off : air + clamp(off - air, -dt * 7, dt * 10);
       const asks = how === 'point' && !calm ? asksAt(held) : Number(how === 'point');
       back = dt <= 0 || calm ? asks : back + clamp(asks - back, -dt * 5, dt * 5);
@@ -137,13 +146,13 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
       const falls = dt <= 0 || calm ? 0 : clamp((high - height) / dt * 3, 0, 1);
       high = height;
       down = dt <= 0 ? 0 : down + clamp(falls - down, -dt * 8, dt * 8);
-      const now = mood(shown, motion, { air, back, tucked: guard?.tucked ?? 0, down });
+      const now = mood(shown, motion, { air, back, tucked, joy, down });
       // Chin up, his head comes back over his body, or it would hide his scarf and chest.
       const up = chin * (1 - 0.6 * now.sheet.point) * (act ? 0.4 : 1);
       now.face.pitch -= up;
       now.sheet.hz -= up * 0.09;
       now.sheet.nz -= up * 0.04;
-      steps.update(now.sheet, calm ? 0 : dt, group.rotation.y + now.sheet.turn, motion.out.hop > 0 || how === 'leap');
+      steps.update(now.sheet, calm ? 0 : dt, group.rotation.y + now.sheet.turn, motion.out.hop > 0 || how === 'leap' || how === 'swim');
       if (guard) keepOut(now.sheet, guard);
       figure.apply(now.sheet, now.face);
       extras?.move(figure.bones, motion.out, SIZE);
@@ -151,7 +160,13 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
       const thin = 1 / sqrt(stretch);
       const size = now.sheet.size * LARGE;
       figure.group.scale.set(thin * size, stretch * size, thin * size);
-      figure.group.rotation.y = now.sheet.turn;
+      const { turn, bank, gx, gy, gz } = now.sheet;
+      figure.group.rotation.set(0, turn, bank);
+      // Swimming, he leans about the middle of his chest, not about the floor.
+      const [unit, middle] = [SIZE * size, CHEST * SIZE * size];
+      figure.group.position.set(
+        gx * unit + middle * Math.sin(bank) * Math.cos(turn), gy * unit + middle * (1 - Math.cos(bank)), gz * unit - middle * Math.sin(bank) * Math.sin(turn),
+      );
     },
   };
 }

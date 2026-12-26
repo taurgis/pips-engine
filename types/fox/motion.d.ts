@@ -1,13 +1,16 @@
-/** @param {{ seed?: number, side?: number }} [options] */
-export function createMotion({ seed, side }?: {
+/** `swim`: for a fox that swims under water (swim.js).
+ *  @param {{ seed?: number, side?: number, swim?: import('./swim.js').Swim | null }} [options] */
+export function createMotion({ seed, side, swim }?: {
     seed?: number;
     side?: number;
+    swim?: import("./swim.js").Swim | null;
 }): {
     at: {
         squash: number;
     };
     speed: {};
     out: {
+        swim: number;
         hop: number;
         fly: number;
         leap: number;

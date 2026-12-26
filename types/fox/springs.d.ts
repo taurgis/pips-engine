@@ -1,3 +1,5 @@
+/** Chance that is the same each time, for when he blinks and looks round. @param {number} seed */
+export function dice(seed: number): () => number;
 /** @file The springs of Pip's body, one for each thing motion.js moves. Pure numbers. */
 /** Height of a paw that stands. */
 export const PAW_REST: 0.075;

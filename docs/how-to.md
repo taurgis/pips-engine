@@ -36,7 +36,7 @@ Types, lint and sums never draw: a shader that does not compile passes them all,
 
 ## Pictures of a game, before and after
 `compare` builds both checkouts and takes, from each:
-- 120 pictures of Pip (`tools/compare/probes.js`);
+- 120 pictures of Pip (`tools/compare/probes.js`), and for a Pip that knows the water 510 more: under it, and with the water on its way;
 - the start screen and three levels with different places, at Balanced and on Battery saver, as the level stands and in the middle of its first move (`boards.mjs`, `moves.mjs`; which levels: `tools/games.json`). The browser's clock is a stand-in, so two runs of the same checkout give the same pixels.
 
 It names every picture that differs, and every count that went up by more than a tenth: draw calls and triangles of a picture, programs of a level, programs built while playing, and kilobytes a picture throws away (this one wobbles by a tenth by itself). With a folder, the differing pictures and `counts.md` are kept there. Say in the pull request what went up.
@@ -95,7 +95,7 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 3. `public/THIRD_PARTY_NOTICES.txt`: a section for `pips-engine` with the text of its `LICENSE`, or `lint:licenses` fails.
 4. The game's import rules: `pips-engine/` is allowed where `three` is.
 5. `plainMaterial` and the toon light exist once. A game that keeps a `materials.js` of its own takes them from `pips-engine/look/materials.js` and re-exports them; it never makes them again. For a floor that is not at 0 it makes its own line with `inkMaterial(thickness, { foot, floor })`.
-6. What Pip wears besides goes in as `extras`: `createPip({ extras })`, with `{ bones, parts, move }` (`src/fox/shape.js`). `pipSteps(preset, extras)` makes the same shapes ahead.
+6. What Pip wears besides goes in as `extras`: `createPip({ extras })`, with `{ bones, parts, move }` (`src/fox/shape.js`). `pipSteps(preset, extras)` makes the same shapes ahead. A game in which he swims gives `swim: SWIM` of `fox/swim.js`, and says with `setWet` how far under he is; what he wears round his head is the game's own, and `setGuard` keeps his paws out of it.
 7. What moved leaves the game: the copies, their tests (`fox.test.js`, `steps.test.js`), `tools/pip-fox` and `npm run pip`. A test that needs the inside of the fox imports it from `pips-engine/fox/`. The game's documents say where Pip is now.
 8. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
 

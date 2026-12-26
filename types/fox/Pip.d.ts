@@ -12,15 +12,17 @@ export function pipSteps(preset?: import("../look/types.js").QualityPreset, extr
  * in which what he points at lies behind him. `side`: which way he turns to cheer, 1 to his left (right
  * on the screen), -1 to his right: where he has the most room for his nose.
  * @param {{ preset?: import('../look/types.js').QualityPreset, seed?: number, chin?: number,
- *           sits?: boolean, side?: number, extras?: import('./shape.js').Extras }} [options]
+ *           sits?: boolean, side?: number, extras?: import('./shape.js').Extras,
+ *           swim?: import('./swim.js').Swim | null }} [options]
  */
-export function createPip({ preset, seed, chin, sits, side, extras }?: {
+export function createPip({ preset, seed, chin, sits, side, extras, swim }?: {
     preset?: import("../look/types.js").QualityPreset;
     seed?: number;
     chin?: number;
     sits?: boolean;
     side?: number;
     extras?: import("./shape.js").Extras;
+    swim?: import("./swim.js").Swim | null;
 }): {
     group: any;
     bones: Record<string, Bone>;

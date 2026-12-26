@@ -44,7 +44,7 @@ export const TAIL_WRAP = Object.freeze([[0, -0.023, -0.052], [0.08, -0.046, -0.0
 /** Low and trailing, as he drives himself off the ground. */
 const TAIL_PUSH = [[0, 0.015, -0.045], [0, -0.01, -0.095], [0, -0.055, -0.138], [0, -0.11, -0.175], [0, -0.165, -0.21], [0, -0.205, -0.27]];
 /** Straight out behind him at the top of a leap. */
-const TAIL_FLY = [[0, 0.018, -0.045], [0, 0.03, -0.105], [0, 0.035, -0.165], [0, 0.04, -0.23], [0, 0.05, -0.29], [0, 0.075, -0.345]];
+export const TAIL_FLY = [[0, 0.018, -0.045], [0, 0.03, -0.105], [0, 0.035, -0.165], [0, 0.04, -0.23], [0, 0.05, -0.29], [0, 0.075, -0.345]];
 /** Asleep: round his side, its tip before his nose. */
 const TAIL_SLEEP = [[0, -0.023, -0.052], [0.085, -0.046, -0.075], [0.165, -0.036, 0.0], [0.195, -0.03, 0.1], [0.185, -0.035, 0.2], [0.13, -0.045, 0.275]];
 /** Round his side to his front paws, as a fox sits. */
@@ -74,6 +74,8 @@ export function standing() {
     turn: 0,
     // 1 while his body does the pointing
     point: 0,
+    // and moved from it and leaning to his right: only while he swims (swim.js)
+    gx: 0, gy: 0, gz: 0, bank: 0,
   });
   pair(s, 'f', J.fpL[0], J.fpL[1], J.fpL[2] + SHIFT);
   pair(s, 'h', J.hpL[0], J.hpL[1], J.hpL[2] + SHIFT);
@@ -167,7 +169,7 @@ export function lying(doze = 1) {
 /** At the end of the push: his hind legs drawn out straight, up on his toes, his front paws hanging
  *  from folded wrists. @param {number} low how far his hind paws are asked under the floor, for a leap
  *  that lifts him while he still stands on them */
-function pushing(low = 0) {
+export function pushing(low = 0) {
   const s = standing();
   spine(s, [[0.315, -0.12], [0.378, -0.045], [0.43, 0.03], [0.482, 0.07], [0.61, 0.118]]);
   Object.assign(s, { ear: 0.15, hp: -0.12, elbow: 0.2, knee: 0.05, mouth: 0.4 });
@@ -193,7 +195,7 @@ function topping() {
 
 /** Coming down: his front legs reach for the ground, one a little before the other, his haunches
  *  high behind them and his tail up to keep his balance. */
-function diving() {
+export function diving() {
   const s = standing();
   spine(s, [[0.385, -0.135], [0.365, -0.05], [0.285, 0.025], [0.292, 0.085], [0.375, 0.17]]);
   Object.assign(s, { ear: 0, hp: 0.2, elbow: 0.1, knee: 0.2, mouth: 0.5 });

@@ -2,7 +2,7 @@
  * @file Pip as every game uses him: a fox on four legs, in his scarf, with his
  * moods. His moods are numbers (motion.js, gestures.js) and what his body does
  * with them is moves.js. What one game has him wear besides is passed in as
- * `extras` (shape.js).
+ * `extras` (shape.js), and that he swims under water as `swim` (swim.js).
  */
 
 import { Group, Vector3 } from 'three';
@@ -17,7 +17,7 @@ const POSE_OF = { cheer: 'jump' };
 const LASTS = { oops: 3, point: 4, wave: 2.9, shake: 1.25, heave: 1.1 };
 /** Seconds his mouth moves for one line. */
 const TALK_S = 2.4;
-/** How many leaps a cheer makes before it can be ended. */
+/** How many leaps a cheer makes before it can be ended. A swimmer under water swims one round. */
 const LEAPS = 2;
 /** His eyes, over the floor, as he sits. */
 const EYES = 0.55;
@@ -44,17 +44,18 @@ export function pipSteps(preset = 'balanced', extras = NO_EXTRAS) {
  * in which what he points at lies behind him. `side`: which way he turns to cheer, 1 to his left (right
  * on the screen), -1 to his right: where he has the most room for his nose.
  * @param {{ preset?: import('../look/types.js').QualityPreset, seed?: number, chin?: number,
- *           sits?: boolean, side?: number, extras?: import('./shape.js').Extras }} [options]
+ *           sits?: boolean, side?: number, extras?: import('./shape.js').Extras,
+ *           swim?: import('./swim.js').Swim | null }} [options]
  */
-export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false, side = 1, extras = NO_EXTRAS } = {}) {
+export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false, side = 1, extras = NO_EXTRAS, swim = null } = {}) {
   const made = keyOf(preset, extras);
   const figure = createFigure({ preset, extras, geometry: ahead.get(made) ?? pipGeometry(preset, extras) });
   ahead.delete(made);
-  const motion = createMotion({ seed, side });
+  const motion = createMotion({ seed, side, swim });
   // The caller places `group`; inside it he hops and turns.
   const group = new Group();
   group.add(figure.group);
-  const moves = createMoves(figure, motion, chin, group, sits, extras);
+  const moves = createMoves(figure, motion, chin, group, sits, extras, swim);
   const spot = new Vector3();
 
   let calm = false;
@@ -109,10 +110,10 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
         ending = false;
         return;
       }
-      if (next === 'jump') owed = motion.landed + LEAPS;
       // The same short mood again starts it again.
       if (next in LASTS && motion.pose === next) take(rest);
       take(next);
+      if (next === 'jump') owed = motion.landed + (motion.out.swim < 0 ? LEAPS : 1);
     },
     /**
      * A leap that the caller carries him through: gathered (`k` 0 to 1), in the air (0 to 1),
