@@ -1,0 +1,40 @@
+/*
+ * The buttons over the board (board-buttons.js): there for switches, screen readers
+ * and Tab, seen by nobody. A finger goes through them to the canvas.
+ */
+.board-buttons,
+.board-buttons .board-button,
+.board-status { pointer-events: none !important; }
+.board-buttons { position: fixed; top: 0; left: 0; }
+.board-buttons[hidden] { display: none; }
+
+button.board-button.board-button {
+  position: fixed;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* The game's ring shows the focus, so the button's own outline would be a second one.
+   Heavy, to stand above the focus rule of a game. */
+:root button.board-button.board-button:focus { outline: none; box-shadow: none; }
+@media (forced-colors: active) {
+  :root button.board-button.board-button:focus { outline: 3px solid Highlight; }
+}
+
+/* Said, not shown. */
+.board-status {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

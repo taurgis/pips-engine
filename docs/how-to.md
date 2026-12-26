@@ -7,6 +7,7 @@
 | Pip: figure, poses, moods, moves, steps | `src/fox/` | `tests/fox/`; look at him in the gallery |
 | His skin as numbers | `tools/pip-fox/`, then `npm run pip` (writes `src/fox/data.js` and the types) | `tests/fox/fox.test.js` fails when `data.js` is older than the shapes |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/` |
+| Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
 | The test page for real devices | `gallery/device/`, published at `/device/` | `tests/device/`; run it once in a browser |
@@ -52,6 +53,28 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 6. What Pip wears besides goes in as `extras`: `createPip({ extras })`, with `{ bones, parts, move }` (`src/fox/shape.js`). `pipSteps(preset, extras)` makes the same shapes ahead.
 7. What moved leaves the game: the copies, their tests (`fox.test.js`, `steps.test.js`), `tools/pip-fox` and `npm run pip`. A test that needs the inside of the fox imports it from `pips-engine/fox/`. The game's documents say where Pip is now.
 8. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
+
+## A game puts buttons over its board
+A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui/board-buttons/` lays a real, named button over every place that can be tapped. Nobody sees them and a finger goes through them.
+
+1. Import `pips-engine/ui/board-buttons/board-buttons.js` and `board-buttons.css`.
+2. `createBoardButtons({ root, surface, label, press, ring, busy, say })`, in the game's `app/`:
+
+| Argument | What the game gives |
+| --- | --- |
+| `root` | the element the buttons go first in, before every other button of the page |
+| `surface` | the canvas the fingers play on. A touch on it and a click on a button, at the same place within 600 ms, count as one |
+| `label()` | the name of the group, such as "Board" |
+| `press(id)` | what a tap there does, through the input handlers that a finger uses. No made-up pointer events |
+| `ring(stop, fresh)` | the game's own focus ring on a stop, `null` to take it away. `fresh`: the focus has just come there; if not, the ring only comes back or moves |
+| `busy()` | something still moves: a press waits, one at most |
+| `say(id)` | after a press, once all rests: what happened, in one short sentence, or `''` |
+
+3. `update(stops)` every frame, or a few times a second: every place that can be tapped now, in reading order, `[]` when no level is being played. A stop is `{ id, x, y, name, size? }`: `x` and `y` are the middle of the thing in CSS px of the window. The `id` stays the same for as long as it is the same place, so that the focus stays on it.
+4. A name says where it is, then what is there, then what it can do, in every language: "Tunnel 2, left: mole, mole, otter". It never gives away the solution.
+5. The canvas keeps `aria-hidden`.
+6. A game whose arrow keys or Escape work on the board lets them work from a `.board-button` too.
+7. Tests in the game: one level of every idea solved with Tab and Enter alone, and axe on the play screen.
 
 ## Traps
 - **The engine has no script named `prepare`, `build`, `install`, `preinstall`, `postinstall` or `prepack`.** With one of these npm installs the engine's tools and runs it inside every game. A test guards it.
