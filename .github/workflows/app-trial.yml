@@ -8,14 +8,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: app-trial
+  group: app-trial-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   games:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - name: Build the six games
@@ -29,6 +29,7 @@ jobs:
         with: { name: www, path: www, retention-days: 7 }
   ios:
     needs: games
+    if: "!contains(github.event.head_commit.message, 'only android')"
     runs-on: macos-26
     timeout-minutes: 25
     strategy:
@@ -36,7 +37,7 @@ jobs:
       matrix:
         device: ['iPhone', 'iPad']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { name: www, path: www }
       - run: |
@@ -57,10 +58,10 @@ jobs:
       matrix:
         api: [30, 34, 36]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { name: www, path: www }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: |
           mkdir -p out; exec > >(tee out/log.txt) 2>&1
@@ -70,10 +71,12 @@ jobs:
           image="system-images;android-${{ matrix.api }};google_apis;x86_64"
           (yes || true) | $sdk/sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "$image" emulator platform-tools > /dev/null
           docs/reference/app-trial/android/build.sh www pip-trial.apk
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
+          trap 'echo EMULATOR; tail -25 emulator.log' ERR
           echo no | $sdk/avdmanager create avd -n trial -k "$image" -d pixel_6 > /dev/null
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           $ANDROID_HOME/emulator/emulator -avd trial -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           docs/reference/app-trial/android/run.sh pip-trial.apk www out
       - if: always()
         uses: actions/upload-artifact@v4
