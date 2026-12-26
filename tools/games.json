@@ -1,0 +1,22 @@
+{
+  "pips-fireflies": {
+    "pip": "/src/render/pip/Pip.js",
+    "materials": "/src/render/engine/materials.js"
+  },
+  "pips-penguins": {
+    "pip": "/src/render/pip/Pip.js",
+    "materials": "/src/render/engine/materials.js"
+  },
+  "pips-wind-ups": {
+    "pip": "/src/render/pip/Pip.js",
+    "materials": "/src/render/engine/materials.js"
+  },
+  "pips-starfish": {
+    "pip": "/src/render/pip/Pip.js",
+    "materials": "/src/render/engine/materials.js"
+  },
+  "pips-burrow": {
+    "pip": "/src/render/pip/Pip.js",
+    "materials": "/src/render/engine/materials.js"
+  }
+}
