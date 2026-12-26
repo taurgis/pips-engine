@@ -40,6 +40,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: www, path: www }
       - run: |
+          mkdir -p out; exec > >(tee out/log.txt) 2>&1
           xcodebuild -version; xcrun simctl list devices available | grep -E '^--|iPhone|iPad' | head -40
           name=$(xcrun simctl list devices available | grep -oE "^    ${{ matrix.device }}[^(]*(\([^)]*(inch|generation)[^)]*\))?" | head -1 | sed 's/^ *//; s/ *$//')
           echo "device: $name"
@@ -62,6 +63,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: |
+          mkdir -p out; exec > >(tee out/log.txt) 2>&1
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sdk=$ANDROID_HOME/cmdline-tools/latest/bin
@@ -81,3 +83,32 @@ jobs:
           path: |
             out
             pip-trial.apk
+  report:
+    # The results as one check per device: a small sheet of the pictures and the measurements, to be read through the API.
+    needs: [ios, android]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      checks: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null 2>&1 || true
+          for dir in all/ios-* all/android-*; do
+            name=$(basename "$dir"); pics=$(find "$dir" -name '*.png' -size +0 | sort)
+            image=none
+            if [ -n "$pics" ]; then
+              montage $pics -tile 4x -geometry 300x300+4+4 sheet.png
+              for q in 70 55 40 25 15; do convert sheet.png -quality $q sheet.jpg; [ "$(base64 -w0 sheet.jpg | wc -c)" -lt 64000 ] && break; done
+              image=$(base64 -w0 sheet.jpg)
+            fi
+            report=$(find "$dir" -name report.txt); log=$(find "$dir" -name log.txt)
+            { [ -n "$report" ] && cat $report; echo; echo LOG; [ -n "$log" ] && tail -c 9000 $log; } | tail -c 60000 > text.txt
+            jq -n --arg name "result $name" --arg sha "$GITHUB_SHA" --rawfile text text.txt --arg image "$image" \
+              '{name:$name, head_sha:$sha, status:"completed", conclusion:"neutral", output:{title:$name, summary:$text, text:$image}}' > check.json
+            gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" --input check.json --jq .name
+          done
