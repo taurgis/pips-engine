@@ -20,7 +20,7 @@
 ## A new version
 1. In the pull request: raise `version` in `package.json` (`v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not), add it to `CHANGELOG.md`, run `npm install` so the lock file says the same.
 2. Merge when green.
-3. `git tag v0.x.y origin/main && git push origin v0.x.y`.
+3. `git tag v0.x.y origin/main && git push origin v0.x.y`. Where tags cannot be pushed, the owner makes the tag on the releases page of the repository.
 4. `npm run roll-out -- v0.x.y`: a branch per game with the new version, checked. Add `--push` to push the branches, then open one pull request per game. A game that must wait stays on its version. A game with `"pullRequests": false` in `tools/games.json` is pushed straight to the `branch` named there.
 
 ## A game takes the engine
