@@ -9,7 +9,11 @@ const RATE = 44100;
 const STEP_S = 0.025;
 /** How long each scene plays with nothing else going on: long enough for its notes to be built. */
 const SCENE_S = 10;
-const DETAILS = [{}, { kind: 'wood' }, { kind: 'iron' }, { kind: 'float' }, { keep: true }];
+/** What a sound may be asked with; a game reads the fields that are its own. */
+const DETAILS = [
+  {}, { kind: 'wood' }, { kind: 'iron' }, { kind: 'float' }, { keep: true },
+  { color: 'blue', side: 1, nth: 2, of: 3 }, { color: 'red', side: 2, nth: 3, of: 3 },
+];
 const LINES = [
   ['Tik een zeester aan, dan een gat.', 'talk'],
   ['De octopus is vrij!', 'cheer'],
