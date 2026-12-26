@@ -1,8 +1,9 @@
 /**
  * Pictures of two checkouts of a game, side by side: moving code into the engine
  * changes no pixel (docs/plan.md, rule 3). Each checkout is built with a page of
- * probes.js that draws with the game's own imports, and the pictures are compared
- * to the last pixel. Both need their node_modules.
+ * probes.js that draws Pip with the game's own imports, and is played through a
+ * few levels (boards.mjs). The pictures are compared to the last pixel. Both
+ * need their node_modules.
  *
  * Run: npm run compare -- <old checkout> <new checkout> <game> [pictures folder]
  */
@@ -13,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { GAMES } from '../games.mjs';
+import { boardsOf } from './boards.mjs';
+import { countsTable, risen } from './counts.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const ENTRY = 'engine-probe';
@@ -51,25 +54,38 @@ async function picturesOf(browser, dir, game) {
   }
 }
 
-/** The names of the pictures that differ. With `folder`, both of each are written there. */
+/** Pip's pictures and those of the game's boards, of one checkout. */
+async function allOf(browser, dir, game) {
+  const pip = await picturesOf(browser, dir, game);
+  if (!Object.keys(pip).length || new Set(Object.values(pip)).size < 2) throw new Error('the probe drew nothing to compare');
+  const boards = GAMES[game].board ? await boardsOf(browser, dir, game) : { pictures: {}, counts: {} };
+  return { pictures: { ...pip, ...boards.pictures }, counts: boards.counts };
+}
+
+/**
+ * The names of the pictures that differ, and the counts that rose. With `folder`,
+ * both of each differing picture are written there, and the table of counts.
+ */
 export async function compare(oldDir, newDir, game, folder = null) {
   if (!GAMES[game]) throw new Error(`unknown game ${game}: add it to tools/games.json`);
   const browser = await chromium.launch();
   try {
-    const before = await picturesOf(browser, resolve(oldDir), game);
-    const after = await picturesOf(browser, resolve(newDir), game);
-    const names = Object.keys(before);
-    if (!names.length || new Set(Object.values(before)).size < 2) throw new Error('the probe drew nothing to compare');
-    const differ = [...new Set([...names, ...Object.keys(after)])].filter((name) => before[name] !== after[name]);
+    const before = await allOf(browser, resolve(oldDir), game);
+    const after = await allOf(browser, resolve(newDir), game);
+    const names = [...new Set([...Object.keys(before.pictures), ...Object.keys(after.pictures)])];
+    const differ = names.filter((name) => before.pictures[name] !== after.pictures[name]);
     if (folder) {
       mkdirSync(folder, { recursive: true });
-      for (const name of differ.length ? differ : names.filter((n) => n.startsWith('balanced idle'))) {
+      // Nothing differs: a few pictures all the same, to see that there was something to compare.
+      for (const name of differ.length ? differ : names.filter((n) => /^balanced (idle|level .* stands)/.test(n))) {
         for (const [label, set] of [['old', before], ['new', after]]) {
-          if (set[name]) writeFileSync(join(folder, `${name.replaceAll(' ', '-')}-${label}.png`), Buffer.from(set[name].split(',')[1], 'base64'));
+          const data = set.pictures[name];
+          if (data) writeFileSync(join(folder, `${name.replaceAll(' ', '-')}-${label}.png`), Buffer.from(data.split(',')[1], 'base64'));
         }
       }
+      writeFileSync(join(folder, 'counts.md'), countsTable(before.counts, after.counts));
     }
-    return { differ, total: names.length };
+    return { differ, total: names.length, up: risen(before.counts, after.counts) };
   } finally {
     await browser.close();
   }
@@ -81,7 +97,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('usage: npm run compare -- <old checkout> <new checkout> <game> [pictures folder]');
     process.exit(2);
   }
-  const { differ, total } = await compare(oldDir, newDir, game, folder);
+  const { differ, total, up } = await compare(oldDir, newDir, game, folder);
   console.log(`${total} pictures of ${game}: ${differ.length} differ${differ.length ? ` (${differ.slice(0, 8).join(', ')})` : ''}`);
+  for (const line of up) console.log(`up by more than a tenth: ${line}`);
   process.exit(differ.length ? 1 : 0);
 }

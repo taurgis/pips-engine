@@ -33,6 +33,7 @@
     "types": "node tools/types.mjs",
     "deadcode": "fallow dead-code && fallow dead-code --production",
     "test": "node --test \"tests/**/*.test.js\"",
+    "draw": "node tests/draw/run.mjs",
     "lint:compat": "node tools/compat-lint.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
     "pip": "node tools/pip-fox/build.mjs && node tools/types.mjs",

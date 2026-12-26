@@ -1,0 +1,129 @@
+/**
+ * What the drawing test draws: one of each material of the engine (plain,
+ * instanced, tinted, boned, tin, brass, each with its ink line) and Pip, at the
+ * three qualities, with and without a shadow. A part of the engine that draws
+ * something new adds its cells here.
+ *
+ * Quality is how finely a shape is built and how large the shadow map is, as in
+ * the games. The ink line and the shadow are tried at every quality, also where
+ * a game leaves them out.
+ */
+import {
+  Bone, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Skeleton, SkinnedMesh,
+  Float32BufferAttribute, Uint16BufferAttribute, Vector3,
+} from 'three';
+import { createPip } from '../../src/fox/Pip.js';
+import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
+import { actorInk, plainMaterial, sceneInk, soft as toon, tintedMaterial } from '../../src/look/materials.js';
+
+export const QUALITIES = ['high', 'balanced', 'saver'];
+/** Every pose at Balanced, which is what the old iPad plays; two at the others. */
+const POSES = ['idle', 'cheer', 'point', 'wave', 'think', 'oops', 'tired', 'shake', 'lean', 'heave'];
+const TINTS = ['#e8604c', '#5aa9e6', '#7bc47f'];
+
+/** A toy with the kinds of shape the games use. `tinted`: its body takes the colour of the instance. */
+function toy(quality, tinted = false) {
+  const d = DETAIL[quality];
+  return merge([
+    box({ c: [0, 0.34, 0], size: [0.8, 0.45, 0.6], radius: 0.16, detail: d }, tinted ? CLAY : soft('#e8604c'), tinted ? 1 : 0),
+    blob({ c: [0.1, 0.74, 0], r: [0.3, 0.28, 0.28], seg: d.big }, soft('#fff1d6')),
+    blob({ c: [0.26, 0.82, 0.25], r: [0.05, 0.06, 0.04], seg: d.small }, '#173f45'),
+    cyl({ c: [-0.24, 0.13, 0.32], r: 0.15, len: 0.12, axis: 'z', sides: d.sides }, soft('#44586b')),
+    cyl({ c: [0.24, 0.13, 0.32], r: 0.15, len: 0.12, axis: 'z', sides: d.sides }, soft('#44586b')),
+    ring({ c: [-0.42, 0.66, 0], radius: 0.16, tube: 0.05, seg: d.ring }, soft('#f2b134')),
+  ]);
+}
+
+/** A mesh with its ink line over it; `skeleton` for a boned one. */
+function inked(geometry, material, ink = actorInk) {
+  const body = new Mesh(geometry, material);
+  body.add(new Mesh(geometry, ink));
+  return [body];
+}
+
+/** Three of the same toy, one draw call. With `tints`, each takes a colour of its own. */
+function many(geometry, material, tints) {
+  const matrix = new Matrix4();
+  if (tints) {
+    const colours = tints.flatMap((hex) => new Color(hex).toArray());
+    geometry.setAttribute('instanceTint', new InstancedBufferAttribute(new Float32Array(colours), 3));
+  }
+  return [material, actorInk].map((used) => {
+    const mesh = new InstancedMesh(geometry, used, 3);
+    for (let i = 0; i < 3; i++) {
+      matrix.makeRotationY(i * 0.8).scale(new Vector3(0.55, 0.55, 0.55)).setPosition((i - 1) * 0.55, i * 0.22, 0);
+      mesh.setMatrixAt(i, matrix);
+    }
+    return mesh;
+  });
+}
+
+/** A tail on two bones, bent half way: without skinning it would stand straight up. */
+function boned(quality) {
+  const geometry = merge([tube({
+    path: [[0, 0.05, 0], [0, 0.55, 0], [0, 1.15, 0]], steps: 16, sides: DETAIL[quality].sides,
+    radius: (t) => 0.2 - 0.12 * t, color: (t, _theta, out) => out.set(t < 0.6 ? '#e8823c' : '#fff1d6'),
+  })]);
+  const at = geometry.attributes.position;
+  const index = [];
+  const weight = [];
+  for (let i = 0; i < at.count; i++) {
+    const upper = Math.min(1, Math.max(0, (at.getY(i) - 0.4) / 0.4));
+    index.push(0, 1, 0, 0);
+    weight.push(1 - upper, upper, 0, 0);
+  }
+  geometry.setAttribute('skinIndex', new Uint16BufferAttribute(index, 4));
+  geometry.setAttribute('skinWeight', new Float32BufferAttribute(weight, 4));
+  const root = new Bone();
+  const tip = new Bone();
+  tip.position.y = 0.55;
+  root.add(tip);
+  const skin = new SkinnedMesh(geometry, plainMaterial);
+  skin.add(root);
+  skin.updateMatrixWorld(true);
+  const skeleton = new Skeleton([root, tip]);
+  skin.bind(skeleton);
+  const ink = new SkinnedMesh(geometry, actorInk);
+  ink.bind(skeleton, skin.bindMatrix);
+  tip.rotation.z = -1.4;
+  return [skin, ink];
+}
+
+/** Lacquered tin and polished brass, as a game asks for them: the toon light with a define. */
+const finished = (define) => Object.assign(toon(), { defines: { STANDARD: '', [define]: '' } });
+let tin;
+let brass;
+
+const MATERIALS = {
+  plain: (q) => inked(toy(q), plainMaterial),
+  scenery: (q) => inked(toy(q), plainMaterial, sceneInk),
+  instanced: (q) => many(toy(q), plainMaterial),
+  tinted: (q) => many(toy(q, true), tintedMaterial, TINTS),
+  boned,
+  tin: (q) => inked(toy(q), tin ??= finished('PIP_TIN')),
+  brass: (q) => inked(toy(q), brass ??= finished('PIP_BRASS')),
+};
+
+/** Pip in a pose, a second and more into it. Time is counted, not measured, so it is always the same moment. */
+function pip(quality, pose) {
+  const figure = createPip({ preset: quality, seed: 7 });
+  figure.setPose(pose === 'idle' ? null : pose);
+  for (let i = 0; i < 80; i++) figure.update(1 / 60);
+  return [figure.group];
+}
+
+/**
+ * @typedef {{ name: string, quality: string, shadow: boolean, build: () => import('three').Object3D[] }} Cell
+ * @returns {Cell[]}
+ */
+export function cells() {
+  const out = [];
+  for (const quality of QUALITIES) {
+    for (const shadow of [false, true]) {
+      const add = (what, build) => out.push({ name: `${quality} ${what}${shadow ? ' shadow' : ''}`, quality, shadow, build });
+      for (const [what, build] of Object.entries(MATERIALS)) add(what, () => build(quality));
+      for (const pose of quality === 'balanced' ? POSES : ['idle', 'cheer']) add(`pip ${pose}`, () => pip(quality, pose));
+    }
+  }
+  return out;
+}

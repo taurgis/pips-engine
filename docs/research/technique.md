@@ -133,6 +133,8 @@ Tried: leave our replacement for that one out (function and `#define`; the `#und
 
 That is EN1, and it has to stand **before L1**, or "no pixel changes" cannot be shown for the largest package of the plan.
 
+**Since EN1 (2026-12-26):** the first two rows of the table are mended. A pull request here draws the materials, Pip and the gallery in Chromium and WebKit (`npm run draw`), and `compare` has boards of five games. What the games' own browser tests lack (WebKit, Forts) stays open, for T1.
+
 Also: **the package opens every file** (`"./*.js"`). Whatever a game imports can no longer be moved without breaking it. With each package, write down which files are the door (`fox/index.js` and so on) and let a test in the games' import rules allow only those. It costs an hour now and a week with seven games.
 
 Good, and to keep: games pin a commit, so nothing breaks by itself; the rule of no changed pixel; the test of the taken-away chip in all five games.

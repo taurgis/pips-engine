@@ -1,6 +1,7 @@
 name: Checks and gallery
 
-# A pull request runs the checks, a push to main also publishes the gallery.
+# A pull request runs the checks and draws the engine in two browsers, side by side.
+# A push to main also publishes the gallery.
 on:
   push:
     branches: [main]
@@ -46,8 +47,24 @@ jobs:
         with:
           path: dist
 
+  # Types, lint and sums never draw: a shader that does not compile passes them
+  # all. This job draws (tests/draw/), in software, so it needs no graphics card.
+  # WebKit is the engine of Safari, not Safari itself.
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run draw -- chromium webkit
+
   deploy:
-    needs: checks
+    needs: [checks, draw]
     if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
