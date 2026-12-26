@@ -78,6 +78,7 @@ With 0.4 s between moves, a plank in Starfish that would swing down hangs there 
 **Do.** What still moves goes on, quicker and quicker, and is there in about a quarter of a second. Then the finger's move starts. Only the last sound that matters is heard (a home, a row).
 
 - Another puzzle maker tried a queue, a cut and a speed-up, and kept the speed-up ([devlog](https://marcosd.itch.io/dis-pontibus-2/devlog/293219/input-queues)). Games know it as input buffering.
+- **Not quite right yet.** In Penguins a quarter of a second reads well. In Burrow a whole push of nearly 4 s goes by in some ten pictures at 60 a second, five at 30: better than a jump, but hard to follow. Try 0.4–0.5 s there.
 - Trial: the pace of the clock of the move climbs from 5 to 26 times. Nothing else runs faster, so springs stay steady and no extra picture is drawn. Nobody goes anywhere they did not go before, so `npm run clip` measures the same ways.
 - The finger waits up to 0.25 s, but GF3 answers it in the same frame. In Penguins a drag that starts during a slide is picked up where the finger is by then.
 - **Fireflies**: a tap anywhere during the flight makes it three times as fast. Nothing does that now, and after a miss a child watches the same start again. Drawing during a flight that goes wrong stops it, as now.
