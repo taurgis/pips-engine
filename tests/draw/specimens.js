@@ -1,7 +1,7 @@
 /**
  * What the drawing test draws: one of each material of the engine (plain, scenery,
- * instanced, tinted, boned, tin, brass, each with its ink line) and Pip, whole and
- * his face close, at the three qualities, with and without a shadow. A part of the
+ * instanced, tinted, boned, tin, brass, each with its ink line), the whole animals,
+ * and Pip, whole and his face close, at the three qualities, with and without a shadow. A part of the
  * engine that draws something new adds its cells here.
  *
  * Quality is how finely a shape is built and how large the shadow map is, as in
@@ -16,6 +16,10 @@ import {
   Bone, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Skeleton, SkinnedMesh,
   Float32BufferAttribute, Group, PerspectiveCamera, Uint16BufferAttribute, Vector3,
 } from 'three';
+import { createAnimals } from '../../src/creatures/animals.js';
+import { hedgehog } from '../../src/creatures/animals/hedgehog.js';
+import { bedtimeFace } from '../../src/creatures/extras/bedtime-face.js';
+import { nightcap } from '../../src/creatures/extras/nightcap.js';
 import { createRigged, shaping } from '../../src/creatures/rig.js';
 import { eye, limb } from '../../src/creatures/shapes.js';
 import { createBurst } from '../../src/feel/burst.js';
@@ -119,6 +123,15 @@ function creature(quality) {
   return [createRigged(kind, shape).object];
 }
 
+/** A whole animal, standing, or asleep or awake with what it wears to bed, large enough to fill its cell. */
+function animal(quality, how) {
+  const extras = how === 'stand' ? [] : [bedtimeFace(), nightcap()];
+  const animals = createAnimals([{ kind: hedgehog, extras }], { preset: quality });
+  animals.set(0, { x: 0, y: 0.2, z: 0, turn: 0.7, how, k: 1 });
+  animals.object.scale.setScalar(1.8);
+  return [animals.object];
+}
+
 /** Lacquered tin and polished brass, as a game asks for them: the toon light with a define. */
 const finished = (define) => Object.assign(toon(), { defines: { STANDARD: '', [define]: '' } });
 let tin;
@@ -211,6 +224,7 @@ export function cells() {
       const add = (what, build) => out.push({ name: `${quality} ${what}${shadow ? ' shadow' : ''}`, quality, shadow, build });
       for (const [what, build] of Object.entries(MATERIALS)) add(what, () => build(quality));
       for (const pose of quality === 'balanced' ? POSES : ['idle', 'cheer']) add(`pip ${pose}`, () => pip(quality, pose));
+      for (const how of quality === 'balanced' ? ['stand', 'sleep', 'wake'] : ['stand']) add(`hedgehog ${how}`, () => animal(quality, how));
       // At rest, glad and yawning: open eyes, the arches and the shut strokes.
       if (!shadow) for (const pose of ['idle', 'wave', 'tired']) add(`face ${pose}`, () => face(quality, pose));
     }

@@ -7,6 +7,7 @@
 | Pip: figure, poses, moods, moves, steps | `src/fox/` | `tests/fox/`; look at him in the gallery |
 | His skin as numbers | `tools/pip-fox/`, then `npm run pip` (writes `src/fox/data.js` and the types) | `tests/fox/fox.test.js` fails when `data.js` is older than the shapes |
 | Animals of one mesh: the rig, movement, legs, shapes | `src/creatures/` | `tests/creatures/`; the creature cell of `npm run draw`, the guests in `compare` |
+| Whole animals to pick from, and what they wear | `src/creatures/animals.js`, `animals/`, `extras/` | `tests/creatures/animals.test.js`; the hedgehog cells of `npm run draw`; the gallery |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
@@ -126,6 +127,22 @@ Steps 1 to 4 of "A game takes the engine", and then:
 5. What only one game has stays in it: its animals, their homes, how one kind of animal holds itself (a penguin, a bird).
 6. The game's import rules allow `pips-engine/creatures/` in `render/`.
 7. `npm run compare -- <main> <branch> <game>`: not one picture of a guest differs.
+
+## A game takes a whole animal
+The gallery shows every one, with its poses, its triangles and the lines to copy. Steps 1 to 4 of "A game takes the engine", and then:
+
+1. Give `createAnimals` the animals of the level, one entry each: `{ kind, extras?, size?, line? }`. An empty entry (a figure the game draws itself) keeps its number free. Its own import rules allow `pips-engine/creatures/`.
+2. `set(id, pose)` places one and says what it does; `set(id, null)` puts it away. `update(dt, calm)` every picture. Make only as many as the level has: one that is put away still costs its corners.
+3. Poses of every animal: `stand`, `go` (with `far`, the ground covered), `turn`, `leap`, `cheer`, `sleep`. The hedgehog also has `gather`, `peek`, `curl`, `ball`, `climb`, `nest` and `wake`.
+4. **Size.** A `size` above 1 makes the ink line wider too. `line: 1` keeps it as wide as on figures of size 1, down to 0.72 of `size`.
+5. What it does in a game, and where it goes, stays in the game.
+6. A test that nobody touches anybody measures it with `quadBalls(gait, { plan, shape }, spec)` of `creatures/balls.js`; all of them come from the animal's file.
+
+**Burrow** replaces its own hedgehog, drawing and four legs: `render/figures/drawing.js` becomes a few lines around `createAnimals` (a kind from its list, `size` 0.72 for a little one without a figure), and its ten kinds, its little ones and its balls import the hedgehog, `quad.js`, `quad-pose.js`, `animal-parts.js`, `balls.js`, `habits.js` and `ladder.js` from the engine. `npm run compare`, its figure tests and `npm run clip`: nothing differs.
+
+**Fireflies** draws its sleeper as `{ kind: hedgehog, extras: [bedtimeFace(), nightcap()], size: 1.6, line: 1 }` in the nest it has, with `sleep` and `wake`. This changes its look: pictures of old beside new go to the owner first.
+
+**A new animal** is a file in `creatures/animals/` with a kind (the top of `animals.js` says what that is), one with its numbers without Three.js, and a line in `tests/creatures/animals.test.js`. It comes from a finished game.
 
 ## A game takes the sound
 Steps 1 to 4 above, and then:

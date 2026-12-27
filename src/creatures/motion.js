@@ -84,3 +84,16 @@ export function blink(t, seed) {
   const at = t / 3.1 + chance(seed, 3);
   return 1 - 0.9 * arch(0, 0.06, at - Math.floor(at));
 }
+
+/**
+ * Every `every` seconds something may happen for `long` of them: how far into it
+ * we are (0 to 1), or -1 when nothing is going on.
+ */
+export function now(t, seed, every, long, often = 0.7) {
+  const at = t / every + seed * 0.37;
+  const n = Math.floor(at);
+  if (chance(seed, n) > often) return -1;
+  const start = chance(seed + 3, n) * (1 - long / every);
+  const k = (at - n - start) * (every / long);
+  return k < 0 || k > 1 ? -1 : k;
+}

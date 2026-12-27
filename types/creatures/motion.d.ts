@@ -27,6 +27,11 @@ export function fidget(t: number, seed: number, doings: [string, number][], slot
 };
 /** Eyes: 1 open, down to 0.1 for a blink now and then. */
 export function blink(t: any, seed: any): number;
+/**
+ * Every `every` seconds something may happen for `long` of them: how far into it
+ * we are (0 to 1), or -1 when nothing is going on.
+ */
+export function now(t: any, seed: any, every: any, long: any, often?: number): number;
 export function clamp(x: any): any;
 export function mix(a: any, b: any, k: any): any;
 export function ease(from: any, to: any, x: any): number;

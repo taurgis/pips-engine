@@ -26,6 +26,24 @@
     </div>
     <h2>All moods</h2>
     <div id="sheet"></div>
+    <h2>Animals to pick from</h2>
+    <p>The hedgehog. Drag to turn it.</p>
+    <canvas id="animal" role="img" aria-label="The hedgehog, live"></canvas>
+    <div class="row" id="animal-hows" role="group" aria-label="Poses"></div>
+    <div class="row">
+      <label>Quality
+        <select id="animal-quality">
+          <option value="high">high</option>
+          <option value="balanced" selected>balanced</option>
+          <option value="saver">saver</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="animal-worn" checked> Nightcap and bedtime face</label>
+      <label><input type="checkbox" id="animal-calm"> Calm version</label>
+      <label><input type="checkbox" id="animal-grey"> Without colour</label>
+    </div>
+    <p id="animal-size"></p>
+    <pre id="animal-import"></pre>
     <h2>Pip on a button</h2>
     <div class="row" id="flat"></div>
     <h2>Buttons over a board</h2>

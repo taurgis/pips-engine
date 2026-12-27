@@ -120,7 +120,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **P3** | **Done 2026-12-27** ([`progress/P3.md`](progress/P3.md)). Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly and scarf, and points as a fox; its legs and steps were the newer ones already. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
 | **A1** | **Engine part done 2026-12-27** ([`progress/A1.md`](progress/A1.md)); Penguins and Burrow take it next. `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. Leaves room for faces, one skin and loose parts ([`animals.md`](animals.md)). **P** | engine, 2 games | P3 | no |
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
-| **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |
+| **A3** | **Engine part done 2026-12-27** ([`progress/A3.md`](progress/A3.md)); Burrow takes it next. Whole animals to pick from, the hedgehog first and alone, as the owner chose (5b). `createAnimals`, the hedgehog, its nightcap and bedtime face, a gallery section. **P** | engine, Burrow | A1 | no |
 | **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes, chosen by the owner on 2026-12-26** |
 | **L1** | **Engine part done 2026-12-26** ([`progress/L1.md`](progress/L1.md)); the games take it next. Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. With EN2 and EN3. **P** | engine, 5 games | P1, EN1 | no |
 | **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
@@ -227,6 +227,8 @@ If B3 finds something for it (how a bird or a butterfly moves), only the sums, a
 
 Added 2026-12-26.
 
+**Chosen by the owner on 2026-12-26:** of the doubles only the hedgehog becomes one animal. So A3 moved the hedgehog; the other animals of Burrow stay there until a second game asks for one, and A5 (one penguin) is not built.
+
 **What there is.** Burrow's ten that are played with (rabbit, mole, hedgehog, toad, otter, shelduck, bat, squirrel, mouse, badger) and three little ones already have one shape, `Kind` in `render/figures/kinds.js`:
 joints, `neutral`, `parts(preset)`, `shape(s, pose, moment)`, `bend(rig, s)`. They import only `engine/geo`, `engine/materials` and `travel/gaits`. That is some 5,000 lines that a next game would otherwise copy.
 Two draw calls each; 570 to 710 triangles in "saver", 1,000 to 1,260 in "balanced", up to 2,430 in "high" (six of them counted).
@@ -243,11 +245,11 @@ Two draw calls each; 570 to 710 triangles in "saver", 1,000 to 1,260 in "balance
 
 **How a game picks one.** It gives the animal itself, not its name, so that only what it uses is in its download:
 ```js
-import { createAnimals } from 'pips-engine/creatures/animals';
-import { hedgehog } from 'pips-engine/creatures/animals/hedgehog';
-import { nightcap } from 'pips-engine/creatures/extras/nightcap';
+import { createAnimals } from 'pips-engine/creatures/animals.js';
+import { hedgehog } from 'pips-engine/creatures/animals/hedgehog.js';
+import { nightcap } from 'pips-engine/creatures/extras/nightcap.js';
 
-const animals = createAnimals([{ kind: hedgehog, extras: [nightcap] }], { preset });
+const animals = createAnimals([{ kind: hedgehog, extras: [nightcap()] }], { preset });
 animals.set(0, { x, y, z, turn, how: 'stand', k: 0 });
 animals.update(dt, calm);
 ```
@@ -261,10 +263,9 @@ second user, that user would have to dig it out of another game first, and would
 engine that no game has.
 
 **A3, done when**
-1. The animals, `drawing.js`, `parts.js`, `quad*.js`, `chain*.js`, `motion.js` and the gait of each animal are in the engine; signs (`marks.js`) and the ways through the hill stay in Burrow. `balls.js` goes along: it measures the animal, and the clip test needs it.
-   Four legs and motion sums exist once, with those of A1 (`creatures/motion.js`, `gait.js`, `four-legs.js`; the walking and the joints of `quad*.js` are not those yet).
-2. Burrow's pictures of all thirteen, three qualities, every pose: 0 differ. `npm run clip` green with its limits untouched, `npm run verify` and `npm run e2e` too.
-3. The gallery page above. An animal that is not imported is not in a build (measured).
+1. `createAnimals`, the hedgehog, the four legs and pieces it is built from and the balls that measure it are in the engine; signs (`marks.js`), the ways through the hill, the little ones and the other animals stay in Burrow.
+2. The hedgehog of the engine is Burrow's to the last number: shapes, bones in every pose, balls. _Done, [`progress/A3.md`](progress/A3.md)._
+3. A gallery section with its poses, sizes, triangles, grey and calm, and the lines to take it. An animal that is not imported is not in a build.
 4. `docs/how-to.md` says how to pick an animal and how to add one.
 
 **A4, done when**
