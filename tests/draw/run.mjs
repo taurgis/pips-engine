@@ -124,6 +124,8 @@ async function check(name, urls) {
     for (const said of drawn.refused) wrong.push(`a shader is refused: ${said}`);
     if (drawn.glError) wrong.push(`WebGL error ${drawn.glError}`);
     wrong.push(...drawn.problems);
+    const { programs, late } = drawn.compiled;
+    if (!programs || late) wrong.push(`engine.compile() made ${programs} programs and the first picture ${late} more`);
     if (update) {
       if (wrong.length) throw new Error(`not written: ${wrong.join('; ')}`);
       const lines = Object.entries(drawn.cells).map(([cell, found]) => `  ${JSON.stringify(cell)}: ${JSON.stringify(found)}`);

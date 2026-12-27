@@ -12,6 +12,7 @@ import { splitByKind } from '../../src/look/kinds.js';
 import { actorInk, installToonShading, plainMaterial } from '../../src/look/materials.js';
 import { installSoftShadow } from '../../src/look/shadow.js';
 import { watchShaders } from '../../src/look/watch-shaders.js';
+import { compileCheck } from './compile-check.js';
 import { cells } from './specimens.js';
 
 /** Pixels of a cell, and the blocks across it of the coarse picture that is compared (10 x 10 pixels each). */
@@ -181,9 +182,14 @@ function draw(broken) {
   return { cells: out, refused: [...new Set(refused)], glError: error, linksRefused: linksRefused() };
 }
 
-try {
-  window.drawn = draw(new URLSearchParams(window.location.search).get('break'));
-} catch (error) {
+async function main() {
+  const broken = new URLSearchParams(window.location.search).get('break');
+  const drawn = draw(broken);
+  if (!broken) drawn.compiled = await compileCheck();
+  window.drawn = drawn;
+}
+
+main().catch((error) => {
   console.error(error);
   window.failed = true;
-}
+});
