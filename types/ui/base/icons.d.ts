@@ -7,10 +7,10 @@
 export function addIcons(paths: Record<string, string>): void;
 /**
  * @param {IconName} name
- * @param {'home'|'play'|'prompt'|'settings'|'gate'} screen whose style sheet draws it: the classes
+ * @param {string} screen whose style sheet draws it (`home`, `play`, a game's own): the classes
  *   are `<screen>-icon` and `<screen>-icon--<name>`
  * @param {string} [extra] class names
  */
-export function icon(name: IconName, screen: "home" | "play" | "prompt" | "settings" | "gate", extra?: string): SVGSVGElement;
+export function icon(name: IconName, screen: string, extra?: string): SVGSVGElement;
 export function iconMarkup(name: IconName): string;
 export type IconName = string;

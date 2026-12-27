@@ -58,7 +58,7 @@ export function addIcons(paths) {
 
 /**
  * @param {IconName} name
- * @param {'home'|'play'|'prompt'|'settings'|'gate'} screen whose style sheet draws it: the classes
+ * @param {string} screen whose style sheet draws it (`home`, `play`, a game's own): the classes
  *   are `<screen>-icon` and `<screen>-icon--<name>`
  * @param {string} [extra] class names
  */
