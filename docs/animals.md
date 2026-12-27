@@ -21,7 +21,7 @@ Ordered by what a child would notice.
 
 AN1 to AN4 were tried in a copy. The owner chose all six on 2026-12-26; the order is in section 5c of [`plan.md`](plan.md). Of AN5 and AN6 only the fault was seen; there is no trial.
 
-**A1 is built** ([`progress/A1.md`](progress/A1.md)). What the rig had to leave room for is in "What A1, A2 and A3 have to leave room for", with what of it is there now.
+**A1 is built** ([`progress/A1.md`](progress/A1.md)), and of A3 the hedgehog ([`progress/A3.md`](progress/A3.md)). What the rig had to leave room for is in "What A1, A2 and A3 have to leave room for", with what of it is there now.
 
 ## How the numbers were made
 The figures in a small scene with floor, light and shadow, 1024x768, quality "balanced", drawn by the processor (SwiftShader) on a cloud machine. Old and new took turns, median per picture.
@@ -122,13 +122,13 @@ All of it at its old value, so that moving in changes no pixel.
 - **An animal may bring ready-made numbers** in place of parts, with up to four joints for each corner. Burrow's corners follow one joint, those of a penguin two.
   _There since A1: a shape that brings `skinIndex` and `skinWeight` keeps them._
 - **A face is numbers in the pose:** `lid`, `joy`, `worry`, `wide`, `smile`, `lookX`, `lookY`. A kind that has no use for one ignores it. The rig hands them on; the kind draws them.
-  _For A3: in the rig of A1 the numbers of a pose stay inside the kind._
+  _For A3: in the rig of A1 the numbers of a pose stay inside the kind. In `animals.js` the numbers are the drawing's, between `shape` and `bend`, so AN2 reads them there._
 - **One place after the pose and before the joints** where something can be laid over the numbers. AN3 goes there. It gets the time since the last picture, the speed of the whole animal and calm.
   _There since A1: the `overlay` of `createRigged`. A kind has to call `lay(numbers)` between its pose and its bones, and no kind does yet._
 - **A number for each animal in the shared mesh,** so that a material can look up what belongs to it.
-  _For A3: the rig of A1 has one animal in a mesh._
+  _For A3: the rig of A1 has one animal in a mesh. `animals.js` has many; `copy` there is where each corner would get its animal's number (AN2)._
 - **`poke(id, side)`** beside `set` and `update`, doing nothing for now.
-  _There since A1 as `poke(side)` of one animal; the shared mesh gets it with A3._
+  _There since A1 as `poke(side)` of one animal, and since A3 as `poke(id, side)` of `createAnimals`._
 - **A "most" for each part that hangs loose,** which the clip test can read.
   _There since A1 as `most` of a part. Nothing gives or reads it yet._
 - A2: the arms of Starfish and the water already work in this way. Its chains take the same exact step, but not the same version: compare before and after.

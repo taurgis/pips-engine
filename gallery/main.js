@@ -4,6 +4,7 @@ import { createPip } from '../src/fox/Pip.js';
 import { POSES } from '../src/fox/gestures.js';
 import { installToonShading } from '../src/look/materials.js';
 import { pipFace } from '../src/ui/pip-face/pip-face.js';
+import { animalsDemo } from './animals.js';
 import { boardDemo } from './board.js';
 import pack from '../package.json';
 
@@ -147,6 +148,7 @@ try {
   installToonShading();
   sheet();
   live();
+  animalsDemo();
 } catch (error) {
   console.error(error);
   el('status').textContent = 'This browser cannot draw the figures (no WebGL).';
