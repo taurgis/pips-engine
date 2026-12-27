@@ -2,6 +2,7 @@
  * The games the engine serves (games.json), and what `try` and `roll-out` share.
  * A game may say its `branch` (main) and `pullRequests` (true); `pip` and
  * `materials` are where `compare` finds them, and a game without has no pictures.
+ * `bake` names the models that a game makes pictures of from the engine (art/baked).
  * `board` is how it is played for pictures (compare/boards.mjs): the key of its
  * save, and three levels with different places.
  */
