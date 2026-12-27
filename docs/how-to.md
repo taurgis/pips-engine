@@ -138,9 +138,9 @@ The gallery shows every one, with its poses, its triangles and the lines to copy
 5. What it does in a game, and where it goes, stays in the game.
 6. A test that nobody touches anybody measures it with `quadBalls(gait, { plan, shape }, spec)` of `creatures/balls.js`; all of them come from the animal's file.
 
-**Burrow** replaces its own hedgehog, drawing and four legs: `render/figures/drawing.js` becomes a few lines around `createAnimals` (a kind from its list, `size` 0.72 for a little one without a figure), and its ten kinds, its little ones and its balls import the hedgehog, `quad.js`, `quad-pose.js`, `animal-parts.js`, `balls.js`, `habits.js` and `ladder.js` from the engine. `npm run compare`, its figure tests and `npm run clip`: nothing differs.
+**Burrow** replaced its own hedgehog, drawing and four legs (2026-12-27, its `docs/progress/A3.md`): `render/figures/drawing.js` became a few lines around `createAnimals` (a kind from its list, `size` 0.72 for a little one without a figure), and its other kinds, its little ones and its balls import the hedgehog, `quad.js`, `quad-pose.js`, `animal-parts.js`, `balls.js`, `habits.js` and `ladder.js` from the engine. `npm run compare` and `npm run clip`: nothing differs. `quadBalls` takes the gait itself, not the name of an animal.
 
-**Fireflies** draws its sleeper as `{ kind: hedgehog, extras: [bedtimeFace(), nightcap()], size: 1.6, line: 1 }` in the nest it has, with `sleep` and `wake`. This changes its look: pictures of old beside new go to the owner first.
+**Fireflies** draws its sleeper (since 2026-12-27) as `{ kind: hedgehog, extras: [bedtimeFace(), nightcap()], size: 1.6, line: 1 }` in the nest it has, with `sleep` and `wake`. This changed its look: the owner saw pictures of old beside new first. A dark floor's light edge fills the gaps between the spikes, so it sets `userData.edge = false` on the hedgehog's ink mesh.
 
 **A new animal** is a file in `creatures/animals/` with a kind (the top of `animals.js` says what that is), one with its numbers without Three.js, and a line in `tests/creatures/animals.test.js`. It comes from a finished game.
 
