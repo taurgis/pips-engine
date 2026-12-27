@@ -22,9 +22,10 @@
 .pip-wave.is-out .foam { animation: pip-wave-out 0.36s cubic-bezier(0.5, 0, 0.7, 0.6) 0.02s forwards; }
 @keyframes pip-wave-in { from { transform: translateY(125%); } to { transform: translateY(0); } }
 @keyframes pip-wave-out { from { transform: translateY(0); } to { transform: translateY(-125%); } }
-/* Calm motion: the colour fades in and out, and nothing moves. */
+/* Calm motion: the colour fades in and out, and nothing moves. The fades are `!important`, as a game may stop every
+   animation when calm: without it the colour is there and gone at once. */
 .pip-wave.is-calm i.foam, .pip-wave.is-calm i.body { transform: none; animation: none; }
-.pip-wave.is-calm.is-in { animation: pip-wave-fade 0.16s linear forwards; }
-.pip-wave.is-calm.is-out { animation: pip-wave-gone 0.25s linear forwards; }
+.pip-wave.is-calm.is-in { animation: pip-wave-fade 0.16s linear forwards !important; }
+.pip-wave.is-calm.is-out { animation: pip-wave-gone 0.25s linear forwards !important; }
 @keyframes pip-wave-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pip-wave-gone { from { opacity: 1; } to { opacity: 0; } }
