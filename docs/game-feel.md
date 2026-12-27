@@ -157,6 +157,8 @@ New code in `src/feel/`, so it need not wait for a move. It imports `three` only
 | **GF5** | Walking in Burrow | Burrow | GF2 | **yes, show first** |
 | **GF6** | Notices and the end of a fight | Forts | nothing | a little |
 
+**Built in the engine** as version 0.8.0, in `src/feel/` ([`how-to.md`](how-to.md), "A game answers"), with two things as [`plan.md`](plan.md) section 5c says rather than as above: the ring comes only where a touch has no answer of its own, and is thinner than in the trial; hurrying takes 0.45 s. A game has these once it takes them.
+
 - GF1 to GF4 are one version of the engine and **one pull request per game**, Fireflies first: it gains most. One engine package at a time in a game, as always.
 - What is the same in the games' `effects.js`, `fit.js` and `timeline.js` comes along with B2, not before.
 - Each package also checks: calm mode; that a tap skips; that a level that is won is never lost; that no flash comes more than three times a second; `npm run e2e`, because its program children tap faster than a child and will meet the passage and the later card.
