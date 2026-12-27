@@ -142,6 +142,8 @@ The warm-up runs in small steps behind the start screen, stops when the child ta
 - Longest waits after a quick Play: Penguins 434 and 206 ms, Starfish 672 and 467, Fireflies 562 and 313. After a full warm-up: 62, 58 and 80.
 
 Do: compile the board's programs first, also the hidden ones (pieces of an idea, confetti, the card at the end); go on warming up while the child thinks; keep the number of lights the same, because another number builds every shader again.
+_The engine's part is built: `engine.compile(part)`, and `npm run draw` sees that the first picture after it makes no program (shadow maps left out). The games still have to call it, keep warming up after Play, and have their own test._
+
 A test in the browser counts programs: none may be linked between the first move and the end card. Safari has `KHR_parallel_shader_compile` nearly everywhere, Android nearly nowhere, so there it has to stay behind the start screen.
 - Done when: that test is green in all five games at levels 1, 12, 60 and a late one, and the waits above are under 100 ms on the same machine.
 
@@ -205,6 +207,7 @@ Judge two seconds of lively pictures, by their mean and by the slowest 5%. A pic
 - **Safari now and then refuses a sound shader** when linking ("MSL compilation error", seen by others on 26.6). The makers of null3d compile it once more with an extra comment and link again. `watch-shaders` now only tells; let it try that once first.
 - **Burrow has no `watch-shaders`.** L1 has to bring it, otherwise a refused shader stays unseen there. _Since then Burrow has it; 0.4.0 has it in the engine._
 - Done when: a test refuses the first link and sees the figure drawn after the second.
+- _Built in `look/watch-shaders.js`: a refused program gets one more try with a comment added, and only a second refusal is told. `npm run draw` refuses the first link of every program and draws every cell as before. A refusal by Safari itself was not seen._
 
 ### IM6 The same movement everywhere
 After the same time, Pip was compared at 30, 60 and 120 frames a second with 240. Talking, pointing and waving hardly differ (mean 0.002 or less, in his own measure). Leaping does: Penguins at most 0.53 at 30 frames, Burrow 0.25.

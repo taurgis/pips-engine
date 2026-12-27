@@ -138,6 +138,7 @@ What is a game's own stays in the game and goes in as arguments. Its `render/eng
 
 - **A canvas that is off the screen:** call `rest(renderer)` when a level is up, and size it again on the way back. It gives back tens of MB on a tablet. `close(renderer)` is for good.
 - **A warm-up:** `stop()` ends it, and a later `start()` does nothing, as before. `resume()` goes on where it stopped; `first(steps)` puts steps ahead of the rest.
+- **No program made during play:** let a step return `engine.compile()`. It makes the programs of everything in the scene, hidden things too, and the warm-up waits for it without holding up the page. Where the browser cannot compile beside the page (most of Android) it returns at once and the first draw waits, so keep it behind the start screen. The programs of the shadow map are made at a draw, with `engine.warm(part)` as before. Count `renderer.info.programs.length` in a browser test: it may not grow between the first move and the end card.
 - **The toon light** is installed when `look/Engine.js` is imported, so a game that takes the engine's board takes the engine's materials with it.
 - **Tests of what moved** leave the game too.
 
