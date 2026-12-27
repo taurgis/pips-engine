@@ -39,7 +39,8 @@ declare function createTravelMoves(figure: ReturnType<typeof import("./figure.js
     aim(way: readonly number[] | null): void;
     setGuard(): void;
     setCalm(next: boolean): void;
-    /** After his mood has moved in this frame. @param {number} dt */
-    update(dt: number): void;
+    /** After his mood has moved in this frame. @param {number} dt @param {number} _held
+     *  @param {boolean} [draw] whether a picture follows; without one the figure is left as it is */
+    update(dt: number, _held: number, draw?: boolean): void;
 };
 export {};

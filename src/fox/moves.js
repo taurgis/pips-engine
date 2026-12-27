@@ -131,8 +131,9 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
     get moving() { return Boolean(rest) || act !== null; },
     setCalm(/** @type {boolean} */ next) { calm = next; },
     setGuard(/** @type {Guard|null} */ next) { guard = next; },
-    /** After his mood has moved in this frame. @param {number} dt @param {number} held seconds in his pose */
-    update(dt, held) {
+    /** After his mood has moved in this frame. @param {number} dt @param {number} held seconds in his pose
+     *  @param {boolean} [draw] whether a picture follows; without one the figure is left as it is */
+    update(dt, held, draw = true) {
       sheet(dt, held);
       const tucked = guard?.tucked ?? 0;
       // A swimmer with something round his head only bobs; whoever else wears one still hops for joy.
@@ -154,6 +155,7 @@ export function createMoves(figure, motion, chin, group, sits = false, extras = 
       now.sheet.nz -= up * 0.04;
       steps.update(now.sheet, calm ? 0 : dt, group.rotation.y + now.sheet.turn, motion.out.hop > 0 || how === 'leap' || how === 'swim');
       if (guard) keepOut(now.sheet, guard);
+      if (!draw) return;
       figure.apply(now.sheet, now.face);
       extras?.move(figure.bones, motion.out, SIZE);
       const stretch = motion.out.stretch;

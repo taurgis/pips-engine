@@ -90,7 +90,7 @@ The trial paints the eyes in the material, in the style of Pip's first trial. Th
 ### AN3 Loose parts follow
 Ears, tail, head and belly hang on small springs over the pose. What pushes them: the speed up and down, the speed forward, the turning of the body, and that the pose itself moves. They swing past and settle within about half a second.
 In the trial the rabbit's ears go to +0.30, back to −0.13, and rest.
-- **Exact steps.** A damped spring has a closed formula, so a step is right at any length and cannot blow up. With steps of 1/60 a leap is the same at 30 and 60 pictures. This replaces the way IM6 wanted to do it, and IM6 (Pip's springs, one set of sums) goes along here.
+- **Exact steps.** A damped spring has a closed formula, so a step is right at any length and cannot blow up. With steps of 1/60 a leap is the same at 30 and 60 pictures. This replaces the way IM6 wanted to do it, and IM6 (Pip's springs, one set of sums) goes along here. _IM6 went first, on its own (0.12.0): for Pip the difference came from what ran once a picture, not from the springs, so he takes fixed steps ([`progress/IM6.md`](progress/IM6.md)). The formula is for the loose parts of AN3._
 - Every part has a most, and `npm run clip` measures with the parts at their most. In a tunnel or a row the most is smaller. That is an argument of the pose.
 - Calm mode: off, and at rest at once. A pose that is set (`dt` 0) keeps the swing; it does not start it again.
 - **Done when:** ears, tail and belly of all animals pass their rest once and are still within 0.7 s; a leap differs less than 0.02 between 30 and 240 pictures (from IM6); `npm run clip` green with limits untouched.

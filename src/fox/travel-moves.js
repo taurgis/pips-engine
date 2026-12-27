@@ -170,8 +170,9 @@ function createTravelMoves(figure, motion, group, { sits = false, extras } = {})
     aim(/** @type {readonly number[]|null} */ way) { aimed = way ?? BEHIND; },
     setGuard() {},
     setCalm(/** @type {boolean} */ next) { calm = Boolean(next); },
-    /** After his mood has moved in this frame. @param {number} dt */
-    update(dt) {
+    /** After his mood has moved in this frame. @param {number} dt @param {number} _held
+     *  @param {boolean} [draw] whether a picture follows; without one the figure is left as it is */
+    update(dt, _held, draw = true) {
       if (fresh && pose) {
         fresh = false;
         how = pose.how;
@@ -200,6 +201,7 @@ function createTravelMoves(figure, motion, group, { sits = false, extras } = {})
       // Walking, his paws go where the hill has them; on his own he steps.
       steps.update(now.sheet, his && (rest || !calm) ? dt : 0, (pose?.turn ?? 0) + now.sheet.turn, height > 0);
       drawn = now.sheet;
+      if (!draw) return;
       figure.apply(now.sheet, now.face);
       extras?.move(figure.bones, motion.out, SIZE);
       const thin = 1 / sqrt(stretched);

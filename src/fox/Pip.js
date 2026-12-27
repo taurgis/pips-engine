@@ -22,6 +22,8 @@ const TALK_S = 2.4;
 const LEAPS = 2;
 /** His eyes, over the floor, as he sits. */
 const EYES = 0.55;
+/** Seconds of one step of a steady Pip: what a screen of 120 pictures a second shows today. */
+const TICK = 1 / 120;
 
 /** Shapes made ahead, waiting for their Pip. */
 const ahead = new Map();
@@ -45,11 +47,14 @@ export function pipSteps(preset = 'balanced', extras = NO_EXTRAS) {
  * in which what he points at lies behind him. `side`: which way he turns to cheer, 1 to his left (right
  * on the screen), -1 to his right: where he has the most room for his nose.
  * A game with `travel` places him with `act`, and his `chin` and `swim` do not count.
+ * `steady`: he moves in steps of 1/120 s whatever the picture rate, so that a leap is the same on a
+ * slow device as on a fast one. Without it he takes one step a picture, as he always has.
  * @param {{ preset?: import('../look/types.js').QualityPreset, seed?: number, chin?: number,
  *           sits?: boolean, side?: number, extras?: import('./shape.js').Extras,
- *           swim?: import('./swim.js').Swim | null, travel?: import('./travel-moves.js').Travel | null }} [options]
+ *           swim?: import('./swim.js').Swim | null, travel?: import('./travel-moves.js').Travel | null,
+ *           steady?: boolean }} [options]
  */
-export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false, side = 1, extras = NO_EXTRAS, swim = null, travel = null } = {}) {
+export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false, side = 1, extras = NO_EXTRAS, swim = null, travel = null, steady = false } = {}) {
   const made = keyOf(preset, extras);
   const figure = createFigure({ preset, extras, geometry: ahead.get(made) ?? pipGeometry(preset, extras) });
   ahead.delete(made);
@@ -58,7 +63,7 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
   const group = new Group();
   group.add(figure.group);
   /** @type {{ set(act: any): void, aim(way: readonly number[]|null): void, readonly moving: boolean, setCalm(calm: boolean): void,
-   *           setGuard(ball: import('./moves.js').Guard|null): void, update(dt: number, held: number): void }} */
+   *           setGuard(ball: import('./moves.js').Guard|null): void, update(dt: number, held: number, draw?: boolean): void }} */
   const moves = travel ? travel.moves(figure, motion, group, { sits, extras }) : createMoves(figure, motion, chin, group, sits, extras, swim);
   const spot = new Vector3();
 
@@ -70,6 +75,16 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
   /** A cheer that was ended before its leaps were made. */
   let owed = 0;
   let ending = false;
+  /** Seconds that a steady Pip has still to move; a little under zero when he is ahead. */
+  let due = 0;
+
+  /** @param {number} dt @param {boolean} draw whether a picture follows */
+  function step(dt, draw) {
+    held += dt;
+    if ((ending && motion.landed >= owed) || held >= (LASTS[motion.pose] ?? Infinity)) take(rest);
+    motion.step(dt);
+    moves.update(dt, held, draw);
+  }
 
   /** @param {any} next a pose of gestures.js */
   function take(next) {
@@ -173,10 +188,15 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
     },
     /** @param {number} dt in seconds */
     update(dt) {
-      held += dt;
-      if ((ending && motion.landed >= owed) || held >= (LASTS[motion.pose] ?? Infinity)) take(rest);
-      motion.step(dt);
-      moves.update(dt, held);
+      if (!steady || dt <= 0) {
+        step(dt, true);
+        return;
+      }
+      due += dt;
+      // Rounded, not cut off: a screen of 60 gives two steps a picture, also when its beat wavers.
+      const steps = Math.round(due / TICK);
+      due -= steps * TICK;
+      for (let i = 1; i <= steps; i++) step(TICK, i === steps);
     },
     dispose() {
       figure.dispose();

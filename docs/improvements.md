@@ -218,6 +218,8 @@ And the sums `ease`, `hop`, `mix`, `clamp`, `smooth` are written again up to 14 
 Keep the pace: slow enough for a child to follow.
 - Done when: a leap differs less than 0.02 between 30 and 240 frames a second.
 
+**Built as 0.12.0** ([`progress/IM6.md`](progress/IM6.md)), and only where a game gives `steady: true`. It takes the first of the two ways, fixed steps of 1/120 s, but for the whole of Pip and not only his springs: the springs were already worked out in small steps, and what differed was the rest, which ran once a picture (what a pose asks, when he pushes off, the steps of his paws, his waiting). The closed formula would not have mended that.
+
 ### IM7 Finishes and colours
 Tried on the real scenes, looked at, and only what helps is proposed.
 - **Glass on the lanterns of Fireflies: yes.** A light spot, a soft patch and a brighter rim. No measurable cost, 0.65% of the pixels. An unlit lantern reads as glass, and the halves stay as different as before.
