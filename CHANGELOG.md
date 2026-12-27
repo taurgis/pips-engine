@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.13.1
+
+**Looks, only in the gallery: no game takes the bedtime face yet.** The hedgehog in its nightcap has a larger head (1.55 times, was 1.3) and larger white eyes when it wakes, after the owner saw both in Fireflies.
+
+- `bedtimeFace({ head, eyes })`: `eyes` is new, how much larger again the white eyes are (1.1).
+
 ## 0.13.0
 
 No look changes: nothing is different in a game until it takes the hedgehog. The first whole animal to pick from (A3, [`docs/progress/A3.md`](docs/progress/A3.md), [`docs/how-to.md`](docs/how-to.md), "A game takes a whole animal").
@@ -11,6 +17,8 @@ No look changes: nothing is different in a game until it takes the hedgehog. The
 - `creatures/extras/nightcap.js` and `bedtime-face.js`: what it wears to bed. The face makes its head larger, draws clear lines when it sleeps and large white eyes when it wakes.
 - `creatures/quad.js`, `quad-pose.js`, `animal-parts.js`, `balls.js`, `habits.js`, `ladder.js`: four legs moved by numbers, the pieces of an animal, the balls that measure it. `motion.js` has `now`.
 - A gallery section with the hedgehog: its poses, its triangles and the lines to take it.
+
+Commit `a6cbdfdd8931e9af2852c13c8ab8b9f29a227353`.
 
 ## 0.12.1
 
