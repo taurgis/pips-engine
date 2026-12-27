@@ -209,9 +209,10 @@ With `'auto'` and the quality on "auto", two seconds of moving pictures are judg
 ## A game lets Pip move the same everywhere
 Without it Pip takes one step a picture, so his leap, his wag and the step of a paw differ between a slow device and a fast one (IM6). A game asks for this; without it nothing changes. It changes the movement: the owner sees it first.
 
-1. `createPip({ steady: true, ... })`, for every Pip of the game. He then moves in steps of 1/120 s, as many as the time since the last picture asks for, and is drawn once.
-2. Nothing else. `update(dt)` is called as before, at any rate.
-3. A game's test that counts on one step a picture (`update` once with a long `dt`, then a look at him) may see him a step early or late.
+1. `createPip({ steady: true, ... })`, for every Pip of the game. He then moves in steps of 1/120 s, as many as the time since the last picture asks for, and is drawn once. One made in steps (`createPipAhead`) takes the same options, from 0.12.1.
+2. A game with a `createPip` of its own around the engine's: see that `steady` reaches the engine's. Best set it there, once.
+3. Nothing else. `update(dt)` is called as before, at any rate.
+4. A game's test that counts on one step a picture (`update` once with a long `dt`, then a look at him) may see him a step early or late.
 
 On a way (`travel`) the game still places him once a picture, so a small difference between rates stays there. A picture at 30 costs about 0.15 ms more on the machine that built it; it was not measured on an iPad.
 

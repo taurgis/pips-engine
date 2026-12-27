@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
+import { createPipAhead } from '../../src/fox/ahead.js';
 import { createPip } from '../../src/fox/Pip.js';
 
 const spot = new Vector3();
 
 /** Where every bone of a Pip is, each 1/30 s, at so many pictures a second.
  *  @param {number} rate @param {boolean} steady @param {(pip: ReturnType<typeof createPip>) => void} ask */
-function film(rate, steady, ask, seconds = 6) {
-  const pip = createPip({ preset: 'saver', steady });
+function film(rate, steady, ask, seconds = 6, make = createPip) {
+  const pip = make({ preset: 'saver', steady });
   ask(pip);
   const frames = [];
   for (let i = 1; i <= seconds * rate; i++) {
@@ -44,4 +45,9 @@ test('a steady Pip moves as Pip does today at 120 pictures a second', () => {
 
 test('a Pip who was not asked to be steady still takes one step a picture', () => {
   assert.ok(apart(film(30, false, asks.cheer), film(240, false, asks.cheer)) > 0.2);
+});
+
+test('a Pip made ahead in steps is as steady as one made at once', () => {
+  const ahead = (options) => createPipAhead(options).make();
+  assert.ok(apart(film(30, true, asks.cheer, 6, ahead), film(30, true, asks.cheer)) < 1e-9);
 });

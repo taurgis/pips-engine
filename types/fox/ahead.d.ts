@@ -1,14 +1,10 @@
 /**
  * Run `steps` one at a time, then `make` gives him. `make` first does whatever
  * steps were not run, so a screen that cannot wait any longer just calls it.
- * Both work once.
- * @param {{ preset?: import('../look/types.js').QualityPreset, chin?: number, sits?: boolean }} [options]
+ * Both work once. Every option of `createPip` counts.
+ * @param {NonNullable<Parameters<typeof createPip>[0]>} [options]
  */
-export function createPipAhead({ preset, chin, sits }?: {
-    preset?: import("../look/types.js").QualityPreset;
-    chin?: number;
-    sits?: boolean;
-}): {
+export function createPipAhead(options?: NonNullable<Parameters<typeof createPip>[0]>): {
     steps: (() => void)[];
     make(): {
         group: any;
@@ -33,3 +29,4 @@ export function createPipAhead({ preset, chin, sits }?: {
         dispose(): void;
     };
 };
+import { createPip } from './Pip.js';
