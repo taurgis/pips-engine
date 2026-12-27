@@ -69,6 +69,8 @@ export function close(renderer) {
 /**
  * @typedef {Object} EngineOptions
  * @property {import('./types.js').QualityPreset} [quality] none: the engine picks
+ * @property {'auto'|'steady'} [pace] how a slow device is met (IM4, `steady.js`); without it, as before. The
+ *   game then gives `engine.beat` to its loop (`pace.js`)
  * @property {Readonly<Record<import('./types.js').QualityPreset, Readonly<import('./quality.js').Quality>>>} [table] a game's own qualities
  * @property {import('three').ToneMapping} [tone] the game's curve (`tone.js`)
  * @property {import('./lights.js').Board} [board] where the sun of the board stands
@@ -80,7 +82,7 @@ export function close(renderer) {
  * @param {HTMLCanvasElement} canvas
  * @param {EngineOptions} [options]
  */
-export function createEngine(canvas, { quality, table = QUALITY, tone, board, ink = { actor: actorInk, scene: sceneInk } } = {}) {
+export function createEngine(canvas, { quality, pace, table = QUALITY, tone, board, ink = { actor: actorInk, scene: sceneInk } } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   watchShaders(renderer, canvas);
   splitByKind(renderer);
@@ -95,7 +97,8 @@ export function createEngine(canvas, { quality, table = QUALITY, tone, board, in
   const sun = addLights(scene, { board });
   const shadows = createTicker(SHADOW_FPS);
 
-  const auto = createAutoQuality(describeDevice(renderer), quality, table);
+  const auto = createAutoQuality(describeDevice(renderer), quality, table, { pace });
+  let waiting = false; // a change that a picture at rest takes on
   let width = 1;
   let height = 1;
 
@@ -122,6 +125,7 @@ export function createEngine(canvas, { quality, table = QUALITY, tone, board, in
     ink.scene.visible = settings.sceneInk;
     renderer.shadowMap.needsUpdate = true;
     resize();
+    waiting = false;
   }
   apply();
 
@@ -131,6 +135,8 @@ export function createEngine(canvas, { quality, table = QUALITY, tone, board, in
     scene,
     camera,
     get preset() { return auto.preset; },
+    /** Ms between two moving pictures, for `createPace().frame`; 0: every frame. */
+    get beat() { return auto.beat; },
     get width() { return width; },
     get height() { return height; },
     resize,
@@ -141,7 +147,7 @@ export function createEngine(canvas, { quality, table = QUALITY, tone, board, in
     },
     /** A level is about to be built: the one moment the quality may go up. */
     nextLevel() {
-      if (auto.nextLevel()) apply();
+      if (auto.nextLevel() || waiting) apply();
     },
     /** @param {import('three').ColorRepresentation} color */
     setBackground(color) {
@@ -166,7 +172,10 @@ export function createEngine(canvas, { quality, table = QUALITY, tone, board, in
     },
     render(lively = true) {
       const now = window.performance.now();
-      if (auto.frame(now, lively)) apply();
+      // While a change waits, pictures still show the old one: they are not judged.
+      const change = auto.frame(now, lively && !waiting);
+      waiting ||= change === 'rest';
+      if (change === 'now' || (waiting && !lively)) apply();
       if (lively || shadows.due(now)) renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
     },

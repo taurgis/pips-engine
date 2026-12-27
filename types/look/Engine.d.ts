@@ -27,6 +27,8 @@ export function close(renderer: any): void;
 /**
  * @typedef {Object} EngineOptions
  * @property {import('./types.js').QualityPreset} [quality] none: the engine picks
+ * @property {'auto'|'steady'} [pace] how a slow device is met (IM4, `steady.js`); without it, as before. The
+ *   game then gives `engine.beat` to its loop (`pace.js`)
  * @property {Readonly<Record<import('./types.js').QualityPreset, Readonly<import('./quality.js').Quality>>>} [table] a game's own qualities
  * @property {import('three').ToneMapping} [tone] the game's curve (`tone.js`)
  * @property {import('./lights.js').Board} [board] where the sun of the board stands
@@ -37,12 +39,14 @@ export function close(renderer: any): void;
  * @param {HTMLCanvasElement} canvas
  * @param {EngineOptions} [options]
  */
-export function createEngine(canvas: HTMLCanvasElement, { quality, table, tone, board, ink }?: EngineOptions): {
+export function createEngine(canvas: HTMLCanvasElement, { quality, pace, table, tone, board, ink }?: EngineOptions): {
     canvas: HTMLCanvasElement;
     renderer: any;
     scene: any;
     camera: any;
     readonly preset: import("./types.js").QualityPreset;
+    /** Ms between two moving pictures, for `createPace().frame`; 0: every frame. */
+    readonly beat: number;
     readonly width: number;
     readonly height: number;
     resize: () => void;
@@ -71,6 +75,11 @@ export type EngineOptions = {
      * none: the engine picks
      */
     quality?: import("./types.js").QualityPreset;
+    /**
+     * how a slow device is met (IM4, `steady.js`); without it, as before. The
+     * game then gives `engine.beat` to its loop (`pace.js`)
+     */
+    pace?: "auto" | "steady";
     /**
      * a game's own qualities
      */
