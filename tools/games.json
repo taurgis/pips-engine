@@ -33,7 +33,8 @@
   },
   "pips-sunfair": {
     "branch": "develop",
-    "pullRequests": false
+    "pullRequests": false,
+    "bake": ["pip", "pip-low"]
   },
   "pips-burrow": {
     "pip": "/src/render/pip/Pip.js",
