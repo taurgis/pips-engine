@@ -1,6 +1,12 @@
 /** Swaps the light model of every MeshStandardMaterial. Call before the first draw. */
 export function installToonShading(): void;
 /**
+ * Fresher colours: the turn into shade and the side in the shade keep the figure's
+ * own colour (LK3). For the whole page, and only programs made after it: call it
+ * before the first draw. Without it the light is as it was.
+ */
+export function installFreshShade(): void;
+/**
  * The matt material that everything starts from. With `finish`, a part of the toon
  * light for lacquered tin or polished brass, in a program of its own.
  *
@@ -13,11 +19,26 @@ export function soft(finish?: "tin" | "brass"): any;
  *
  * What stands on `foot` or higher keeps its line above `floor`, or the line
  * would sink into what it stands on. Both are heights in the model's own space.
+ *
+ * With `uOwn` at 1 the line takes its hue from the figure, `uDark` in luminance,
+ * with a third of `uInk`. `uBack` moves the line away in depth only, so that it
+ * shows round a figure and not in its folds. `line.js` sets these.
  */
 export function inkMaterial(thickness: any, { foot, floor }: {
     foot: any;
     floor: any;
 }): any;
+/**
+ * Lets a material of the scenery step back with the surroundings (`setMist`, or the
+ * `mist` of an engine's `setPlace`): outside the rectangle of the board it goes
+ * towards the mist's colour. Without a mist it looks as before. For scenery only:
+ * a figure that wears it fades with the trees. Changes the material and returns it.
+ *
+ * @template {import('three').Material} M
+ * @param {M} material
+ * @returns {M}
+ */
+export function withMist<M extends any>(material: M): M;
 /**
  * @param {Object} [mist] without it, or at `strength` and `grey` 0, the scenery is as it is
  * @param {string} [mist.color] what the scenery goes towards, as it shows on the screen
@@ -44,11 +65,7 @@ export const plainMaterial: any;
  * Needs the attributes `tint` and (per instance) `instanceTint`.
  */
 export const tintedMaterial: any;
-/**
- * The paint of the scenery behind a board, which can step back: with `sceneryMist`
- * above 0 it takes the colour of a mist, outside the rectangle of the board. At 0 it
- * looks exactly as `plainMaterial`. Figures never wear it.
- */
+/** The paint of the scenery behind a board. Figures never wear it. */
 export const sceneryMaterial: any;
 export namespace sceneryMist {
     namespace uMist {

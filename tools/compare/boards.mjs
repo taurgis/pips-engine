@@ -18,7 +18,7 @@ import { MOVES } from './moves.mjs';
 const QUALITIES = ['balanced', 'saver'];
 const SCREEN = { width: 375, height: 667 };
 /** The same moment on every run. */
-const START = Date.parse('2026-06-01T10:00:00Z');
+export const START = Date.parse('2026-06-01T10:00:00Z');
 /** Milliseconds of game time: to draw the start screen, until the level stands, and into the move. */
 const HOME_MS = 2000;
 const LEVEL_MS = 8000;
@@ -26,12 +26,12 @@ const MOVE_MS = 700;
 const AFTER_MS = 2000;
 
 /** Built by the game's own tools, into a folder of its own. */
-function buildGame(dir, out) {
+export function buildGame(dir, out) {
   execFileSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
 }
 
 /** Game time goes on, picture by picture; a real moment in between lets files arrive. */
-async function pass(page, ms) {
+export async function pass(page, ms) {
   for (let left = ms; left > 0; left -= 250) await page.clock.runFor(Math.min(250, left));
 }
 

@@ -8,6 +8,8 @@
  *
  * The shadow map is redrawn with every lively picture, and otherwise only ten
  * times a second: the scenery never moves and the figures hardly do.
+ *
+ * With `fresh` and `setPlace` (`place.js`) the board stands out from its surroundings.
  */
 
 import {
@@ -15,8 +17,9 @@ import {
 } from 'three';
 import { splitByKind } from './kinds.js';
 import { addLights, useFill } from './lights.js';
-import { actorInk, installToonShading, sceneInk } from './materials.js';
+import { actorInk, installFreshShade, installToonShading, sceneInk } from './materials.js';
 import { createTicker } from './pace.js';
+import { createPlaces } from './place.js';
 import { createAutoQuality, QUALITY } from './quality.js';
 import { installSoftShadow } from './shadow.js';
 import { warmDraw } from './warm.js';
@@ -76,13 +79,16 @@ export function close(renderer) {
  * @property {import('./lights.js').Board} [board] where the sun of the board stands
  * @property {{ actor: import('three').Material, scene: import('three').Material }} [ink] a game's own ink
  *   lines, which the quality shows and hides; without it, those of `materials.js`
+ * @property {boolean} [fresh] fresher colours, lines in the hue of their figure, and a line round the
+ *   figures on Battery saver too. For the whole page: give it to the first engine, before anything draws
  */
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {EngineOptions} [options]
  */
-export function createEngine(canvas, { quality, pace, table = QUALITY, tone, board, ink = { actor: actorInk, scene: sceneInk } } = {}) {
+export function createEngine(canvas, { quality, pace, table = QUALITY, tone, board, ink = { actor: actorInk, scene: sceneInk }, fresh = false } = {}) {
+  if (fresh) installFreshShade();
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   watchShaders(renderer, canvas);
   splitByKind(renderer);
@@ -96,6 +102,7 @@ export function createEngine(canvas, { quality, pace, table = QUALITY, tone, boa
   const camera = new PerspectiveCamera(22, 1, 1, 200);
   const sun = addLights(scene, { board });
   const shadows = createTicker(SHADOW_FPS);
+  const places = createPlaces({ renderer, scene, camera, ink, fresh });
 
   const auto = createAutoQuality(describeDevice(renderer), quality, table, { pace });
   let waiting = false; // a change that a picture at rest takes on
@@ -121,7 +128,7 @@ export function createEngine(canvas, { quality, pace, table = QUALITY, tone, boa
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
     }
-    ink.actor.visible = settings.actorInk;
+    ink.actor.visible = settings.actorInk || fresh;
     ink.scene.visible = settings.sceneInk;
     renderer.shadowMap.needsUpdate = true;
     resize();
@@ -148,6 +155,14 @@ export function createEngine(canvas, { quality, pace, table = QUALITY, tone, boa
     /** A level is about to be built: the one moment the quality may go up. */
     nextLevel() {
       if (auto.nextLevel() || waiting) apply();
+    },
+    /**
+     * What the place of this level asks, so that its board stands out. Call it as the level is built, before
+     * `compile` and the first picture. It holds until the next call.
+     * @param {import('./place.js').Place|null} [place] none: as without
+     */
+    setPlace(place) {
+      places.set(place);
     },
     /** @param {import('three').ColorRepresentation} color */
     setBackground(color) {

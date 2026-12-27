@@ -34,12 +34,14 @@ export function close(renderer: any): void;
  * @property {import('./lights.js').Board} [board] where the sun of the board stands
  * @property {{ actor: import('three').Material, scene: import('three').Material }} [ink] a game's own ink
  *   lines, which the quality shows and hides; without it, those of `materials.js`
+ * @property {boolean} [fresh] fresher colours, lines in the hue of their figure, and a line round the
+ *   figures on Battery saver too. For the whole page: give it to the first engine, before anything draws
  */
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {EngineOptions} [options]
  */
-export function createEngine(canvas: HTMLCanvasElement, { quality, pace, table, tone, board, ink }?: EngineOptions): {
+export function createEngine(canvas: HTMLCanvasElement, { quality, pace, table, tone, board, ink, fresh }?: EngineOptions): {
     canvas: HTMLCanvasElement;
     renderer: any;
     scene: any;
@@ -54,6 +56,12 @@ export function createEngine(canvas: HTMLCanvasElement, { quality, pace, table, 
     setQuality(next?: string): void;
     /** A level is about to be built: the one moment the quality may go up. */
     nextLevel(): void;
+    /**
+     * What the place of this level asks, so that its board stands out. Call it as the level is built, before
+     * `compile` and the first picture. It holds until the next call.
+     * @param {import('./place.js').Place|null} [place] none: as without
+     */
+    setPlace(place?: import("./place.js").Place | null): void;
     /** @param {import('three').ColorRepresentation} color */
     setBackground(color: any): void;
     /**
@@ -100,4 +108,9 @@ export type EngineOptions = {
         actor: any;
         scene: any;
     };
+    /**
+     * fresher colours, lines in the hue of their figure, and a line round the
+     * figures on Battery saver too. For the whole page: give it to the first engine, before anything draws
+     */
+    fresh?: boolean;
 };
