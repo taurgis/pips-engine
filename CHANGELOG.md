@@ -4,7 +4,7 @@ Versions that change a look say so on top, with "looks".
 
 ## 0.14.1
 
-No look changes. A game's own test page without `toggleAttribute` can open the settings, and `npm run compare:screens` hides every drawn picture, not only the board's: a second canvas behind a dialog made screens differ on their own.
+No look changes. **Take this and not 0.14.0 for the shared screens:** in a build, 0.14.0 lost what a game imports only for its effect, so the notices for a lost or refused picture showed their keys, the focus ring did not show and the heading face was not asked for early. A game's own test page without `toggleAttribute` can open the settings, and `npm run compare:screens` hides every drawn picture, not only the board's: a second canvas behind a dialog made screens differ on their own.
 
 ## 0.14.0
 

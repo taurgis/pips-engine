@@ -21,7 +21,10 @@
     "types"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./src/ui/base/register.js",
+    "./src/ui/base/focus-ring.js",
+    "./src/ui/base/font.js"
   ],
   "scripts": {
     "dev": "vite --host 0.0.0.0",
