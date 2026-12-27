@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { createPip } from '../../src/fox/Pip.js';
 import { SWIM } from '../../src/fox/swim.js';
+import { assertStill, holding } from '../helpers/still.js';
 
 const run = (pip, seconds, each = () => {}) => {
   for (let t = 0; t < seconds; t += 1 / 60) {
@@ -92,8 +93,7 @@ test('in calm motion the round stands still at its best moment', () => {
   pip.setCalm(true);
   pip.setPose('cheer');
   run(pip, 0.6);
-  const still = snapshot(pip);
-  run(pip, 1);
-  assert.deepEqual(snapshot(pip), still);
+  const still = holding(pip);
+  run(pip, 8, () => assertStill(pip, still));
   assert.ok(Math.min(...PAWS.map((name) => where(pip, name).y)) > 0.2, 'afloat');
 });

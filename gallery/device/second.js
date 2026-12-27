@@ -16,7 +16,7 @@ import { FOUR, material, shadowChunk } from './setups.js';
 /**
  * `show`: as in setups.js. `extra`: what is put in, on or in place of something. `still`: the shadow map
  * is not drawn again. `shadow: 'off'`: no shadow at all.
- * @type {ReadonlyArray<{ id: string, show: 'empty'|'busy', extra?: 'dense'|'pieces'|'pips'|'paper'|'veil'|'four'|'kept', still?: boolean, shadow?: 'off' }>}
+ * @type {ReadonlyArray<{ id: string, show: 'empty'|'busy', extra?: 'dense'|'pieces'|'pips'|'paper'|'veil'|'four'|'kept'|'near'|'face', still?: boolean, shadow?: 'off' }>}
  */
 export const SECOND = Object.freeze([
   { id: 'bare', show: 'empty', shadow: 'off' },
@@ -25,6 +25,8 @@ export const SECOND = Object.freeze([
   { id: 'dense', show: 'busy', extra: 'dense' },
   { id: 'pieces', show: 'busy', extra: 'pieces' },
   { id: 'pips', show: 'busy', extra: 'pips' },
+  { id: 'near', show: 'busy', extra: 'near' },
+  { id: 'face', show: 'busy', extra: 'face' },
   { id: 'paper', show: 'busy', extra: 'paper' },
   { id: 'veil', show: 'busy', extra: 'veil' },
   { id: 'four', show: 'busy', extra: 'four' },
@@ -198,6 +200,7 @@ export function createExtras(stage) {
     if (dense.visible || pieces.visible) toys.visible = false;
     pips.visible = extra === 'pips';
     layer.visible = extra === 'veil';
+    if (extra === 'near' || extra === 'face') stage.near(extra === 'face');
     if (extra === 'paper') ground.material = paper;
     if (extra === 'four' && four) ground.material = four;
     if (extra === 'kept' && kept) ground.material = kept;

@@ -2,6 +2,20 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.9.0
+
+**Looks.** Pip has a new face and a rounder shape, in every game that takes this version.
+
+- His brows, blush, mouth and the strokes of his shut and glad eyes are painted by a material of his own (`fox/face-paint.js`). His open eyes are the shapes they were, only rounder. The domes over his eyes and the balls on his cheeks are gone; his ears have cream inside.
+- `skin.material` of Pip is a list of two now: who swaps or clones it has to know. A tool that reads his shapes without his materials sees no brows, mouth or blush.
+- He breathes so that one can see it, and his waiting is made of more small things. `poke(on)` answers a finger, three ways in turn; `hush(on)` keeps him from starting something while the child holds a piece. A game that calls neither behaves as before, apart from his look.
+- In calm motion he now breathes, blinks and answers a tap with his face. Before, he stood stock still.
+- His wave is larger.
+- `ui/pip-face/pip-face.js`: the flat Pip for a button or an icon, the same fox. A game takes it in place of its own drawing.
+- Triangles of Pip with his ink line: 10,632 to 25,776 in "high", 6,320 to 12,572 in "balanced", 2,660 to 2,444 in "saver". One more draw call.
+- The device page has two lines for his face.
+- `npm run roll-out` leaves a game with `onlyNamed` in `tools/games.json` alone unless it is named.
+
 ## 0.7.1
 
 No look changes in the games that had the shared Pip. Pip's Burrow takes him with this version, and there his belly, scarf and pointing change.

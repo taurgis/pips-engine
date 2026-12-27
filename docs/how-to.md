@@ -79,6 +79,8 @@ Each line is the middle value and the value only the slowest 5% are above. What 
 | `4x driehoeken` | the same toys from four times as many triangles: 39,000 becomes 157,000, ink line and shadow included |
 | `10x losse stukken` | the same toys in ten pieces each: about 360 draw calls instead of 36 |
 | `8x Pip` | seven more Pips that wave, with their bones, ink line and shadow |
+| `Pip groot, effen gezicht` | Pip so close that his head fills much of the picture, without his painted face |
+| `Pip groot, geverfd gezicht` | the same picture with his painted face: **compare it with the line above** |
 | `grond met papier`, `waas over alles` | one texture on the ground; one see-through layer over the whole screen |
 | `grond schaduw 4 vast` | IM3 on the ground only |
 | `grond bewaard` | the ground from two pictures of itself instead of worked out anew. Reads the shadow as the line above, so **compare it with that one** |
@@ -88,7 +90,7 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 
 1. In the pull request: raise `version` in `package.json` when `src/` or the types change (`v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not), add it to `CHANGELOG.md`, run `npm install` so the lock file says the same.
 2. Merge when green. The version's commit is the one on `main` after the merge. Write it beside the version in `CHANGELOG.md`, with the next change.
-3. `npm run roll-out`: a branch per game that takes the engine, pinned to the newest commit on `main`, checked. Name a commit to roll out another one. Add `--push` to push the branches, then open one pull request per game. A game that must wait stays on its commit. A game with `"pullRequests": false` in `tools/games.json` is pushed straight to the `branch` named there. A game with `"bake"` there (Sunfair, which draws Pip as baked pictures) has those pictures made anew and committed along: look at them before `--push`, as a change of Pip changes its look.
+3. `npm run roll-out`: a branch per game that takes the engine, pinned to the newest commit on `main`, checked. Name a commit to roll out another one. Add `--push` to push the branches, then open one pull request per game. A game that must wait stays on its commit. A game with `"pullRequests": false` in `tools/games.json` is pushed straight to the `branch` named there. A game with `"onlyNamed": true` there takes a version only when it is named (`npm run roll-out -- <commit> <game>`). A game with `"bake"` there (Sunfair, which draws Pip as baked pictures) has those pictures made anew and committed along: look at them before `--push`, as a change of Pip changes its look.
 
 ## A game takes the engine
 1. `package.json`, in `dependencies`: `"pips-engine": "github:taurgis/pips-engine#<full commit>"`, the commit of a version in `CHANGELOG.md`. Vite builds it into the game.
@@ -98,6 +100,8 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 5. `plainMaterial` and the toon light exist once. A game that keeps a `materials.js` of its own takes them from `pips-engine/look/materials.js` and re-exports them; it never makes them again. For a floor that is not at 0 it makes its own line with `inkMaterial(thickness, { foot, floor })`.
 6. What Pip wears besides goes in as `extras`: `createPip({ extras })`, with `{ bones, parts, move }` (`src/fox/shape.js`). `pipSteps(preset, extras)` makes the same shapes ahead. A game in which he swims gives `swim: SWIM` of `fox/swim.js`, and says with `setWet` how far under he is; what he wears round his head is the game's own, and `setGuard` keeps his paws out of it. A game in which he goes through tunnels and up ladders gives `travel: TRAVEL` of `fox/travel-moves.js`, scales his group to `TRAVEL_SIZE` (`fox/travel.js`) and says each picture where he is with `act(how, k, pose)`; his balls for a gap test are the game's own, made from the same sheets (`travelSheet`).
 7. What moved leaves the game: the copies, their tests (`fox.test.js`, `steps.test.js`), `tools/pip-fox` and `npm run pip`. A test that needs the inside of the fox imports it from `pips-engine/fox/`. The game's documents say where Pip is now.
+8. Pip's face is painted by a second material: `skin.material` is a list of two. A game that swaps, clones or counts it has to know. A tool that reads his geometry and not his materials gets no brows, mouth or blush. `poke(on)` answers a finger on him (call what the tap does at once, as before), and `hush(true)` while the child holds a piece.
+9. The flat Pip on a button: `pipFace({ className, extras })` from `pips-engine/ui/pip-face/pip-face.js`; a script that bakes an icon or writes a `<symbol>` takes `pipFaceMarkup(extras)` and `PIP_BOX`. What only one game draws on him goes in as `extras`. The game's own drawing and its test then go.
 8. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
 
 ## A game takes the sound

@@ -3,6 +3,7 @@ import { Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Web
 import { createPip } from '../src/fox/Pip.js';
 import { POSES } from '../src/fox/gestures.js';
 import { installToonShading } from '../src/look/materials.js';
+import { pipFace } from '../src/ui/pip-face/pip-face.js';
 import { boardDemo } from './board.js';
 import pack from '../package.json';
 
@@ -100,16 +101,21 @@ function live() {
   quality.addEventListener('change', make);
   calm.addEventListener('change', () => pip.setCalm(calm.checked));
   let from = null;
+  let went = 0;
   canvas.addEventListener('pointerdown', (event) => {
     from = event.clientX;
+    went = 0;
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove', (event) => {
     if (from === null) return;
+    went += Math.abs(event.clientX - from);
     turn += (event.clientX - from) / 100;
     from = event.clientX;
     pip.group.rotation.y = turn;
   });
+  // A tap that turns him no further than a finger trembles is meant for him.
+  canvas.addEventListener('pointerup', () => { if (from !== null && went < 8) pip.poke(true); });
   for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { from = null; });
   make();
 
@@ -131,6 +137,11 @@ function live() {
 }
 
 el('version').textContent = `v${pack.version}`;
+for (const size of [96, 48, 24]) {
+  const face = pipFace();
+  face.setAttribute('height', String(size));
+  el('flat').append(face);
+}
 boardDemo();
 try {
   installToonShading();

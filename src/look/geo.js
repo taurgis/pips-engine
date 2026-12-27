@@ -26,14 +26,14 @@ export const DETAIL = Object.freeze({
 /** Places on High: round things get more corners; flat boxes would gain nothing. */
 export const ROUND = Object.freeze({ level: 2, box: 1, big: [18, 12], mid: [12, 8], small: [8, 5], tiny: [6, 3], sides: 16, ring: [6, 16], tube: [10, 7] });
 /**
- * Pip per quality: he is the largest thing a child looks at. Old iPads play on
- * Balanced, where a finer Pip would take the room that other figures need, so
- * there only his head and tail are a step rounder than the rest.
+ * Pip per quality: he is the largest thing a child looks at, so he is rounder than the rest. Old
+ * iPads play on Balanced; on the second measurement there a thousand triangles cost 0.02 ms.
+ * `eye` and `ear` are for his eyes and ears, where corners show first. Battery saver is coarse.
  */
 export const PIP_DETAIL = Object.freeze({
-  high: { level: 2, box: 1, big: [18, 12], mid: [11, 8], small: [8, 5], tiny: [5, 3], sides: 12, ring: [5, 14], tube: [10, 11] },
-  balanced: { ...DETAIL.high, tube: [10, 10] },
-  saver: DETAIL.saver,
+  high: { level: 2, box: 1, big: [36, 24], mid: [16, 12], small: [14, 10], tiny: [8, 6], eye: [24, 18], ear: [20, 16], sides: 16, ring: [8, 20], tube: [14, 12] },
+  balanced: { level: 2, box: 1, big: [22, 15], mid: [11, 8], small: [9, 7], tiny: [6, 4], eye: [15, 11], ear: [14, 11], sides: 12, ring: [5, 14], tube: [10, 10] },
+  saver: { ...DETAIL.saver, eye: DETAIL.saver.mid, ear: DETAIL.saver.mid },
 });
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);

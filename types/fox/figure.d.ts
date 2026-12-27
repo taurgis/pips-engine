@@ -17,7 +17,8 @@ export function createFigure({ preset, extras, geometry }?: {
     dispose(): void;
 };
 /**
- * What his face and neck do, on top of the sheet.
+ * What his face and neck do, on top of the sheet. `lids` 1 is shut, `joy` 1 is glad arcs for
+ * eyes; `worry`, `wide`, `brow` and `smile` are what his brows, eyes and mouth say (face-paint.js).
  */
 export type Face = {
     pitch: number;
@@ -37,4 +38,9 @@ export type Face = {
     mouth: number;
     scarfX: number;
     scarfZ: number;
+    joy?: number;
+    worry?: number;
+    wide?: number;
+    brow?: number;
+    smile?: number;
 };

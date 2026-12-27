@@ -29,6 +29,11 @@ export namespace SPRINGS {
     let gazeY: number[];
     let lids: number[];
     let mouth: number[];
+    let joy: number[];
+    let worry: number[];
+    let wide: number[];
+    let brow: number[];
+    let smile: number[];
     let scarfX: number[];
     let scarfZ: number[];
     let pawLx: number[];

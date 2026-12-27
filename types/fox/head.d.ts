@@ -1,9 +1,15 @@
 /**
  * The parts of his head by the bone that carries them: `inked` get an ink line, `plain` do not.
- * @param {typeof import('../look/geo.js').DETAIL['high']} d
- * @returns {Record<'inked'|'plain', [string, import('three').BufferGeometry[]][]>}
+ * The ball of his head comes on its own: it wears the face.
+ * @param {typeof import('../look/geo.js').PIP_DETAIL['high']} d
+ * @returns {{ inked: [string, import('three').BufferGeometry[]][], plain: [string, import('three').BufferGeometry[]][],
+ *             ball: import('three').BufferGeometry }}
  */
-export function headParts(d: typeof import("../look/geo.js").DETAIL["high"]): Record<"inked" | "plain", [string, any[]][]>;
+export function headParts(d: typeof import("../look/geo.js").PIP_DETAIL["high"]): {
+    inked: [string, any[]][];
+    plain: [string, any[]][];
+    ball: any;
+};
 /** Where each bone of the head turns, in its numbers. */
 export const JOINTS: Readonly<{
     earL: number[];

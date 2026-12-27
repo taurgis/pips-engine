@@ -130,9 +130,9 @@ export const ROUND: Readonly<{
     tube: number[];
 }>;
 /**
- * Pip per quality: he is the largest thing a child looks at. Old iPads play on
- * Balanced, where a finer Pip would take the room that other figures need, so
- * there only his head and tail are a step rounder than the rest.
+ * Pip per quality: he is the largest thing a child looks at, so he is rounder than the rest. Old
+ * iPads play on Balanced; on the second measurement there a thousand triangles cost 0.02 ms.
+ * `eye` and `ear` are for his eyes and ears, where corners show first. Battery saver is coarse.
  */
 export const PIP_DETAIL: Readonly<{
     high: {
@@ -142,22 +142,28 @@ export const PIP_DETAIL: Readonly<{
         mid: number[];
         small: number[];
         tiny: number[];
+        eye: number[];
+        ear: number[];
         sides: number;
         ring: number[];
         tube: number[];
     };
     balanced: {
-        tube: number[];
         level: number;
         box: number;
         big: number[];
         mid: number[];
         small: number[];
         tiny: number[];
+        eye: number[];
+        ear: number[];
         sides: number;
         ring: number[];
+        tube: number[];
     };
     saver: {
+        eye: number[];
+        ear: number[];
         level: number;
         box: number;
         big: number[];

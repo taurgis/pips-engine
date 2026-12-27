@@ -5,11 +5,10 @@ export function createMotion({ seed, side, swim }?: {
     side?: number;
     swim?: import("./swim.js").Swim | null;
 }): {
-    at: {
-        squash: number;
-    };
+    at: Record<string, any>;
     speed: {};
     out: {
+        blink: number;
         swim: number;
         hop: number;
         fly: number;
@@ -35,6 +34,10 @@ export function createMotion({ seed, side, swim }?: {
     setPose(next: any): void;
     /** One hop on the spot, whatever he is doing. */
     hop(height?: number): void;
+    /** A finger on him, on his left (1) or right (-1): three answers in turn (touch.js). */
+    poke(on?: number): void;
+    /** While the child holds a piece, he starts nothing by himself. */
+    hush(on: any): void;
     perk(): void;
     say(seconds: any): void;
     /** Look at a side, in radians from straight ahead; null lets him look round again. */

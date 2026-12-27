@@ -139,6 +139,10 @@ export const POSES = Object.freeze({
     both(T, 'x', 0.1 * crouch);
     both(T, 'z', -0.22 * bow - 0.12 * glad);
     T.mouth = max(0.25, 0.6 * air, 0.75 * bow, 0.6 * glad);
+    T.joy = max(glad, air > 0.3 ? 1 : 0);
+    T.wide = crouch;
+    T.smile = 1;
+    T.brow = 0.8;
     T.wag = max(0.2, bow, glad * 0.8) * 0.6;
     T.wagSpeed = 13;
     T.keySpeed = 9;
@@ -153,18 +157,24 @@ export const POSES = Object.freeze({
     const burst = during(round, -0.01, 0.12, 1.55, 1.95);
     const swing = sin(round * 10.5) * burst;
     T.hipsX += -0.014 * lean;
-    T.chestLean += 0.12 * lean;
+    // With the shoulder in it: his chest swings round behind the paw.
+    T.chestLean += 0.2 * lean + 0.05 * swing;
+    T.chestY += -0.05 * up - 0.07 * swing;
     T.chestX += -0.08 * up;
-    T.headZ += -0.17 * up - 0.03 * swing;
-    T.headY += 0.12 * up;
+    // and his head tips away, so that the paw stands free beside it.
+    T.headZ += -0.28 * up - 0.05 * swing;
+    T.headY += 0.1 * up;
     T.headX += -0.05 * up + 0.025 * swing;
     T.mouth = 0.5 * up * (0.45 + 0.55 * burst);
+    T.smile = 1;
+    T.brow = 0.7 * up;
+    T.joy = during(round, 0.35, 0.4, 1.3, 1.4);
     T.wag = 0.3 * up;
     T.wagSpeed = 7;
     T.keySpeed = 2;
     T.earRz += 0.12 * up;
     T.earLy += -0.2 * up;
-    paw(T, 'L', 0.15, 0.075 + 0.33 * up + 0.075 * swing, 0.108 + 0.25 * up + 0.03 * swing, max(up, lean * 0.3));
+    paw(T, 'L', 0.2 + 0.03 * swing, 0.075 + 0.4 * up + 0.095 * swing, 0.108 + 0.2 * up + 0.035 * swing, max(up, lean * 0.3));
   },
 
   /** He looks there first, then points, then looks at the child: do you see it? */
@@ -190,6 +200,9 @@ export const POSES = Object.freeze({
     T.chestX += -0.05 * out;
     T.hipsX += s * 0.012 * out;
     T.mouth = 0.4 * during(t, 0.42, 0.5, 1.2, 1.4) + 0.35 * asks;
+    T.wide = 0.8 * from(t, 0.05, 0.1);
+    T.brow = 0.8;
+    T.smile = 0.8;
     T.wag = 0.14;
     T.wagSpeed = 6;
     T.keySpeed = 2;
@@ -222,6 +235,10 @@ export const POSES = Object.freeze({
     T.gazeX = -0.3 * sad * (1 - again) * (1 - peek);
     T.lids = 0.7 * during(t, 0.4, 0.55, 0.75, 0.95);
     T.mouth = 0.5 * start;
+    T.wide = start;
+    T.worry = sad * (1 - again);
+    T.brow = 0.5 * start + 0.5 * sad * (1 - again);
+    T.smile = 0.5 - 1.1 * sad * (1 - again) + 0.5 * again;
     T.tailX += -0.1 * sad;
     T.wag = 0.1 * again;
     T.wagSpeed = 4;
@@ -249,6 +266,8 @@ export const POSES = Object.freeze({
     T.headX += -0.42 * yawn + 0.05 * low + 0.36 * deep - 0.06 * jerk;
     T.headZ += 0.05 * low + 0.16 * deep + 0.12 * doze;
     T.breath = 0.6 * low + 0.5 * doze;
+    T.smile = 0.3;
+    T.worry = 0.55 * low;
     T.mouth = 1.3 * yawn + 0.12 * deep;
     T.lids = max(0.98 * yawn, 0.55 * low + 0.45 * from(t, 3.4, 4.6) - 0.45 * peep - 0.3 * jerk);
     both(T, 'x', -0.55 * yawn - 0.12 * low);
@@ -275,6 +294,9 @@ export const POSES = Object.freeze({
     both(T, 'x', 0.16 * up);
     T.earLy += -0.45 * up + 0.7 * turned;
     T.earRy += -0.1 * up + 0.4 * from(t, 0.8, 0.9);
+    T.wide = 0.6 * up;
+    T.brow = 0.9 * up;
+    T.smile = 0.15;
     paw(T, 'R', -0.075, 0.2 + 0.008 * sin(t * 3), 0.24, up);
   },
 

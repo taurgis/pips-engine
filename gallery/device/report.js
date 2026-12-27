@@ -42,7 +42,7 @@ export function deviceName(userAgent, touchPoints) {
 const AGAINST = {
   shadow4: 'busy', shadow1: 'busy', shadow0: 'busy', sharp89: 'busy', sharp79: 'busy', sharp63: 'busy',
   high: 'busy', low: 'busy', mediump: 'busy', mirror: 'water',
-  held: 'busy', dense: 'busy', pieces: 'busy', pips: 'busy', paper: 'busy', veil: 'busy', four: 'busy', kept: 'busy',
+  held: 'busy', dense: 'busy', pieces: 'busy', pips: 'busy', near: 'busy', face: 'near', paper: 'busy', veil: 'busy', four: 'busy', kept: 'busy',
 };
 
 /** One line per measurement, and how much slower the second round was. */

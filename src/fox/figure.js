@@ -6,15 +6,18 @@
 
 import { Bone, BufferGeometry, Group, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import { actorInk, plainMaterial } from '../look/materials.js';
-import { BONES, HEAD_SCALE, joint, restJoints } from './rig.js';
+import { BONES, joint, restJoints } from './rig.js';
 import { MORE_BONES, namesWith, NO_EXTRAS, pipGeometry, SIZE } from './shape.js';
 import { solve } from './solve.js';
+import { applyFace, createFacePaint } from './face-paint.js';
 
 /**
- * What his face and neck do, on top of the sheet.
+ * What his face and neck do, on top of the sheet. `lids` 1 is shut, `joy` 1 is glad arcs for
+ * eyes; `worry`, `wide`, `brow` and `smile` are what his brows, eyes and mouth say (face-paint.js).
  * @typedef {{ pitch: number, yaw: number, roll: number, twist: number, breathe: number,
  *   earLx: number, earLy: number, earLz: number, earRx: number, earRy: number, earRz: number, gazeX: number, gazeY: number,
- *   lids: number, mouth: number, scarfX: number, scarfZ: number }} Face
+ *   lids: number, mouth: number, scarfX: number, scarfZ: number,
+ *   joy?: number, worry?: number, wide?: number, brow?: number, smile?: number }} Face
  */
 
 const clamp = (/** @type {number} */ v, /** @type {number} */ most) => Math.min(most, Math.max(-most, v));
@@ -61,7 +64,7 @@ function buildBones(extras) {
 }
 
 /** Bring every bone to a sheet and a face. */
-function apply(bones, /** @type {import('./poses.js').Sheet} */ sheet, /** @type {Face} */ face) {
+function apply(bones, paint, /** @type {import('./poses.js').Sheet} */ sheet, /** @type {Face} */ face) {
   const J = solve(sheet);
   BONES.forEach(([name, a, b], i) => {
     const [from, to] = [joint(J, a), joint(J, b)];
@@ -84,27 +87,19 @@ function apply(bones, /** @type {import('./poses.js').Sheet} */ sheet, /** @type
   for (const name of ['chest', 'neck', 'mid']) {
     bones[name].quaternion.premultiply(turn.setFromAxisAngle(about, face.twist * (name === 'mid' ? 0.4 : 1)));
   }
-  const air = 1 + 0.02 * face.breathe;
-  bones.chest.scale.set(air, air, 1);
+  const air = 1 + 0.045 * face.breathe;
+  bones.chest.scale.set(air, 1 + 0.03 * face.breathe, 1);
+  bones.mid.scale.set(1 + 0.03 * face.breathe, 1, 1);
 
-  const { head, earL, earR, gaze, lids, mouth, scarf } = bones;
-  head.position.set(J.head[0] * SIZE, J.head[1] * SIZE, J.head[2] * SIZE);
+  const { head, earL, earR, scarf } = bones;
+  head.position.set(J.head[0] * SIZE, (J.head[1] + 0.0035 * face.breathe) * SIZE, J.head[2] * SIZE);
   head.rotation.order = 'YXZ';
   head.rotation.set(clamp(sheet.hp + face.pitch, 0.75), clamp(sheet.hw + face.yaw, 1.15), clamp(sheet.hr + face.roll, 0.6));
   // Flattened: back, and out to the sides.
   for (const [ear, x, y, z, side] of /** @type {const} */ ([[earL, face.earLx, face.earLy, face.earLz, 1], [earR, face.earRx, face.earRy, face.earRz, -1]])) {
     ear.rotation.set(mix(x, -1.15, sheet.ear), y, mix(z, -0.5 * side, sheet.ear));
   }
-  const unit = HEAD_SCALE * SIZE;
-  const { home } = gaze.userData;
-  gaze.position.set(home.x + face.gazeX * 0.0125 * unit, home.y + face.gazeY * 0.01 * unit, home.z - Math.abs(face.gazeX) * 0.002 * unit);
-  const shut = Math.min(1, Math.max(0, face.lids, sheet.lids));
-  // Less than this would look like a brow, not like a lid.
-  if (shut < 0.3) lids.scale.setScalar(0.001);
-  else lids.scale.set(1, shut, 1);
-  const open = Math.min(1.35, Math.max(0, face.mouth, sheet.mouth));
-  if (open < 0.04) mouth.scale.setScalar(0.001);
-  else mouth.scale.set(0.75 + 0.25 * open, open, 1);
+  applyFace(bones, paint, sheet, face);
   scarf.rotation.set(Math.max(-1.1, Math.min(0.12, face.scarfX)), 0, clamp(face.scarfZ, 0.7));
 }
 
@@ -115,7 +110,8 @@ function apply(bones, /** @type {import('./poses.js').Sheet} */ sheet, /** @type
  */
 export function createFigure({ preset = 'balanced', extras = NO_EXTRAS, geometry = pipGeometry(preset, extras) } = {}) {
   const bones = buildBones(extras);
-  const skin = new SkinnedMesh(geometry, plainMaterial);
+  const paint = createFacePaint();
+  const skin = new SkinnedMesh(geometry, [plainMaterial, paint.material]);
   skin.name = 'pip';
   skin.castShadow = true;
   const group = new Group();
@@ -149,9 +145,10 @@ export function createFigure({ preset = 'balanced', extras = NO_EXTRAS, geometry
     /** His skin as one mesh, for a tool that reads it. */
     skin,
     /** @param {import('./poses.js').Sheet} sheet @param {Face} face */
-    apply: (sheet, face) => apply(bones, sheet, face),
+    apply: (sheet, face) => apply(bones, paint, sheet, face),
     dispose() {
       geometry.dispose();
+      paint.material.dispose();
       outline.dispose();
       skeleton.dispose();
     },

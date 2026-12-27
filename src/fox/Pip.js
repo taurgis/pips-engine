@@ -131,6 +131,12 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
     turnsTo(next) { motion.turnsTo(next); },
     /** Prick up both ears, once per thing in a chain. */
     perk() { motion.perk(); },
+    /** A finger on him, on his left (1) or right (-1). Call what the tap does at once, as before:
+     *  his answer does not hold it up. @param {number} [on] 1 his left, -1 his right */
+    poke(on) { motion.poke(on); },
+    /** While the child holds a piece he starts nothing by himself: no look aside, no fidget.
+     *  @param {boolean} on */
+    hush(on) { motion.hush(on); },
     /** One hop on the spot. @param {number} [height] */
     hop(height) { motion.hop(height); },
     /** Move his mouth for so many seconds. @param {number} seconds */

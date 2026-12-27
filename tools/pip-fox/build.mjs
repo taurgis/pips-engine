@@ -13,7 +13,7 @@ import { simplify } from './simplify.mjs';
 import { BOX, carriers, colour, inked, ramp, skin } from './shapes.mjs';
 
 /** Triangles of his skin and of his muzzle, per quality. */
-export const SIZES = { high: [3000, 260], balanced: [1520, 150], saver: [700, 70] };
+export const SIZES = { high: [5600, 700], balanced: [3200, 360], saver: [700, 70] };
 /** What the numbers are made from. */
 export const SOURCES = ['build.mjs', 'field.mjs', 'muzzle.mjs', 'shapes.mjs', 'simplify.mjs', '../../src/fox/rig.js'];
 export const stamp = () => SOURCES.reduce((hash, name) => hash.update(readFileSync(new URL(name, import.meta.url))), createHash('sha256'))

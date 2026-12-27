@@ -194,7 +194,7 @@ export function mood(s, motion, { air = 0, back = 0, tucked = 0, joy = tucked, d
       twist: at.chestTwist + at.tailTwist * 0.1,
       breathe: out.breathe,
       earLx: at.earLx * room, earLy: at.earLy * room, earLz: at.earLz * room, earRx: at.earRx * room, earRy: at.earRy * room, earRz: at.earRz * room,
-      gazeX: at.gazeX, gazeY: at.gazeY, lids: at.lids * (1 - sheet.awake), mouth: at.mouth,
+      gazeX: at.gazeX, gazeY: at.gazeY, lids: max(at.lids, out.blink) * (1 - sheet.awake), mouth: at.mouth, joy: at.joy, worry: at.worry, wide: at.wide, brow: at.brow, smile: at.smile,
       scarfX: at.scarfX * room, scarfZ: at.scarfZ * room,
     },
   };

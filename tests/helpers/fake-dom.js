@@ -7,6 +7,7 @@ export function fakeDom() {
     activeElement: null,
     listeners: [],
     createElement: (tag) => element(tag),
+    createElementNS: (_, tag) => element(tag),
     addEventListener(type, handler, capture) { doc.listeners.push({ type, handler, capture }); },
     removeEventListener(type, handler) {
       doc.listeners = doc.listeners.filter((l) => !(l.type === type && l.handler === handler));
@@ -39,6 +40,7 @@ export function fakeDom() {
         return child;
       },
       appendChild: (child) => node.insertBefore(child, null),
+      append: (...children) => { for (const child of children) node.insertBefore(child, null); },
       remove() { take(node); },
       addEventListener(type, handler) { node.listeners.push({ type, handler }); },
       focus() {

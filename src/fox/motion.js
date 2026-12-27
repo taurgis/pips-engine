@@ -8,6 +8,8 @@
  */
 
 import { FIDGETS, HOPS, POSES, STILL } from './gestures.js';
+import { createLife } from './life.js';
+import { createTouch } from './touch.js';
 import { dice, PAW_REST, SPRINGS } from './springs.js';
 
 /** The paws, which the floor stops. */
@@ -29,18 +31,22 @@ const mix = (a, b, k) => a + (b - a) * k;
  *  @param {{ seed?: number, side?: number, swim?: import('./swim.js').Swim | null }} [options] */
 export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
   const random = dice(seed);
-  const between = (a, b) => a + random() * (b - a);
   /** Where everything is, how fast it goes, and where it wants to be. */
+  /** @type {Record<string, any>} */
   const at = {};
   const speed = {};
+  /** @type {Record<string, any>} */
   const want = {};
   /** What the bones read: `at` plus what is not a spring. */
   // `fly`: how far through a hop he is, 0 to 1; `leap`: how much of a leap it is, 0 for a little hop.
   // `foot`: where he has shifted his front paws to, left and right, sideways and forward.
-  // `swim`: seconds into his round under water, or -1.
-  const out = { swim: -1, hop: 0, fly: 0, leap: 0, foot: [0, 0, 0, 0], stretch: 1, breathe: 0, key: 0, tail: new Float64Array(TAIL), lift: new Float64Array(TAIL) };
+  // `swim`: seconds into his round under water, or -1. `blink`: how far a blink has his lids down.
+  const out = { blink: 0, swim: -1, hop: 0, fly: 0, leap: 0, foot: [0, 0, 0, 0], stretch: 1, breathe: 0, key: 0, tail: new Float64Array(TAIL), lift: new Float64Array(TAIL) };
   const tailSpeed = new Float64Array(TAIL);
   const liftSpeed = new Float64Array(TAIL);
+  const alive = createLife(random, out, { side: tailSpeed, lift: liftSpeed });
+  const { blink, state: life } = alive;
+  const touch = createTouch();
 
   let pose = 'idle';
   let time = 0;
@@ -57,11 +63,6 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
   let queue = null; // [seconds until he pushes off, height]
   let wagging = 0;
   const now = { air: 0, wet: 0, side, aim: null, swims: swim !== null };
-  const life = {
-    side: 1, shift: 2, yaw: 0, pitch: 0, glance: 1.5, sinceGlance: 9, tilt: 0,
-    blink: 2, blinkFor: 9, ear: 3, earSide: 'L', earFor: 9, earTurn: 0, fidget: null, fidgetFor: 0, next: 7, last: '',
-  };
-
   const rest = (name) => SPRINGS[name][2] ?? 0;
   for (const name of NAMES) {
     at[name] = want[name] = rest(name);
@@ -69,68 +70,11 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
   }
   at.squash = want.squash = 1;
 
-  const blink = () => {
-    if (life.blinkFor > 0.2) life.blinkFor = 0;
-  };
-
-  /** Eyes that wander, weight that shifts, an ear that hears something. */
-  function live(dt) {
-    life.blinkFor += dt;
-    life.sinceGlance += dt;
-    life.earFor += dt;
-    if ((life.blink -= dt) < 0) {
-      blink();
-      life.blink = random() < 0.18 ? 0.32 : between(1.8, 5);
-    }
-    if ((life.ear -= dt) < 0) {
-      life.ear = between(2.2, 6);
-      life.earSide = random() < 0.5 ? 'L' : 'R';
-      life.earFor = 0;
-      life.earTurn = between(-0.4, 0.25);
-    }
-    if (pose !== 'idle') {
-      life.fidget = null;
-      life.next = max(life.next, 3);
-      life.yaw = life.pitch = life.tilt = 0;
-      return;
-    }
-    if ((life.shift -= dt) < 0) {
-      life.side = -life.side;
-      // The paw he takes his weight off stands a little elsewhere after it.
-      const foot = life.side > 0 ? 2 : 0;
-      out.foot[foot] = between(-0.012, 0.012);
-      out.foot[foot + 1] = between(-0.03, 0.022);
-      life.shift = between(3, 7);
-    }
-    if ((life.glance -= dt) < 0) {
-      const away = random();
-      const was = life.yaw;
-      // Mostly at the child, now and then at something beside or above him.
-      life.yaw = away < 0.45 ? 0 : between(0.25, 0.6) * (random() < 0.5 ? -1 : 1);
-      life.pitch = away < 0.45 ? 0 : between(-0.35, 0.18);
-      life.tilt = between(-0.07, 0.07);
-      life.glance = between(1.2, away < 0.45 ? 4.2 : 2.4);
-      life.sinceGlance = 0;
-      if (abs(was - life.yaw) > 0.4) blink();
-    }
-    if (life.fidget) {
-      life.fidgetFor += dt;
-      if (life.fidgetFor > FIDGETS[life.fidget].long) {
-        life.fidget = null;
-        life.next = between(6, 13);
-      }
-    } else if ((life.next -= dt) < 0 && !look && rise === 0) {
-      const names = Object.keys(FIDGETS).filter((name) => name !== life.last && (wet < 0.5 || !FIDGETS[name].dry));
-      life.fidget = life.last = names[Math.floor(random() * names.length)];
-      life.fidgetFor = 0;
-    }
-  }
-
   /** Fill `want` for this moment. `wag` and `wagSpeed` are read from it as they are, without a spring. */
   function ask(t, still) {
     for (const name of NAMES) want[name] = rest(name);
     want.squash = 1;
-    want.wag = 0.07;
+    want.wag = 0.12;
     want.wagSpeed = 1.7;
     want.keySpeed = 1.4;
     now.air = still ? 0 : now.air;
@@ -139,7 +83,7 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
 
     if (!still) {
       // Breathing never stops; under water he also sways along.
-      want.hipsX += life.side * (pose === 'idle' ? 0.011 : 0) + wet * 0.012 * sin(clock * 0.9);
+      want.hipsX += life.side * (pose === 'idle' ? 0.017 : 0) + wet * 0.012 * sin(clock * 0.9);
       want.hipsLean += -life.side * (pose === 'idle' ? 0.035 : 0) + wet * 0.03 * sin(clock * 0.9 + 0.6);
       want.chestLean += life.side * (pose === 'idle' ? 0.05 : 0) - wet * 0.03 * sin(clock * 0.9);
       want.headZ += wet * 0.05 * sin(clock * 0.9 - 0.8) + life.tilt;
@@ -179,7 +123,7 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
       want.headX += 0.035 * sin(clock * 8.5) - 0.02;
       want.headZ += 0.03 * sin(clock * 5.1);
     }
-    if (life.blinkFor < 0.13) want.lids = 1.1;
+    touch.answer(want);
     // What hangs loose lags behind the jump, and floats under water.
     const fling = clamp(rise, -2.4, 2.4);
     want.earLx += -0.2 * fling * (1 - 0.5 * wet);
@@ -290,13 +234,16 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
     out.lift.fill(at.tailX);
     tailSpeed.fill(0);
     liftSpeed.fill(0);
-    out.hop = rise = out.breathe = out.key = 0;
+    out.hop = rise = out.breathe = out.key = out.blink = 0;
+    life.blinkFor = 9;
+    touch.forget();
     out.stretch = 1;
     now.air = 0;
     fade = 0;
   }
 
-  /** Calm: no hop, no sway, no blink. One soft fade into a pose, and then still. */
+  /** Calm: no hop and no sway. One soft fade into a pose, and then only his breath, his blinks and
+   *  his face when he is tapped. */
   function fadeOn(dt) {
     ask(STILL[pose], true);
     const k = min(1, dt / max(1e-6, fade));
@@ -306,6 +253,19 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
       out.tail[i] += (want.tailY - out.tail[i]) * k;
       out.lift[i] += (want.tailX - out.lift[i]) * k;
     }
+  }
+
+  function stillLife(dt) {
+    if (fade > 0) fadeOn(dt);
+    else {
+      ask(STILL[pose], true);
+      touch.answer(want, true);
+      for (const name of ['joy', 'smile']) at[name] += (want[name] - at[name]) * min(1, dt / 0.15);
+    }
+    touch.step(dt);
+    alive.blinks(dt);
+    out.blink = alive.lids();
+    out.breathe = alive.breathe(dt, wet, at.doze) * (1 + at.breath);
   }
 
   return {
@@ -321,7 +281,7 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
      * fade. Waiting, looking round and a fidget look fine at half rate.
      */
     get busy() {
-      if (calm) return fade > 0;
+      if (calm) return fade > 0 || touch.felt;
       return out.hop > 0 || queue !== null || (pose !== 'idle' && time < (pose === 'jump' ? 4 : 1));
     },
     /** Which way he turns to cheer from now on: see `createPip`. */
@@ -340,6 +300,18 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
       queue = [0.09, height];
       speed.squash -= 2.4;
     },
+    /** A finger on him, on his left (1) or right (-1): three answers in turn (touch.js). */
+    poke(on = 1) {
+      if (!touch.tap(on) || calm) return;
+      speed.squash -= 2;
+      speed.hipsY -= 0.4;
+      speed.headX += 1.1;
+      for (const ear of ['earL', 'earR']) speed[`${ear}x`] += 7;
+      speed[on < 0 ? 'earRz' : 'earLz'] += 8 * Math.sign(on || 1);
+      blink();
+    },
+    /** While the child holds a piece, he starts nothing by himself. */
+    hush(on) { life.quiet = Boolean(on); },
     perk() {
       if (calm) return;
       for (const ear of ['earL', 'earR']) speed[`${ear}x`] += 9;
@@ -374,13 +346,15 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
     step(dt) {
       if (dt <= 0) return;
       if (calm) {
-        if (fade > 0) fadeOn(dt);
+        stillLife(dt);
         return;
       }
       clock += dt;
       talk = max(0, talk - dt);
       if (look) look.since += dt;
-      live(dt);
+      touch.step(dt);
+      alive.step(dt, { pose, looks: look !== null, up: rise !== 0, wet });
+      out.blink = alive.lids();
       const pace = 1 - 0.22 * wet; // under water everything takes longer
       hops(time, time + dt * pace);
       time += dt * pace;
@@ -392,7 +366,7 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
         fly(part);
         spring(part);
       }
-      out.breathe = (sin(clock * (2.1 - 0.5 * wet)) * 0.5 + 0.5 * sin(clock * (2.1 - 0.5 * wet) - 0.7)) * (1 + at.breath);
+      out.breathe = alive.breathe(dt, wet, at.doze) * (1 + at.breath);
       out.stretch = clamp(at.squash * (1 + clamp(abs(rise) - 0.5, 0, 2) * 0.045), 0.74, 1.24);
     },
   };

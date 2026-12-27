@@ -9,8 +9,10 @@ import { FIDGETS, HOPS, POSES, STILL } from '../../src/fox/gestures.js';
 import { createMotion } from '../../src/fox/motion.js';
 import { createPip, pipSteps } from '../../src/fox/Pip.js';
 import { STAMP } from '../../src/fox/data.js';
+import { FELT_S } from '../../src/fox/touch.js';
 import { NAMES, pipGeometry } from '../../src/fox/shape.js';
 import { stamp } from '../../tools/pip-fox/build.mjs';
+import { assertStill, holding } from '../helpers/still.js';
 
 const run = (pip, seconds, each = () => {}, step = 1 / 60) => {
   for (let t = 0; t < seconds; t += step) {
@@ -22,9 +24,6 @@ const where = (pip, name) => {
   pip.group.updateMatrixWorld(true);
   return pip.bones[name].getWorldPosition(new Vector3());
 };
-const snapshot = (pip) => Object.values(pip.bones).map((bone) => [
-  ...bone.quaternion.toArray(), ...bone.position.toArray(), ...bone.scale.toArray(),
-].map((value) => value.toFixed(4)).join());
 
 /** Every part of a leg, with the bone at its far end. */
 const LEGS = ['L', 'R'].flatMap((side) => [['upper', 'fore'], ['fore', 'hand'], ['hand', 'paw'], ['thigh', 'shank'], ['shank', 'foot'], ['foot', 'toes']]
@@ -101,8 +100,8 @@ test('every vertex hangs wholly on bones that exist, and Battery saver has a coa
     triangles[preset] = (geometry.index.count + geometry.userData.line) / 3;
   }
   assert.ok(triangles.saver < 2900, `saver ${triangles.saver}`);
-  assert.ok(triangles.balanced < 7500, `balanced ${triangles.balanced}`);
-  assert.ok(triangles.high < 12500, `high ${triangles.high}`);
+  assert.ok(triangles.balanced < 13000, `balanced ${triangles.balanced}`);
+  assert.ok(triangles.high < 26500, `high ${triangles.high}`);
 });
 
 test('made in steps he is the same as made at once', () => {
@@ -134,7 +133,7 @@ test('nothing of him goes through the floor, whatever he does', () => {
   });
 });
 
-test('calm motion fades into a pose and then holds it still', () => {
+test('calm motion fades into a pose and then only breathes and blinks', () => {
   const pip = createPip();
   pip.setCalm(true);
   for (const pose of /** @type {const} */ (['cheer', 'point'])) {
@@ -142,13 +141,46 @@ test('calm motion fades into a pose and then holds it still', () => {
     assert.ok(pip.busy);
     run(pip, 1);
     assert.ok(!pip.busy);
-    const before = snapshot(pip);
+    const before = holding(pip);
     pip.perk();
     pip.hop();
     pip.say(2);
-    run(pip, 1);
-    assert.deepEqual(snapshot(pip), before);
+    // Shorter than a short mood lasts.
+    run(pip, 2.5, () => assertStill(pip, before, pose));
   }
+  pip.setPose(null);
+  run(pip, 1);
+  const chest = [];
+  const lids = [];
+  const skin = /** @type {any} */ (pip.group.getObjectByName('pip'));
+  run(pip, 12, () => {
+    chest.push(pip.bones.chest.scale.x);
+    lids.push(skin.material[1].userData.uniforms.uLid.value.x);
+  });
+  assert.ok(Math.max(...chest) - Math.min(...chest) > 0.06, 'his breath can be seen');
+  assert.ok(Math.min(...lids) === 0 && Math.max(...lids) === 1, 'he blinks');
+});
+
+test('a tap is answered in three ways in turn, one at a time, and in calm motion by his face', () => {
+  const answer = (pip) => {
+    pip.poke(1);
+    run(pip, 0.6);
+    const shown = holding(pip);
+    // A second tap while he answers changes nothing.
+    pip.poke(-1);
+    run(pip, FELT_S);
+    return shown.map(({ name, quaternion, position }) => `${name} ${[...quaternion.toArray(), ...position.toArray()].map((v) => v.toFixed(1))}`).join();
+  };
+  const pip = createPip({ preset: 'saver' });
+  run(pip, 1);
+  assert.equal(new Set([answer(pip), answer(pip), answer(pip)]).size, 3);
+  pip.setCalm(true);
+  run(pip, 1);
+  const still = holding(pip);
+  pip.poke(1);
+  assert.ok(pip.busy);
+  run(pip, FELT_S + 0.2, () => assertStill(pip, still));
+  assert.ok(!pip.busy);
 });
 
 test('slow frames skip no hop, and end where quick frames end', () => {

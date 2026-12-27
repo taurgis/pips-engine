@@ -38,7 +38,8 @@ const version = `v${JSON.parse(git('show', `${commit}:package.json`)).version}`;
 const work = mkdtempSync(join(tmpdir(), 'pips-roll-out-'));
 const branch = `engine-${version}`;
 const results = [];
-for (const game of named.length ? named : Object.keys(GAMES)) {
+// A game with `onlyNamed` (games.json) takes a new version only when somebody asks for it by name.
+for (const game of named.length ? named : Object.keys(GAMES).filter((name) => !GAMES[name].onlyNamed)) {
   const dir = join(work, game);
   try {
     clone(game, dir);

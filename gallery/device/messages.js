@@ -53,6 +53,8 @@ export const NAMES = Object.freeze({
   dense: '4x driehoeken',
   pieces: '10x losse stukken',
   pips: '8x Pip',
+  near: 'Pip groot, effen gezicht',
+  face: 'Pip groot, geverfd gezicht',
   paper: 'grond met papier',
   veil: 'waas over alles',
   four: 'grond schaduw 4 vast',
