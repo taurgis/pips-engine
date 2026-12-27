@@ -13,6 +13,7 @@
 // song begins (`startBar`).
 
 import { composeBar, stepsPerBar } from './composer.js';
+import { madeSwell, madeTouch } from './generate.js';
 import { stepSecondsFor, VoiceBudget } from './sequencer.js';
 import { playVoice, soundingLength } from './voices.js';
 import { createBank, INSTRUMENT_OF, isHard } from './bank.js';
@@ -21,6 +22,8 @@ import { hashSeed, mulberry32, midiToFrequency } from './theory.js';
 
 /** A song has many layers, and built notes, which cost little, ring on under each other. */
 const VOICE_CAP = 24;
+/** A theme without a written tune has fewer of them. */
+const MADE_VOICE_CAP = 16;
 /**
  * A new song starts at full level on its own first beat, so its first note is
  * heard; the old one dies with this time constant and is dropped after a while.
@@ -100,8 +103,8 @@ export class MusicEngine {
   }
 
   /**
-   * After a silence a song starts again with its question at bar 1 instead of
-   * going on in the middle of a bar.
+   * After a silence: a theme with a tune starts again with its question at bar 1
+   * instead of going on in the middle of a bar. One without just goes on.
    */
   restart() {
     this.restarting = Boolean(this.song);
@@ -159,6 +162,7 @@ export class MusicEngine {
     live.gain.value = LIVE_TRIM;
     live.connect(bus);
     this.song = { theme, seed, startStep, bus, live, planCache: new Map(), seats: new Map(), sides: 0 };
+    this.budget.cap = theme.song ? VOICE_CAP : MADE_VOICE_CAP;
     this.bank.use(theme);
     this.bar = null;
   }
@@ -184,7 +188,8 @@ export class MusicEngine {
     const wanted = this.pendingTheme || this.song.theme.id;
     const barLine = songStep % stepsPerBar(this.song.theme) === 0;
     // A change waits for the bar line; after a silence there is none to wait for.
-    if (this.restarting || (barLine && this.dress(this.themes[wanted]) !== this.song.theme)) {
+    const again = this.restarting && Boolean(this.pendingTheme || this.song.theme.song);
+    if (again || (barLine && this.dress(this.themes[wanted]) !== this.song.theme)) {
       this._startSong(wanted, step, time);
       this.pendingTheme = null;
       songStep = step - this.song.startStep;
@@ -201,7 +206,8 @@ export class MusicEngine {
     if (!events.length) return;
     const stepSeconds = stepSecondsFor(theme.bpm);
     const swing = stepInBar % 4 === 2 ? theme.swing * stepSeconds : 0;
-    for (let i = 0; i < events.length; i++) this._play(events[i], time + swing, stepSeconds);
+    const swell = theme.song ? 1 : madeSwell(this.bar.barInPhrase, stepInBar / stepsPerBar(theme));
+    for (let i = 0; i < events.length; i++) this._play(events[i], time + swing, stepSeconds, swell);
   }
 
   /** One of the tones of a seat, made once per song. */
@@ -300,13 +306,16 @@ export class MusicEngine {
     return source;
   }
 
-  _play(event, at, stepSeconds) {
-    // A song has written its swell, accents and balance into its notes already.
+  _play(event, at, stepSeconds, swell) {
     const weight = this.song.theme.layers[event.layer] * this.levelOf(event.layer);
     if (!(weight > 0.03)) return;
     const rng = this.rng;
-    const vel = event.vel * weight * (0.94 + rng() * 0.12);
-    const drift = (this.wander[event.layer] ?? 0) * WANDER_KEEPS + (rng() - 0.5) * WANDER_S;
+    // A song has written its swell, accents and balance into its notes already.
+    const written = Boolean(this.song.theme.song);
+    const composed = event.vel * weight;
+    const vel = (written ? composed : madeTouch(event, composed, swell)) * (0.94 + rng() * 0.12);
+    // What is made up wanders twice as far.
+    const drift = (this.wander[event.layer] ?? 0) * WANDER_KEEPS + (rng() - 0.5) * (written ? WANDER_S : WANDER_S * 2);
     this.wander[event.layer] = drift;
     const humanize = event.layer === 'bass' ? 0 : drift;
     const lead = event.layer === 'melody' ? LEAD_S : 0;

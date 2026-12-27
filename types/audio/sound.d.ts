@@ -19,17 +19,19 @@
  *   volumes: { master: number, music: number, sfx: number },
  *   hushes?: readonly string[],
  *   sfxRoom?: number,
+ *   pipWait?: number,
  *   createMusic?: (ctx: any, graph: any, options: { themes: any, seed: number, now: () => number }) => MusicEngine,
  *   env?: { window?: any, document?: any, seed?: number, now?: () => number },
  * }} game `themes` by id, with a `menu` among them, and which one each scene plays;
  *   `sounds`: the book of effects; `volumes`: where the sliders start; `hushes`: the
  *   effects that end what Pip was about to say; `sfxRoom`: see mixer.js;
+ *   `pipWait`: the longest (s) Pip waits for an effect that tells something (2.5);
  *   `createMusic`: a music engine of the game's own on top of this one. `env` is
  *   for tests; its `now` is a clock in milliseconds that runs while the audio
  *   clock does not.
  * @returns {Sound}
  */
-export function createSound({ themes, themeForScene, sounds, volumes: startVolumes, hushes, sfxRoom, createMusic, env, }: {
+export function createSound({ themes, themeForScene, sounds, volumes: startVolumes, hushes, sfxRoom, pipWait, createMusic, env, }: {
     themes: Readonly<Record<string, any>>;
     themeForScene: (scene: any) => string;
     sounds: Readonly<Record<string, import("./effects.js").Sound>>;
@@ -40,6 +42,7 @@ export function createSound({ themes, themeForScene, sounds, volumes: startVolum
     };
     hushes?: readonly string[];
     sfxRoom?: number;
+    pipWait?: number;
     createMusic?: (ctx: any, graph: any, options: {
         themes: any;
         seed: number;

@@ -7,11 +7,13 @@
  *   quiet: () => boolean,
  *   telling: () => number,
  *   dip: (to: [number, number]) => void,
+ *   wait?: number,
  * }} sound `context` and `output`: the AudioContext and where his voice goes;
  *   `quiet`: nothing of his may start now; `telling`: the audio clock at which
- *   the last effect that tells something ends; `dip`: the music steps back
+ *   the last effect that tells something ends; `dip`: the music steps back;
+ *   `wait`: the longest (s) a line waits for that
  */
-export function createPipTurns({ win, now, context, output, quiet, telling, dip }: {
+export function createPipTurns({ win, now, context, output, quiet, telling, dip, wait: longest }: {
     win: any;
     now: () => number;
     context: () => any;
@@ -19,6 +21,7 @@ export function createPipTurns({ win, now, context, output, quiet, telling, dip 
     quiet: () => boolean;
     telling: () => number;
     dip: (to: [number, number]) => void;
+    wait?: number;
 }): {
     say: (text: any, mood: any, after?: number) => void;
     hush: () => void;

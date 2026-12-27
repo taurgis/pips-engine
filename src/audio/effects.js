@@ -24,6 +24,7 @@ import { keyNote } from './steps.js';
  *   apart?: number,
  *   channel?: string,
  *   cuts?: string,
+ *   call?: (detail: any) => null | ((k: (index: number, octave?: number) => number, rng: () => number) => any[]),
  * }} Sound
  *
  * `by`: the field of `detail` that makes two calls two different sounds. `lead`:
@@ -32,7 +33,9 @@ import { keyNote } from './steps.js';
  * the same one again within this many seconds is dropped (0.05). `apart`: two of
  * them play at least this far apart, one after the other. `channel`: one sound at
  * a time on it, a new one ends the one before and is never dropped as a double.
- * `cuts`: ends what is on that channel.
+ * `cuts`: ends what is on that channel. `call`: a voice of its own on top, for who
+ * `detail` names; `trim` does not turn it, and sound.js leaves it out when another
+ * call came just before.
  */
 
 const atLevel = (step, factor) => (step.type === 'note'
@@ -48,12 +51,14 @@ export function createEffects(sounds) {
   /** The sound of a name, or null for a name without one. */
   const soundOf = (name) => (Object.prototype.hasOwnProperty.call(sounds, name) ? sounds[name] : null);
 
-  /** The plan for one effect; empty for a name that does not exist. */
-  function effectPlan(name, theme, rng, detail = {}) {
+  /** The plan for one effect; empty for a name that does not exist. `call: false` leaves its call out. */
+  function effectPlan(name, theme, rng, detail = {}, { call = true } = {}) {
     const sound = soundOf(name);
     if (!sound) return [];
     const k = (index, octave) => keyNote(theme, index, octave);
-    return sound.plan(k, rng, detail).map((step) => atLevel(step, sound.trim));
+    const plan = sound.plan(k, rng, detail).map((step) => atLevel(step, sound.trim));
+    const own = call ? sound.call?.(detail) : null;
+    return own ? plan.concat(own(k, rng)) : plan;
   }
 
   return { soundOf, effectPlan };

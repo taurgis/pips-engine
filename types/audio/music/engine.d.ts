@@ -79,8 +79,8 @@ export class MusicEngine {
     /** Request a theme; it starts at the next bar line (or immediately if nothing plays yet). */
     setTheme(id: any): void;
     /**
-     * After a silence a song starts again with its question at bar 1 instead of
-     * going on in the middle of a bar.
+     * After a silence: a theme with a tune starts again with its question at bar 1
+     * instead of going on in the middle of a bar. One without just goes on.
      */
     restart(): void;
     /** The theme that is sounding now, or will start next. */
@@ -116,6 +116,6 @@ export class MusicEngine {
     }, midi: any, start: any, dur: any, vel: any, cents: any, priority: any, out?: any): boolean;
     /** The buffer of a built note, playing from `start` to `end`; a loop may begin `offset` seconds on. */
     _source(note: any, rate: any, start: any, end: any, offset: any): any;
-    _play(event: any, at: any, stepSeconds: any): void;
+    _play(event: any, at: any, stepSeconds: any, swell: any): void;
 }
 import { VoiceBudget } from './sequencer.js';

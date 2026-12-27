@@ -9,10 +9,13 @@ const RATE = 44100;
 const STEP_S = 0.025;
 /** How long each scene plays with nothing else going on: long enough for its notes to be built. */
 const SCENE_S = 10;
+/** A theme without a written tune is made up as it goes: long enough for some phrases of it. */
+const MADE_SCENE_S = 60;
 /** What a sound may be asked with; a game reads the fields that are its own. */
 const DETAILS = [
   {}, { kind: 'wood' }, { kind: 'iron' }, { kind: 'float' }, { keep: true },
   { color: 'blue', side: 1, nth: 2, of: 3 }, { color: 'red', side: 2, nth: 3, of: 3 },
+  { kind: 'robot' }, { kind: 'jack' }, { count: 2, total: 8 },
 ];
 const LINES = [
   ['Tik een zeester aan, dan een gat.', 'talk'],
@@ -26,9 +29,9 @@ function script({ audio, names, scenes, speechBus }) {
   const at = (time, run) => events.push({ time, run });
   at(0.1, () => audio.unlock());
   let t = 0.5;
-  for (const scene of scenes) {
+  for (const { scene, made } of scenes) {
     at(t, () => audio.scene(scene));
-    t += SCENE_S;
+    t += made ? MADE_SCENE_S : SCENE_S;
   }
   let call = 0;
   for (const name of names) {
@@ -71,6 +74,18 @@ function script({ audio, names, scenes, speechBus }) {
   then(3, () => audio.setVolumes({ master: 0.5, sfx: 0.4 }));
   then(3, () => audio.setVolumes({ master: 1, sfx: 1, music: 0.6 }));
   then(2, () => audio.scene('nowhere'));
+  // Two who call one right after the other.
+  for (const name of names) {
+    then(0.5, () => audio.sfx(name, { kind: 'robot' }));
+    then(0.1, () => audio.sfx(name, { kind: 'duck' }));
+  }
+  // What is made up goes on after a silence.
+  for (const { scene } of scenes.filter(({ made }) => made)) {
+    then(2, () => audio.scene(scene));
+    then(8, () => audio.setMuted(true));
+    then(3, () => audio.setMuted(false));
+    then(8, () => {});
+  }
   return { events, seconds: Math.ceil(t + 6) };
 }
 
@@ -113,7 +128,15 @@ function packed(data) {
   return btoa(text);
 }
 
-async function render({ createAudio, SOUND_NAMES, THEMES, speechBus }) {
+/**
+ * For every theme a scene that plays it: a game may name its scenes by the theme or by a number.
+ */
+const scenesOf = (THEMES, themeForScene) => Object.keys(THEMES).map((id) => ({
+  scene: [id, ...Array.from({ length: 20 }, (_, i) => i + 1)].find((scene) => themeForScene(scene) === id) ?? id,
+  made: !THEMES[id].song,
+}));
+
+async function render({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechBus }) {
   const time = clock();
   const doc = { hidden: false };
   let ctx = null;
@@ -123,7 +146,7 @@ async function render({ createAudio, SOUND_NAMES, THEMES, speechBus }) {
     seed: 7,
     now: () => time.made.ms,
   });
-  const { events, seconds } = script({ audio, names: [...SOUND_NAMES], scenes: Object.keys(THEMES), speechBus });
+  const { events, seconds } = script({ audio, names: [...SOUND_NAMES], scenes: scenesOf(THEMES, themeForScene), speechBus });
   ctx = new OfflineAudioContext(2, seconds * RATE, RATE);
   const holdAt = ctx.suspend.bind(ctx);
   const goOn = ctx.resume.bind(ctx);
