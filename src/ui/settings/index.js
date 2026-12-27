@@ -177,7 +177,7 @@ export function createSettings(_root, callbacks, look = {}) {
     dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
     // Only the grown-ups corner zooms, and in some games what is behind the sum (the game's own style sheet
     // and zoom watch read one of these).
-    dialog.card.toggleAttribute('data-grownup', view === 'grownups');
+    dialog.card.toggleAttribute?.('data-grownup', view === 'grownups');
     dialog.overlay.setAttribute('data-grownup', String(!OPEN_VIEWS.includes(view)));
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
