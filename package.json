@@ -1,6 +1,6 @@
 {
   "name": "pips-engine",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Shared engine of the Pip games",
   "type": "module",
   "license": "MIT",
@@ -21,7 +21,10 @@
     "types"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./src/ui/base/register.js",
+    "./src/ui/base/focus-ring.js",
+    "./src/ui/base/font.js"
   ],
   "scripts": {
     "dev": "vite --host 0.0.0.0",

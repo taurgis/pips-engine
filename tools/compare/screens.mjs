@@ -2,8 +2,8 @@
  * Pictures of the screens of two builds of a game, side by side: moving a screen
  * into the engine changes no pixel. The start screen, the settings and every page
  * behind them, the sum, the card for when the time is up, a phone on its side and
- * the notice for a lost picture, in a few languages at two sizes. The 3D picture
- * behind them is hidden: `run.mjs` compares that.
+ * the notice for a lost picture, in a few languages at two sizes. The 3D pictures
+ * behind them are hidden: `run.mjs` compares those.
  *
  * Run: npm run compare:screens -- <old checkout> <new checkout> <game> [pictures folder]
  * Both checkouts need their node_modules; each is built first.
@@ -23,7 +23,7 @@ const TYPES = {
   '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8',
 };
 /** No 3D picture, and nothing that moves on its own. */
-const STILL = '#scene { visibility: hidden !important; } *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }';
+const STILL = 'canvas { visibility: hidden !important; } *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }';
 
 function serve(folder) {
   const server = createServer((request, response) => {
@@ -55,7 +55,9 @@ async function passGate(page, words, lang) {
 async function screensOf(browser, dir, game) {
   const { url, server } = await serve(join(dir, 'dist'));
   const { exportSave } = await import(pathToFileURL(join(dir, 'src/platform/store.js')).href);
-  const { challengeWords } = await import(pathToFileURL(join(dir, 'src/ui/base/parental-gate.js')).href);
+  // A game that needs the words of the sum nowhere keeps no file of its own for them.
+  const gate = ['src/ui/base/parental-gate.js', 'node_modules/pips-engine/src/ui/base/parental-gate.js'].map((file) => join(dir, file)).find(existsSync);
+  const { challengeWords } = await import(pathToFileURL(gate).href);
   const key = GAMES[game].board.save;
   const day = new Date();
   const today = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;

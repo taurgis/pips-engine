@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { filesIn, root } from '../helpers/files.mjs';
 import { staleTypes } from '../../tools/types.mjs';
 
@@ -23,6 +23,16 @@ test('three is the game\'s own copy, at one exact version', () => {
 
 test('a build of a game keeps the style sheets', () => {
   assert.ok(manifest.sideEffects.some((pattern) => pattern.endsWith('.css')));
+});
+
+test('a build of a game keeps what is imported only for what it does', () => {
+  // `import './x.js'` takes no name from the module: a build drops it unless the manifest lists it.
+  for (const file of filesIn('src', ['.js'])) {
+    for (const [, target] of readFileSync(join(root, file), 'utf8').matchAll(/^import '(\.[^']+\.js)';/gm)) {
+      const path = posix.join(posix.dirname(file), target);
+      assert.ok(manifest.sideEffects.includes(`./${path}`), `${file} imports ${path} for its effect: list it in sideEffects`);
+    }
+  }
 });
 
 test('every file of src/ has its types, and a game can import it by its path', async () => {

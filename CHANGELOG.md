@@ -2,6 +2,10 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.14.1
+
+No look changes. **Take this and not 0.14.0 for the shared screens:** in a build, 0.14.0 lost what a game imports only for its effect, so the notices for a lost or refused picture showed their keys, the focus ring did not show and the heading face was not asked for early. A game's own test page without `toggleAttribute` can open the settings, and `npm run compare:screens` hides every drawn picture, not only the board's: a second canvas behind a dialog made screens differ on their own.
+
 ## 0.14.0
 
 No look changes: nothing is different in a game until it takes these files, and then nothing on a screen either. The screens and words that the games had copies of are the engine's (U1, [`docs/progress/U1.md`](docs/progress/U1.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the shared screens").
@@ -12,6 +16,8 @@ No look changes: nothing is different in a game until it takes these files, and 
 - `platform/play-time.js` and `platform/sideways.js`: the sums of the play limits, and whether a phone lies on its side.
 - `npm run compare:screens`: pictures of a game's screens, before and after.
 - A new optional peer, `@fontsource-variable/bricolage-grotesque`, for `ui/base/fonts.css`.
+
+Commit `dfaf85fbfdc0c66f8a2de37e7676179df9e3cd7b`.
 
 ## 0.13.2
 
