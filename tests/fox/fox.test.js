@@ -9,6 +9,8 @@ import { FIDGETS, HOPS, POSES, STILL } from '../../src/fox/gestures.js';
 import { createMotion } from '../../src/fox/motion.js';
 import { createPip, pipSteps } from '../../src/fox/Pip.js';
 import { STAMP } from '../../src/fox/data.js';
+import { createLife } from '../../src/fox/life.js';
+import { dice } from '../../src/fox/springs.js';
 import { FELT_S } from '../../src/fox/touch.js';
 import { NAMES, pipGeometry } from '../../src/fox/shape.js';
 import { stamp } from '../../tools/pip-fox/build.mjs';
@@ -236,5 +238,16 @@ test('whatever happens to him, he stays in one piece', () => {
     for (const bone of Object.values(pip.bones)) {
       assert.ok(bone.position.length() < 2 && Number.isFinite(bone.quaternion.w), bone.name);
     }
+  }
+});
+
+test('on his way no fidget starts, and the one that ran ends', () => {
+  const life = createLife(dice(7), { foot: [0, 0, 0, 0] }, { side: new Float64Array(8), lift: new Float64Array(8) });
+  const now = { pose: 'idle', looks: false, up: false, wet: 0, away: false };
+  for (let t = 0; t < 40 && !life.state.fidget; t += 1 / 30) life.step(1 / 30, now);
+  assert.ok(life.state.fidget, 'waiting, he fidgets');
+  for (let t = 0; t < 40; t += 1 / 30) {
+    life.step(1 / 30, { ...now, away: true });
+    assert.equal(life.state.fidget, null);
   }
 });

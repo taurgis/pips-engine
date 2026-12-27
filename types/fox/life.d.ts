@@ -39,12 +39,14 @@ export function createLife(random: () => number, out: {
     /** His breath, -1 to 1: in and out, slower the sleepier he is.
      *  @param {number} dt @param {number} wet @param {number} sleepy 0 to 1 */
     breathe(dt: number, wet: number, sleepy: number): number;
-    /** @param {number} dt @param {{ pose: string, looks: boolean, up: boolean, wet: number }} now
-     *  `looks`: somebody else says where he looks; `up`: he is off the floor */
-    step(dt: number, { pose, looks, up, wet }: {
+    /** @param {number} dt @param {{ pose: string, looks: boolean, up: boolean, wet: number, away: boolean }} now
+     *  `looks`: somebody else says where he looks; `up`: he is off the floor; `away`: he is on his way
+     *  and not waiting */
+    step(dt: number, { pose, looks, up, wet, away }: {
         pose: string;
         looks: boolean;
         up: boolean;
         wet: number;
+        away: boolean;
     }): void;
 };

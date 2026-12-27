@@ -158,6 +158,7 @@ function createTravelMoves(figure, motion, group, { sits = false, extras } = {})
     /** @param {Pose|null} at */
     set(at) {
       pose = at;
+      motion.away(Boolean(at && !HIS.has(at.how ?? 'stand')));
       if (!at) return;
       group.position.set(at.x, at.y, at.z);
       group.rotation.order = 'YXZ';

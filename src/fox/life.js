@@ -64,9 +64,10 @@ export function createLife(random, out, tail) {
       state.breath += dt * (2.1 - 0.5 * wet - 0.8 * min(1, max(0, sleepy)));
       return 0.5 * sin(state.breath) + 0.5 * sin(state.breath - 0.7);
     },
-    /** @param {number} dt @param {{ pose: string, looks: boolean, up: boolean, wet: number }} now
-     *  `looks`: somebody else says where he looks; `up`: he is off the floor */
-    step(dt, { pose, looks, up, wet }) {
+    /** @param {number} dt @param {{ pose: string, looks: boolean, up: boolean, wet: number, away: boolean }} now
+     *  `looks`: somebody else says where he looks; `up`: he is off the floor; `away`: he is on his way
+     *  and not waiting */
+    step(dt, { pose, looks, up, wet, away }) {
       blinks(dt);
       state.sinceGlance += dt;
       state.earFor += dt;
@@ -86,7 +87,8 @@ export function createLife(random, out, tail) {
         state.earFor = 0;
         state.earTurn = between(-0.4, 0.25);
       }
-      if (pose !== 'idle') {
+      // A fidget that runs while he climbs or sleeps would show all at once when he is back.
+      if (pose !== 'idle' || away) {
         state.fidget = null;
         state.next = max(state.next, 3);
         state.yaw = state.pitch = state.tilt = 0;

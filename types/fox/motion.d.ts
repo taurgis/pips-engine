@@ -38,6 +38,8 @@ export function createMotion({ seed, side, swim }?: {
     poke(on?: number): void;
     /** While the child holds a piece, he starts nothing by himself. */
     hush(on: any): void;
+    /** He is on a way (travel-moves.js) and not waiting: no fidget. @param {boolean} on */
+    away(on: boolean): void;
     perk(): void;
     say(seconds: any): void;
     /** Look at a side, in radians from straight ahead; null lets him look round again. */

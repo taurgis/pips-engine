@@ -49,6 +49,7 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
   const touch = createTouch();
 
   let pose = 'idle';
+  let away = false;
   let time = 0;
   let clock = 0;
   let rise = 0; // upward speed
@@ -312,6 +313,8 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
     },
     /** While the child holds a piece, he starts nothing by himself. */
     hush(on) { life.quiet = Boolean(on); },
+    /** He is on a way (travel-moves.js) and not waiting: no fidget. @param {boolean} on */
+    away(on) { away = on; },
     perk() {
       if (calm) return;
       for (const ear of ['earL', 'earR']) speed[`${ear}x`] += 9;
@@ -353,7 +356,7 @@ export function createMotion({ seed = 7, side = 1, swim = null } = {}) {
       talk = max(0, talk - dt);
       if (look) look.since += dt;
       touch.step(dt);
-      alive.step(dt, { pose, looks: look !== null, up: rise !== 0, wet });
+      alive.step(dt, { pose, looks: look !== null, up: rise !== 0, wet, away });
       out.blink = alive.lids();
       const pace = 1 - 0.22 * wet; // under water everything takes longer
       hops(time, time + dt * pace);

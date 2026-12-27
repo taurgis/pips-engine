@@ -11,6 +11,7 @@ Versions that change a look say so on top, with "looks".
 - He breathes so that one can see it, and his waiting is made of more small things. `poke(on)` answers a finger, three ways in turn; `hush(on)` keeps him from starting something while the child holds a piece. A game that calls neither behaves as before, apart from his look.
 - In calm motion he now breathes, blinks and answers a tap with his face. Before, he stood stock still.
 - His wave is larger.
+- On a way (`travel`) no fidget runs while he climbs, leaps or sleeps. One that did showed all at once when he was back, as a jump of his legs.
 - `ui/pip-face/pip-face.js`: the flat Pip for a button or an icon, the same fox. A game takes it in place of its own drawing.
 - Triangles of Pip with his ink line: 10,632 to 25,776 in "high", 6,320 to 12,572 in "balanced", 2,660 to 2,444 in "saver". One more draw call.
 - The device page has two lines for his face.
