@@ -20,18 +20,25 @@ const BODIES = Object.freeze({
   board: [[180, 2, 2], [300, 3, -2.5], [520, 2, 2], [1100, 2, -2], [1900, 1.2, 4]],
 });
 
-/** How much louder or softer the body makes a partial of `hz`. */
-export function bodyGain(name, hz) {
+/**
+ * A body by name, or a game's own: `[Hz, how narrow, dB]` as above.
+ *
+ * @typedef {keyof typeof BODIES | ReadonlyArray<ReadonlyArray<number>>} Body
+ */
+const bodyOf = (body) => (typeof body === 'string' ? BODIES[body] : body);
+
+/** How much louder or softer the body makes a partial of `hz`. @param {Body} body @param {number} hz */
+export function bodyGain(body, hz) {
   let db = 0;
-  for (const [at, narrow, up] of BODIES[name]) {
+  for (const [at, narrow, up] of bodyOf(body)) {
     const off = narrow * (hz / at - at / hz);
     db += up / (1 + off * off);
   }
   return 10 ** (db / 20);
 }
 
-/** The body itself, knocked by the pluck: its lowest tones, over at once. */
-export const thump = (name, level) => BODIES[name].filter(([, , up]) => up > 0).slice(0, 3)
+/** The body itself, knocked by the pluck: its lowest tones, over at once. @param {Body} body @param {number} level */
+export const thump = (body, level) => bodyOf(body).filter(([, , up]) => up > 0).slice(0, 3)
   .map(([hz, narrow], i) => (o, sr) => mode(o, sr, hz * 1.013, level / (i + 1), 0.05 + 0.02 * narrow, { phase: i, rise: 0.002 }));
 
 /**

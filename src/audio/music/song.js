@@ -26,14 +26,15 @@ const PARTS = Object.freeze([
 ]);
 
 /** The step on which the second chord of a bar comes in. */
-const HALF = 8;
+export const HALF = 8;
 
 const BROKEN = Object.freeze([[0, 2, 1, 2, 0, 2, 1, 2], [0, 1, 2, 3, 2, 1, 2, 1], [2, 1, 0, 1, 2, 3, 2, 1]]);
 
 /** The bass is this much louder than its velocity says, before the theme's `low` turns it down. */
 const BASS_TRIM = 0.8 / 0.6;
 
-const fold = (note, low, high) => {
+/** A note moved by octaves into the range of an instrument. */
+export const fold = (note, low, high) => {
   let n = note;
   while (n > high) n -= 12;
   while (n < low) n += 12;
@@ -41,7 +42,7 @@ const fold = (note, low, high) => {
 };
 
 /** A clarinet or a felt piano takes a high tune an octave down. */
-function octaveFor(theme, instrument) {
+export function octaveFor(theme, instrument) {
   if (instrument === 'clarinet') return -12;
   return instrument === 'felt' && Math.max(...theme.song.tune.map((note) => note[1])) > 84 ? -12 : 0;
 }
@@ -95,8 +96,15 @@ function accent(step, beats) {
   return step % 2 === 0 ? 0.8 : 0.74;
 }
 
-/** What one bar of a phrase knows, and `put`, the only way a note gets into it. */
-function openBar(phraseCtx, bar) {
+/**
+ * What one bar of a phrase knows, and `put`, the only way a note gets into it. A game with an arrangement
+ * of its own (`theme.arrange`) builds its bars with this too.
+ *
+ * @param {any} phraseCtx `theme`, `seed`, `index` and `phrase` of the phrase, its `part` (with `gain`), the
+ *   line `before` it, `up` (semitones) and `base` (the MIDI note of the key)
+ * @param {number} bar which of its four
+ */
+export function openBar(phraseCtx, bar) {
   const { theme, seed, index, part, phrase, before, up, base } = phraseCtx;
   const s = theme.song.beats * 4;
   const inPiece = index * BARS_PER_PHRASE + bar;

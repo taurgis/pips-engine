@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.6.2
+
+No look changes, and nothing sounds different.
+
+- `MusicEngine` takes `beside`, the themes whose built notes are held with those of the theme that plays, and calls `everyStep` on a class that extends it.
+- `openBar`, `fold`, `octaveFor` and `HALF` of `audio/music/song.js` are exported, for a game with an arrangement of its own; `phraseAt` takes `count` and `after`, for tunes that take turns.
+- `bodyGain` and `thump` take a game's own wood as well as the name of one.
+- `compare:sound` plays what a game adds in its `tools/compare-sound.js`.
+
 ## 0.6.1
 
 No look changes. Both are there for a game to take up.

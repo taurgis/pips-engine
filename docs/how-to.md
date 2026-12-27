@@ -44,6 +44,7 @@ It takes about four minutes a game. A package that moves something no picture sh
 
 ## The sound of a game, before and after
 `compare:sound` builds both checkouts and plays each one's own `createAudio()` into an offline context in Chromium, on a made-up clock: every theme for ten seconds (one without a written tune for a minute, and again around a mute), every sound with its kinds, two calls close together, sounds cut short, Pip's lines, a line being read, muting, hiding and the sliders (`tools/compare/sound-probe.js`), about four minutes of sound.
+A game with more to hear (a park round you, a ride) says it in its own `tools/compare-sound.js`: `export function more({ audio, then, speechBus })`, where `then(seconds, run)` does something that long after what came before. The one of the new checkout is played to both.
 It renders the old one twice and the new one once, and compares sample by sample. Two renders of the same code differ by some millionths, so up to 0.00002 counts as the same; a button that is 2% louder is 200 times that.
 It takes about two minutes. It does not look at `createReader`, which makes no sound of its own, and it says nothing about how a device plays it.
 
@@ -112,8 +113,16 @@ Steps 1 to 4 above, and then:
 | `hushes` | the effects that end what Pip was about to say (`button` and `undo`) |
 | `sfxRoom` | how much of the effects goes into the room (0.1) |
 | `pipWait` | the longest Pip waits for an effect that tells something, in seconds (2.5) |
-| `createMusic` | only for a music engine of its own on top of the engine's (`new MusicEngine(ctx, graph, { ...options, dress, instruments })`) |
+| `createMusic` | only for a music engine of its own on top of the engine's (below) |
 | `env` | for tests |
+
+A game with more in its music than the themes hand in gives `new MusicEngine(ctx, graph, { themes, seed, now, ... })` what differs:
+
+- `dress` gives the theme as it is played now, `instruments` adds some (their wood is a list of `[Hz, how narrow, dB]` for `bodyGain` and `thump`), and `beside(theme)` names the themes whose built notes are held together with it.
+- A class that extends it says how loud a layer is (`levelOf`), on which bar a new song begins (`startBar`) and what goes on beside the song (`everyStep`).
+- A theme arranged its own way gives `arrange(theme, seed, index)` and `ranges(theme)`, and builds its bars with `openBar` of `audio/music/song.js`. Tunes that take turns call `phraseAt` with `count` and `after`.
+
+A game that owns more than the themes, sounds and sliders, such as what is heard of the place around you, keeps its own way in, and takes the parts it shares from here.
 
 2. A sound of the book is `{ trim, plan }`, with what it needs of: `by`, `lead`, `telling`, `dip`, `gap`, `apart`, `channel`, `cuts`, `call`. What each does stands at the top of `audio/effects.js`. `createEffects(SOUNDS)` gives `soundOf` and `effectPlan`; `planLength` and `playEffect` come from the same file.
 3. The recipes import their steps from `pips-engine/audio/steps.js` and their notes from `pips-engine/audio/music/theory.js`.

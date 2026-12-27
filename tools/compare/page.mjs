@@ -13,17 +13,19 @@ const PAGE = '<!doctype html><html lang="en" translate="no"><head><meta charset=
 /**
  * Builds a probe page inside `dir` and returns what it leaves in `window[result]`.
  * `entry` is the source of the page's module, `copy` a file of this folder that
- * the module imports as `/engine-<name>`. A page that fails sets `window.failed`.
+ * the module imports as `/engine-<name>`. `also`: a file from anywhere, imported
+ * as `/engine-also.js`. A page that fails sets `window.failed`.
  */
-export async function resultOf(browser, dir, { entry, copy, result }) {
+export async function resultOf(browser, dir, { entry, copy, result, also = null }) {
   const out = mkdtempSync(join(tmpdir(), 'pips-probe-'));
-  const files = [`${ENTRY}.html`, `${ENTRY}.js`, `engine-${copy}`].map((name) => join(dir, name));
+  const files = [`${ENTRY}.html`, `${ENTRY}.js`, `engine-${copy}`, ...(also ? ['engine-also.js'] : [])].map((name) => join(dir, name));
   if (files.some((file) => existsSync(file))) throw new Error(`${dir} already has an ${ENTRY} file`);
   let server = null;
   try {
     writeFileSync(files[0], PAGE);
     writeFileSync(files[1], entry);
     copyFileSync(join(here, copy), files[2]);
+    if (also) copyFileSync(also, files[3]);
     const options = { configFile: false, root: dir, base: './', logLevel: 'error', resolve: { dedupe: ['three'] } };
     await build({ ...options, publicDir: false, build: { outDir: out, emptyOutDir: true, rolldownOptions: { input: files[0] } } });
     server = await preview({ ...options, build: { outDir: out }, preview: { port: 0 } });

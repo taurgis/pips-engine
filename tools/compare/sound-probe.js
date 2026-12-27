@@ -23,9 +23,11 @@ const LINES = [
   ['Zo lukt het niet meer. Een stap terug!', 'oops'],
 ];
 
-/** What happens when, in seconds: the scenes alone, then every sound, then the rest. */
-function script({ audio, names, scenes, speechBus }) {
+/** What happens when, in seconds: the scenes alone, then every sound, then the rest and what the game adds. */
+function script({ audio, names, scenes, speechBus, more }) {
   const events = [];
+  // A game names its sliders' setter either way.
+  const mix = (volumes) => (audio.setVolumes ?? audio.setMix).call(audio, volumes);
   const at = (time, run) => events.push({ time, run });
   at(0.1, () => audio.unlock());
   let t = 0.5;
@@ -47,7 +49,7 @@ function script({ audio, names, scenes, speechBus }) {
   }
   t += 2;
   // Effects alone, one cut short by another and by stepping back.
-  at(t, () => audio.setVolumes({ music: 0 }));
+  at(t, () => mix({ music: 0 }));
   for (const name of names) {
     const then = { then: { text: LINES[1][0], mood: 'cheer' } };
     at(t + 0.5, () => audio.sfx(name));
@@ -61,7 +63,7 @@ function script({ audio, names, scenes, speechBus }) {
     t += gap;
     at(t, run);
   };
-  then(0, () => audio.setVolumes({ music: 1 }));
+  then(0, () => mix({ music: 1 }));
   then(3, () => speechBus.set(true));
   then(0.5, () => audio.pipSay(LINES[0][0]));
   then(2, () => speechBus.set(false));
@@ -71,8 +73,8 @@ function script({ audio, names, scenes, speechBus }) {
   then(5, () => audio.setMuted(false));
   then(4, () => audio.suspend());
   then(3, () => audio.resume());
-  then(3, () => audio.setVolumes({ master: 0.5, sfx: 0.4 }));
-  then(3, () => audio.setVolumes({ master: 1, sfx: 1, music: 0.6 }));
+  then(3, () => mix({ master: 0.5, sfx: 0.4 }));
+  then(3, () => mix({ master: 1, sfx: 1, music: 0.6 }));
   then(2, () => audio.scene('nowhere'));
   // Two who call one right after the other.
   for (const name of names) {
@@ -86,6 +88,7 @@ function script({ audio, names, scenes, speechBus }) {
     then(3, () => audio.setMuted(false));
     then(8, () => {});
   }
+  more?.({ audio, then, speechBus });
   return { events, seconds: Math.ceil(t + 6) };
 }
 
@@ -136,7 +139,7 @@ const scenesOf = (THEMES, themeForScene) => Object.keys(THEMES).map((id) => ({
   made: !THEMES[id].song,
 }));
 
-async function render({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechBus }) {
+async function render({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechBus, more }) {
   const time = clock();
   const doc = { hidden: false };
   let ctx = null;
@@ -146,7 +149,7 @@ async function render({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechB
     seed: 7,
     now: () => time.made.ms,
   });
-  const { events, seconds } = script({ audio, names: [...SOUND_NAMES], scenes: scenesOf(THEMES, themeForScene), speechBus });
+  const { events, seconds } = script({ audio, names: [...SOUND_NAMES], scenes: scenesOf(THEMES, themeForScene), speechBus, more });
   ctx = new OfflineAudioContext(2, seconds * RATE, RATE);
   const holdAt = ctx.suspend.bind(ctx);
   const goOn = ctx.resume.bind(ctx);

@@ -162,11 +162,20 @@ function bells(theme, half) {
   return holdOn([...kept, ...written.filter(([step]) => step >= 3 * s)], written.at(-1)[2]);
 }
 
-/** Phrase `index` of the piece: its role, which half of the tune, its notes and the first note after it. */
-export function phraseAt(theme, seed, index) {
+/**
+ * Phrase `index` of the piece: its role, which half of the tune, its notes and the first note after it.
+ * A game whose pieces take turns says with `count` how many phrases of this tune came before, which sets
+ * the role, and with `after` which theme plays the next phrase.
+ *
+ * @param {any} theme
+ * @param {number} seed
+ * @param {number} index
+ * @param {{ count?: number, after?: any }} [turn]
+ */
+export function phraseAt(theme, seed, index, { count = index, after = theme } = {}) {
   const half = index % 2;
-  const role = ROLES[index % ROLES.length];
-  const next = phraseOf(theme, 1 - half)[0][1];
+  const role = ROLES[count % ROLES.length];
+  const next = phraseOf(after, 1 - half)[0][1];
   const rng = mulberry32(hashSeed(seed, theme.id, 'phrase', index));
   let line;
   if (role === 'tune') line = phraseOf(theme, half);
