@@ -32,6 +32,12 @@ ${RAMP}
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
 	float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
 	reflectedLight.directDiffuse += toonRamp( dotNL ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
+	#ifdef PIP_FRESH
+	// Where light turns into shade a surface shows most of its own colour.
+	vec3 turn = material.diffuseContribution;
+	float band = smoothstep( 0.0, 0.2, dotNL ) * ( 1.0 - smoothstep( 0.35, 0.7, dotNL ) );
+	reflectedLight.directDiffuse += band * 0.55 * directLight.color * RECIPROCAL_PI * ( turn - vec3( dot( turn, vec3( 0.2126, 0.7152, 0.0722 ) ) ) );
+	#endif
 	#ifdef PIP_TIN
 	// One hard-edged streak with a faint halo, as on lacquered tin.
 	float shine = dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) );
@@ -40,7 +46,13 @@ void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryP
 }
 
 void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+	#ifdef PIP_FRESH
+	// The side in the shade is a deeper version of its own colour, not a grey one.
+	vec3 own = material.diffuseContribution;
+	reflectedLight.indirectDiffuse += irradiance * RECIPROCAL_PI * 1.08 * max( vec3( 0.0 ), mix( vec3( dot( own, vec3( 0.2126, 0.7152, 0.0722 ) ) ), own, 1.35 ) );
+	#else
 	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
+	#endif
 	float rim = smoothstep( 0.58, 0.92, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) );
 	#ifdef PIP_BRASS
 	// Polished brass mirrors a room: darker below, a pale warm strip above.
@@ -75,6 +87,20 @@ export function installToonShading() {
   }
   ShaderChunk.lights_physical_pars_fragment = chunk + toonGlsl;
   installed = true;
+}
+
+let fresh = false;
+
+/**
+ * Fresher colours: the turn into shade and the side in the shade keep the figure's
+ * own colour (LK3). For the whole page, and only programs made after it: call it
+ * before the first draw. Without it the light is as it was.
+ */
+export function installFreshShade() {
+  installToonShading();
+  if (fresh || !installed) return;
+  ShaderChunk.lights_physical_pars_fragment = `#define PIP_FRESH\n${ShaderChunk.lights_physical_pars_fragment}`;
+  fresh = true;
 }
 
 /**
@@ -112,21 +138,36 @@ tintedMaterial.customProgramCacheKey = () => 'pip-tint';
  *
  * What stands on `foot` or higher keeps its line above `floor`, or the line
  * would sink into what it stands on. Both are heights in the model's own space.
+ *
+ * With `uOwn` at 1 the line takes its hue from the figure, `uDark` in luminance,
+ * with a third of `uInk`. `uBack` moves the line away in depth only, so that it
+ * shows round a figure and not in its folds. `line.js` sets these.
  */
 export function inkMaterial(thickness, { foot, floor }) {
-  return new ShaderMaterial({
+  const material = new ShaderMaterial({
     uniforms: {
       uThickness: { value: thickness }, uInk: { value: new Color(INK_LINE) },
       uFoot: { value: foot - 0.001 }, uFloor: { value: floor + 0.004 },
+      uOwn: { value: 0 }, uDark: { value: 0.055 }, uBack: { value: 0 },
     },
     vertexShader: /* glsl */`
       #include <common>
       #include <skinning_pars_vertex>
       attribute vec3 inkNormal;
+      attribute vec3 color;
+      attribute float tint;
+      attribute vec3 instanceTint;
       uniform float uThickness;
       uniform float uFoot;
       uniform float uFloor;
+      uniform float uBack;
+      varying vec3 vOwn;
       void main() {
+        // The colour of the figure here, as tintedMaterial and an instance colour give it.
+        vOwn = color * mix( vec3( 1.0 ), instanceTint, tint );
+        #ifdef USE_INSTANCING_COLOR
+          vOwn = color * instanceColor.rgb;
+        #endif
         #include <beginnormal_vertex>
         #include <skinbase_vertex>
         #include <skinnormal_vertex>
@@ -136,44 +177,91 @@ export function inkMaterial(thickness, { foot, floor }) {
         #include <skinning_vertex>
         if ( position.y >= uFoot ) transformed.y = max( transformed.y, uFloor );
         #include <project_vertex>
+        if ( uBack > 0.0 ) {
+          vec4 behind = projectionMatrix * vec4( mvPosition.xy, mvPosition.z - uBack, 1.0 );
+          gl_Position.z = behind.z * gl_Position.w / behind.w;
+        }
       }
     `,
     fragmentShader: /* glsl */`
       uniform vec3 uInk;
+      uniform float uOwn;
+      uniform float uDark;
+      varying vec3 vOwn;
       void main() {
-        gl_FragColor = vec4( uInk, 1.0 );
+        vec3 line = uInk;
+        if ( uOwn > 0.0 ) {
+          const vec3 LUMA = vec3( 0.2126, 0.7152, 0.0722 );
+          vec3 rich = max( vec3( 0.0 ), mix( vec3( dot( vOwn, LUMA ) ), vOwn, 1.5 ) );
+          rich *= uDark / max( dot( rich, LUMA ), 0.02 );
+          line = mix( uInk, mix( min( rich, vec3( 0.6 ) ), uInk * 0.55, 0.3 ), uOwn );
+        }
+        gl_FragColor = vec4( line, 1.0 );
         #include <colorspace_fragment>
       }
     `,
     side: BackSide,
     toneMapped: false,
   });
+  // A shape without these keeps its own colour alone.
+  Object.assign(material.defaultAttributeValues, { tint: [0], instanceTint: [1, 1, 1] });
+  return material;
 }
 
-/**
- * The paint of the scenery behind a board, which can step back: with `sceneryMist`
- * above 0 it takes the colour of a mist, outside the rectangle of the board. At 0 it
- * looks exactly as `plainMaterial`. Figures never wear it.
- */
-export const sceneryMaterial = soft();
-sceneryMaterial.onBeforeCompile = (shader) => {
-  Object.assign(shader.uniforms, sceneryMist);
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>
+/** Names of their own: they go in front of a shader that was written elsewhere. */
+const MIST_PARS = /* glsl */`
 uniform vec4 uMist;
 uniform vec4 uMistBox;
-uniform vec2 uMistFade;`)
-    .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+uniform vec2 uMistFade;
+`;
+const MIST = /* glsl */`
 	if ( uMist.a > 0.0 || uMistFade.y > 0.0 ) {
-		vec2 away = max( uMistBox.xy - gl_FragCoord.xy, gl_FragCoord.xy - uMistBox.zw );
-		float out_ = smoothstep( 0.0, uMistFade.x, max( away.x, away.y ) );
-		gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( dot( gl_FragColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ), uMistFade.y * out_ );
-		gl_FragColor.rgb = mix( gl_FragColor.rgb, uMist.rgb, uMist.a * out_ );
-	}`);
-};
-sceneryMaterial.customProgramCacheKey = () => 'pip-scenery';
+		vec2 mistAway = max( uMistBox.xy - gl_FragCoord.xy, gl_FragCoord.xy - uMistBox.zw );
+		// Round at the corners, so that no square shows on plain water or grass.
+		float mistOut = smoothstep( 0.0, uMistFade.x, length( max( mistAway, 0.0 ) ) );
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( dot( gl_FragColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ), uMistFade.y * mistOut );
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, uMist.rgb, uMist.a * mistOut );
+	}
+`;
 
-/** What `sceneryMaterial` reads; `setMist` writes it. */
+/** @type {WeakSet<object>} */
+const misted = new WeakSet();
+
+/**
+ * Lets a material of the scenery step back with the surroundings (`setMist`, or the
+ * `mist` of an engine's `setPlace`): outside the rectangle of the board it goes
+ * towards the mist's colour. Without a mist it looks as before. For scenery only:
+ * a figure that wears it fades with the trees. Changes the material and returns it.
+ *
+ * @template {import('three').Material} M
+ * @param {M} material
+ * @returns {M}
+ */
+export function withMist(material) {
+  if (misted.has(material)) return material;
+  misted.add(material);
+  const before = material.onBeforeCompile;
+  const own = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey') ? material.customProgramCacheKey : null;
+  material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+    before.call(this, shader, renderer);
+    Object.assign(shader.uniforms, sceneryMist);
+    const code = '#include <colorspace_fragment>';
+    // A shader of a game's own may convert no colour: then at its end.
+    const body = shader.fragmentShader.includes(code)
+      ? shader.fragmentShader.replace(code, `${code}\n${MIST}`)
+      : shader.fragmentShader.replace(/\}\s*$/, `${MIST}\n}`);
+    shader.fragmentShader = MIST_PARS + body;
+  };
+  material.customProgramCacheKey = function customProgramCacheKey() {
+    return `${own ? own.call(this) : before.toString()}|pip-mist`;
+  };
+  return material;
+}
+
+/** The paint of the scenery behind a board. Figures never wear it. */
+export const sceneryMaterial = withMist(soft());
+
+/** What a misted material reads; `setMist` writes it. */
 export const sceneryMist = {
   uMist: { value: new Vector4(1, 1, 1, 0) },
   uMistBox: { value: new Vector4(0, 0, 0, 0) },

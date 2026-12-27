@@ -9,11 +9,12 @@ import {
 } from 'three';
 import { paintAll } from '../../src/look/geo.js';
 import { splitByKind } from '../../src/look/kinds.js';
-import { actorInk, installToonShading, plainMaterial } from '../../src/look/materials.js';
+import { actorInk, installFreshShade, installToonShading, plainMaterial, sceneInk } from '../../src/look/materials.js';
+import { createPlaces } from '../../src/look/place.js';
 import { installSoftShadow } from '../../src/look/shadow.js';
 import { watchShaders } from '../../src/look/watch-shaders.js';
 import { compileCheck } from './compile-check.js';
-import { cells } from './specimens.js';
+import { cells, freshCells } from './specimens.js';
 
 /** Pixels of a cell, and the blocks across it of the coarse picture that is compared (10 x 10 pixels each). */
 const SIZE = 160;
@@ -105,14 +106,11 @@ function refuseFirstLinks(gl) {
   return () => refused.size;
 }
 
-function draw(broken) {
-  if (broken === 'shader') {
-    // What a newer Three.js does: our light no longer fits, and the shader does not compile.
-    installToonShading();
-    ShaderChunk.lights_physical_pars_fragment += '\nvoid pipBroken() { RE_Direct_Gone(); }\n';
-  }
-  installToonShading();
-  installSoftShadow();
+/**
+ * A renderer and what stands round a cell, as a game's board has them. `fresh`: with
+ * the lines in the hue of their figure. Refused shaders go into `refused`.
+ */
+function bench(broken, refused, fresh) {
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   // As a game's board does: each kind of mesh draws with a twin of its material.
   splitByKind(renderer);
@@ -121,7 +119,6 @@ function draw(broken) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const gl = renderer.getContext();
-  const refused = [];
   const say = (program, shaders) => refused.push([...shaders.map((shader) => gl.getShaderInfoLog(shader)), gl.getProgramInfoLog(program)]
     .join(' ').replace(/\s+/g, ' ').trim().slice(0, 300));
   let linksRefused = () => 0;
@@ -134,18 +131,21 @@ function draw(broken) {
     renderer.debug.onShaderError = (context, program, ...shaders) => say(program, shaders);
   }
   document.body.append(renderer.domElement);
-  const { scene, camera, sun, ground } = stage();
+  const stood = stage();
+  const places = createPlaces({ renderer, scene: stood.scene, camera: stood.camera, ink: { actor: actorInk, scene: sceneInk }, fresh });
   const shoot = () => {
-    renderer.render(scene, camera);
+    renderer.render(stood.scene, stood.camera);
     const pixels = new Uint8Array(SIZE * SIZE * 4);
     gl.readPixels(0, 0, SIZE, SIZE, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     return pixels;
   };
+  return { ...stood, gl, places, shoot, linksRefused: () => linksRefused() };
+}
 
-  const all = cells();
-  const build = (name) => all.find((cell) => cell.name === name).build();
-  const out = {};
-  for (const cell of all) {
+/** Every cell of `list` on one bench, in numbers. */
+function drawCells(list, broken, { scene, sun, ground, places, shoot }, out) {
+  const build = (name) => list.find((cell) => cell.name === name).build();
+  for (const cell of list) {
     const parts = cell.build();
     if (broken === 'figures') FAULTS[cell.name]?.(parts, build);
     const size = cell.quality === 'high' ? 2048 : 1024;
@@ -163,6 +163,7 @@ function draw(broken) {
       scene.add(part);
     }
     sun.castShadow = casts;
+    places.set(cell.place);
     const found = describe(shoot());
     if (cell.shadow) {
       // How many pixels of the floor the figure's shadow darkens: with the sun casting one, and without.
@@ -178,8 +179,33 @@ function draw(broken) {
     out[cell.name] = found;
     for (const part of parts) scene.remove(part);
   }
-  const error = gl.getError();
-  return { cells: out, refused: [...new Set(refused)], glError: error, linksRefused: linksRefused() };
+  places.set(null);
+}
+
+function draw(broken) {
+  if (broken === 'shader') {
+    // What a newer Three.js does: our light no longer fits, and the shader does not compile.
+    installToonShading();
+    ShaderChunk.lights_physical_pars_fragment += '\nvoid pipBroken() { RE_Direct_Gone(); }\n';
+  }
+  installToonShading();
+  installSoftShadow();
+  const refused = [];
+  const out = {};
+  const plain = bench(broken, refused, false);
+  drawCells(cells(), broken, plain, out);
+  const errors = [plain.gl.getError()];
+  // For the whole page, so last, and on a renderer that has no program yet.
+  installFreshShade();
+  const fresh = bench(broken, refused, true);
+  drawCells(freshCells(), broken, fresh, out);
+  errors.push(fresh.gl.getError());
+  return {
+    cells: out,
+    refused: [...new Set(refused)],
+    glError: errors.find(Boolean) ?? 0,
+    linksRefused: plain.linksRefused() + fresh.linksRefused(),
+  };
 }
 
 async function main() {

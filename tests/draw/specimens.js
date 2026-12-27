@@ -7,6 +7,10 @@
  * Quality is how finely a shape is built and how large the shadow map is, as in
  * the games. The ink line and the shadow are tried at every quality, also where
  * a game leaves them out.
+ *
+ * What a place asks (`setPlace`: the line on a light or a dark floor, the mist) has
+ * cells of its own, and so have the fresher colours, which a second renderer draws:
+ * they are for a whole page, and only for programs made after them.
  */
 import {
   Bone, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Skeleton, SkinnedMesh,
@@ -136,10 +140,44 @@ function face(quality, pose) {
   return [group];
 }
 
+/** A mist that is easy to see, over everything or outside the middle of the cell. */
+const MIST = { color: '#dfe9ff', strength: 0.6, grey: 0.4 };
+const MIDDLE = [[-0.25, 0.25, 0], [0.25, 0.75, 0]];
+
 /**
- * @typedef {{ name: string, quality: string, shadow: boolean, build: () => import('three').Object3D[] }} Cell
- * @returns {Cell[]}
+ * @typedef {{ name: string, quality: string, shadow: boolean, build: () => import('three').Object3D[],
+ *   place?: import('../../src/look/place.js').Place }} Cell
  */
+
+/** What `setPlace` changes, drawn without the fresher colours. @returns {Cell[]} */
+function placed() {
+  const q = 'balanced';
+  const add = (name, what, place) => ({ name: `${q} ${name}`, quality: q, shadow: false, build: () => MATERIALS[what](q), place });
+  return [
+    add('light floor', 'plain', { floor: 'light' }),
+    add('dark floor', 'plain', { floor: 'dark' }),
+    add('dark floor instanced', 'instanced', { floor: 'dark' }),
+    add('dark floor boned', 'boned', { floor: 'dark' }),
+    add('mist', 'quiet', { mist: { ...MIST, soft: 1 } }),
+    add('mist round a board', 'quiet', { mist: { ...MIST, around: MIDDLE, soft: 20 } }),
+  ];
+}
+
+/** Drawn with the fresher colours and lines in the hue of their figure. @returns {Cell[]} */
+export function freshCells() {
+  const q = 'balanced';
+  const add = (name, build, place) => ({ name: `fresh ${name}`, quality: q, shadow: false, build, place });
+  return [
+    add('plain', () => MATERIALS.plain(q)),
+    add('tinted', () => MATERIALS.tinted(q), { floor: 'light' }),
+    add('boned', () => MATERIALS.boned(q), { floor: 'dark' }),
+    add('pip light floor', () => pip(q, 'idle'), { floor: 'light' }),
+    add('pip dark floor', () => pip(q, 'idle'), { floor: 'dark' }),
+    add('face', () => face(q, 'idle'), { floor: 'light' }),
+  ];
+}
+
+/** @returns {Cell[]} */
 export function cells() {
   const out = [];
   for (const quality of QUALITIES) {
@@ -151,5 +189,5 @@ export function cells() {
       if (!shadow) for (const pose of ['idle', 'wave', 'tired']) add(`face ${pose}`, () => face(quality, pose));
     }
   }
-  return out;
+  return [...out, ...placed()];
 }

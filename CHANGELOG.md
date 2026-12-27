@@ -2,6 +2,17 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.10.0
+
+**Looks, only where a game asks for it.** Nothing is different until a game gives `fresh: true` or calls `setPlace` (R3, [`docs/how-to.md`](docs/how-to.md), "A game lets its board stand out").
+
+- `createEngine({ fresh: true })`: the turn into shade and the side in the shade keep the figure's own colour, ink lines take the hue of their figure, and figures keep their line on Battery saver.
+- `engine.setPlace(place)`: a darker, thicker line on a light floor or a cream edge on a dark one, a mist over the scenery round the board, and the place's own light from below (`look/place.js`). A mesh with `userData.edge = false` gets no cream edge.
+- `look/materials.js`: `withMist(material)` lets a game's own material of the scenery take the mist. The mist is now round at its corners. `installFreshShade()` for a screen that draws before there is a board.
+- `npm run clarity`: the edge and stand-out sums of the clarity audit for one level of each place, before and after; red when one drops more than 5 points.
+
+This version comes after 0.9.0, so a game that takes it takes Pip's new face too.
+
 ## 0.9.0
 
 **Looks.** Pip has a new face and a rounder shape, in every game that takes this version.

@@ -5,7 +5,8 @@
     "board": {
       "save": "pip-fireflies.v1",
       "levels": [1, 55, 135]
-    }
+    },
+    "clarity": [11, 36, 61, 86, 111, 136, 161, 186]
   },
   "pips-penguins": {
     "pip": "/src/render/pip/Pip.js",
@@ -13,7 +14,8 @@
     "board": {
       "save": "pip-penguins.v1",
       "levels": [1, 55, 135]
-    }
+    },
+    "clarity": [11, 36, 66, 96, 131, 161, 186]
   },
   "pips-wind-ups": {
     "pip": "/src/render/pip/Pip.js",
@@ -21,7 +23,8 @@
     "board": {
       "save": "pip-wind-ups.v1",
       "levels": [1, 25, 95]
-    }
+    },
+    "clarity": [53, 69, 85, 101, 125, 105, 129, 161, 145, 177]
   },
   "pips-starfish": {
     "pip": "/src/render/pip/diver.js",
@@ -29,7 +32,8 @@
     "board": {
       "save": "pip-starfish.v1",
       "levels": [1, 55, 135]
-    }
+    },
+    "clarity": [11, 36, 66, 96, 126, 156, 186]
   },
   "pips-sunfair": {
     "branch": "develop",
@@ -43,6 +47,7 @@
     "board": {
       "save": "pip-burrow.v1",
       "levels": [1, 55, 135]
-    }
+    },
+    "clarity": [11, 36, 66, 96, 126, 156, 186]
   }
 }

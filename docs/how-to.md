@@ -8,6 +8,7 @@
 | His skin as numbers | `tools/pip-fox/`, then `npm run pip` (writes `src/fox/data.js` and the types) | `tests/fox/fox.test.js` fails when `data.js` is older than the shapes |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
+| What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
 | How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
@@ -15,7 +16,7 @@
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
 | The test page for real devices | `gallery/device/`, published at `/device/` | `tests/device/`; run it once in a browser |
-| In the games | `tools/compare/`, `tools/try.mjs`, `tools/roll-out.mjs`, `tools/games.json` | run them |
+| In the games | `tools/compare/`, `tools/clarity/`, `tools/try.mjs`, `tools/roll-out.mjs`, `tools/games.json` | run them |
 
 ## Commands
 - `npm run verify`: lint, types, dead code, tests, the gallery build, the iOS 15 floor, licences.
@@ -23,6 +24,7 @@
 - `npm run hooks`: turns on the pre-commit checks. It is not called `prepare`, on purpose: see below.
 - `npm run compare -- <old checkout> <new checkout> <game> [folder]`: Pip and the game's levels, before and after, to the last pixel (below). Both checkouts need `npm ci` first.
 - `npm run compare:sound -- <old checkout> <new checkout>`: what a child hears, before and after (below).
+- `npm run clarity -- <old checkout> <new checkout> <game> [folder]`: whether a game's boards still stand out as well as before (below).
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
 
 ## The test that draws
@@ -42,6 +44,13 @@ Types, lint and sums never draw: a shader that does not compile passes them all,
 
 It names every picture that differs, and every count that went up by more than a tenth: draw calls and triangles of a picture, programs of a level, programs built while playing, and kilobytes a picture throws away (this one wobbles by a tenth by itself). With a folder, the differing pictures and `counts.md` are kept there. Say in the pull request what went up.
 It takes about four minutes a game. A package that moves something no picture shows adds its picture there.
+
+## Whether a board stands out
+`clarity` plays one level of each place (`clarity` in `tools/games.json`) on a 1024x768 tablet, at Balanced and on Battery saver, in both checkouts, and gives for each:
+- **edge at 3:1**: how much of the edge of the figures and Pip reaches 3:1 against what lies behind it, by their colour or their line;
+- **stands out on a figure**: of the twentieth of the picture that differs most from what is round it, how much lies on a figure, in colour and in grey.
+
+A figure is what wears the actor line, with what hangs beside that line in one group, so a game says nothing extra. It is red when a sum drops by more than 5 points anywhere. With a folder it keeps the pictures and the table. It is a sum, not a child: look at the pictures too. Run it when a change touches how a board looks.
 
 ## The sound of a game, before and after
 `compare:sound` builds both checkouts and plays each one's own `createAudio()` into an offline context in Chromium, on a made-up clock: every theme for ten seconds (one without a written tune for a minute, and again around a mute), every sound with its kinds, two calls close together, sounds cut short, Pip's lines, a line being read, muting, hiding and the sliders (`tools/compare/sound-probe.js`), about four minutes of sound.
@@ -155,6 +164,25 @@ What is a game's own stays in the game and goes in as arguments. Its `render/eng
 - **No program made during play:** let a step return `engine.compile()`. It makes the programs of everything in the scene, hidden things too, and the warm-up waits for it without holding up the page. Where the browser cannot compile beside the page (most of Android) it returns at once and the first draw waits, so keep it behind the start screen. The programs of the shadow map are made at a draw, with `engine.warm(part)` as before. Count `renderer.info.programs.length` in a browser test: it may not grow between the first move and the end card.
 - **The toon light** is installed when `look/Engine.js` is imported, so a game that takes the engine's board takes the engine's materials with it.
 - **Tests of what moved** leave the game too.
+
+## A game lets its board stand out
+What a child plays with should be louder than what lies round it (R3, [`plan.md`](plan.md) 5c). A game asks for this; without it nothing changes. It changes the look: pictures to the owner first, and `clarity` before and after.
+
+1. `createEngine(canvas, { fresh: true, ... })`. Colours turn into shade and stay their own colour there, every line takes the hue of its figure, and the figures keep their line on Battery saver. It is for the whole page, so it goes to the first engine; a screen that draws before there is one calls `installFreshShade()` of `look/materials.js` itself.
+2. As a level is built, before `engine.compile()`: `engine.setPlace(place)`, and `setPlace(null)` for a screen that is no place.
+
+| Part of a place | What it does |
+| --- | --- |
+| `floor: 'light'` | mat, ice, pale tunnel: the line round figures is darker and 1.8 times as thick |
+| `floor: 'dark'` | wreck, roof, pond: a cream edge round the figures, in one more draw of each of them (count the draw calls and triangles against the game's budget) |
+| `line: { width, edge, back }` | the width of line and edge in the model's units, and how far back in depth the edge lies: 0.25, and 0.02 at most where figures overlap |
+| `mist: { color, strength, grey, around, soft }` | the surroundings step back: towards a paler colour by day, a darker one by night (never grey), losing `grey` of their colour, outside the corners `around` of the board (world points), over `soft` CSS px |
+| `below` | the colour of the light from below: snow, sand and grass each their own |
+
+A mesh with `userData.edge = false` gets no cream edge. Use it for a sign of small flat parts, such as a sleeper's z's: the edge fills their gaps and they read as a box.
+
+3. **Only the scenery takes the mist:** materials that `withMist()` of `look/materials.js` has seen. `sceneryMaterial` is one. A game's own material of the scenery goes through `withMist` once; a material that figures wear never does, or they fade with the trees. Scenery drawn with `plainMaterial` moves to `sceneryMaterial`.
+4. Nothing that looks like a piece may lie near the board: that is the game's own to see to (CL6).
 
 ## A game holds a steady pace
 On a device that cannot reach the pace of its screen, 30 even pictures a second look calmer than an uneven 37. A game asks for this (IM4, `look/steady.js`); without it nothing changes.
