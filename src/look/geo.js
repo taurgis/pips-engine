@@ -7,6 +7,11 @@
  * them can be merged. `tint` is explained in materials.js. `merge` adds
  * `inkNormal`, the way the ink line grows: every shape that gets an ink line
  * has to come out of `merge`, and must not be turned afterwards.
+ *
+ * A shape keeps what it was made from in `userData.made`: which maker (`of`),
+ * its measures and turn, and its colours (`paint`). Nothing is drawn from it; a
+ * tool can make the shape anew another way (docs/animals.md, AN2). It says how
+ * the shape was built: whoever moves or bends it afterwards does not change it.
  */
 
 import {
@@ -125,6 +130,12 @@ function place(geometry, c, rot) {
   return geometry;
 }
 
+/** Notes on a shape what it was made from. */
+function made(geometry, of, from, colours) {
+  geometry.userData.made = { of, ...from, paint: colours };
+  return geometry;
+}
+
 /** Ellipsoid. `shape(v, u)` may bend point v; u is the same point on the unit sphere. */
 export function blob({ c, r, seg, shape = null, rot = null }, spec, tint = 0) {
   const geometry = new SphereGeometry(1, seg[0], seg[1]);
@@ -138,7 +149,7 @@ export function blob({ c, r, seg, shape = null, rot = null }, spec, tint = 0) {
     at.setXYZ(i, v.x, v.y, v.z);
   }
   place(geometry, c, rot);
-  return paint(smooth(geometry), spec, tint);
+  return made(paint(smooth(geometry), spec, tint), 'blob', { c, r, rot, shape }, spec);
 }
 
 /**
@@ -152,11 +163,11 @@ export function box({ c, size: [w, h, d], radius, rot = null, detail }, spec, ti
   if (detail.box === 0) {
     const square = (value) => Math.sign(value) * Math.abs(value) ** 0.5;
     const shape = (v, u) => v.set((square(u.x) * w) / 2, (square(u.y) * h) / 2, (square(u.z) * d) / 2);
-    return blob({ c, r: [1, 1, 1], seg: [8, 6], shape, rot }, spec, tint);
+    return made(blob({ c, r: [1, 1, 1], seg: [8, 6], shape, rot }, spec, tint), 'box', { c, size: [w, h, d], radius, rot }, spec);
   }
   const geometry = new RoundedBoxGeometry(w, h, d, detail.box, Math.min(radius, w / 2.05, h / 2.05, d / 2.05));
   place(geometry, c, rot);
-  return paint(smooth(geometry), spec, tint);
+  return made(paint(smooth(geometry), spec, tint), 'box', { c, size: [w, h, d], radius, rot }, spec);
 }
 
 /** Cylinder or cone along an axis, with crisp flat ends. */
@@ -166,18 +177,19 @@ export function cyl({ c, r, top = r, len, axis = 'y', sides, rot = null }, spec,
   if (axis === 'x') geometry.rotateZ(Math.PI / 2);
   if (axis === 'z') geometry.rotateX(Math.PI / 2);
   place(geometry, c, rot);
-  return paint(geometry, spec, tint);
+  return made(paint(geometry, spec, tint), 'cyl', { c, r, top, len, axis, rot }, spec);
 }
 
 /** Ring from a torus; `arc` below a full turn gives a bent sausage. */
 export function ring({ c, radius, tube: thickness, rot = null, seg, arc = Math.PI * 2 }, spec, tint = 0) {
   const geometry = new TorusGeometry(radius, thickness, seg[0], seg[1], arc);
   place(geometry, c, rot);
+  const from = { c, radius, tube: thickness, rot, arc };
   if (arc < Math.PI * 2) {
     geometry.deleteAttribute('uv');
-    return paint(geometry, spec, tint);
+    return made(paint(geometry, spec, tint), 'ring', from, spec);
   }
-  return paint(smooth(geometry), spec, tint);
+  return made(paint(smooth(geometry), spec, tint), 'ring', from, spec);
 }
 
 /** Flat box without rounding, for strokes and planks. */
@@ -185,7 +197,7 @@ export function slab({ c, size, rot = null }, spec, tint = 0) {
   const geometry = new BoxGeometry(.../** @type {[number, number, number]} */ (size));
   geometry.deleteAttribute('uv');
   place(geometry, c, rot);
-  return paint(geometry, spec, tint);
+  return made(paint(geometry, spec, tint), 'slab', { c, size, rot }, spec);
 }
 
 /** Swept tube along a smooth path, closed at both ends: tails. */
@@ -238,7 +250,7 @@ export function tube({ path, steps, sides, radius, color }, tint = 0) {
   geometry.computeVertexNormals();
   geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
   geometry.setAttribute('tint', new BufferAttribute(new Float32Array(positions.length / 3).fill(tint), 1));
-  return geometry;
+  return made(geometry, 'tube', { path, radius }, color);
 }
 
 /** z on an ellipsoid at (x, y), to glue eyes onto a head. */

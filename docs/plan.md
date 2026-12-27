@@ -118,7 +118,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. `createFigure` returns `skin` since v0.1.0. **P** | 3 games | E0 | no |
 | **P2** | **Done 2026-12-26** ([`progress/P2.md`](progress/P2.md)). Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
 | **P3** | **Done 2026-12-27** ([`progress/P3.md`](progress/P3.md)). Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly and scarf, and points as a fox; its legs and steps were the newer ones already. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
-| **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. Leaves room for faces, one skin and loose parts ([`animals.md`](animals.md)). **P** | engine, 2 games | P3 | no |
+| **A1** | **Engine part done 2026-12-27** ([`progress/A1.md`](progress/A1.md)); Penguins and Burrow take it next. `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. Leaves room for faces, one skin and loose parts ([`animals.md`](animals.md)). **P** | engine, 2 games | P3 | no |
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
 | **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |
 | **A4** | Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes, chosen by the owner on 2026-12-26** |
@@ -262,7 +262,7 @@ engine that no game has.
 
 **A3, done when**
 1. The animals, `drawing.js`, `parts.js`, `quad*.js`, `chain*.js`, `motion.js` and the gait of each animal are in the engine; signs (`marks.js`) and the ways through the hill stay in Burrow. `balls.js` goes along: it measures the animal, and the clip test needs it.
-   Four legs and motion sums exist once, with those of A1.
+   Four legs and motion sums exist once, with those of A1 (`creatures/motion.js`, `gait.js`, `four-legs.js`; the walking and the joints of `quad*.js` are not those yet).
 2. Burrow's pictures of all thirteen, three qualities, every pose: 0 differ. `npm run clip` green with its limits untouched, `npm run verify` and `npm run e2e` too.
 3. The gallery page above. An animal that is not imported is not in a build (measured).
 4. `docs/how-to.md` says how to pick an animal and how to add one.

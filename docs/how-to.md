@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Pip: figure, poses, moods, moves, steps | `src/fox/` | `tests/fox/`; look at him in the gallery |
 | His skin as numbers | `tools/pip-fox/`, then `npm run pip` (writes `src/fox/data.js` and the types) | `tests/fox/fox.test.js` fails when `data.js` is older than the shapes |
+| Animals of one mesh: the rig, movement, legs, shapes | `src/creatures/` | `tests/creatures/`; the creature cell of `npm run draw`, the guests in `compare` |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
@@ -40,6 +41,7 @@ Types, lint and sums never draw: a shader that does not compile passes them all,
 ## Pictures of a game, before and after
 `compare` builds both checkouts and takes, from each:
 - 120 pictures of Pip (`tools/compare/probes.js`), and for a Pip that knows the water 510 more: under it, and with the water on its way;
+- every guest of a game that has them (`guests` in `tools/games.json`), at three qualities: in its day, going over into its act and back, in calm motion and as it arrives;
 - the start screen and three levels with different places, at Balanced and on Battery saver, as the level stands and in the middle of its first move (`boards.mjs`, `moves.mjs`; which levels: `tools/games.json`). The browser's clock is a stand-in, so two runs of the same checkout give the same pixels.
 
 It names every picture that differs, and every count that went up by more than a tenth: draw calls and triangles of a picture, programs of a level, programs built while playing, and kilobytes a picture throws away (this one wobbles by a tenth by itself). With a folder, the differing pictures and `counts.md` are kept there. Say in the pull request what went up.
@@ -113,6 +115,17 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 8. Pip's face is painted by a second material: `skin.material` is a list of two. A game that swaps, clones or counts it has to know. A tool that reads his geometry and not his materials gets no brows, mouth or blush. `poke(on)` answers a finger on him (call what the tap does at once, as before), and `hush(true)` while the child holds a piece.
 9. The flat Pip on a button: `pipFace({ className, extras })` from `pips-engine/ui/pip-face/pip-face.js`; a script that bakes an icon or writes a `<symbol>` takes `pipFaceMarkup(extras)` and `PIP_BOX`. What only one game draws on him goes in as `extras`. The game's own drawing and its test then go.
 8. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
+
+## A game takes the creatures
+Steps 1 to 4 of "A game takes the engine", and then:
+
+1. `render/guests/rig.js` keeps what is the game's own and hands the rest to `createRigged` and `shaping` of `pips-engine/creatures/rig.js`: `createRigged(kind, shape, { name: 'guest', goOver })`. The top of that file says what a kind is. The mesh is called `name`, its ink line `name ink`.
+2. **Going over** is `straight` unless the game gives a `goOver` of its own, such as one that backs an animal out of its hole first. `straight` shows how one is written.
+3. The sums (`clamp`, `mix`, `ease`, `during`, `arch`, `chance`, `track`, `flight`, `fidget`, `blink`) come from `creatures/motion.js`; a walk from `creatures/gait.js`; legs with paws from `creatures/four-legs.js`; `banded`, `eye` and `limb` from `creatures/shapes.js`.
+4. `render/engine/geo.js` re-exports `pips-engine/look/geo.js`, if it does not yet, so that every shape says what it was made from.
+5. What only one game has stays in it: its animals, their homes, how one kind of animal holds itself (a penguin, a bird).
+6. The game's import rules allow `pips-engine/creatures/` in `render/`.
+7. `npm run compare -- <main> <branch> <game>`: not one picture of a guest differs.
 
 ## A game takes the sound
 Steps 1 to 4 above, and then:

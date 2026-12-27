@@ -16,6 +16,8 @@ import {
   Bone, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Skeleton, SkinnedMesh,
   Float32BufferAttribute, Group, PerspectiveCamera, Uint16BufferAttribute, Vector3,
 } from 'three';
+import { createRigged, shaping } from '../../src/creatures/rig.js';
+import { eye, limb } from '../../src/creatures/shapes.js';
 import { createBurst } from '../../src/feel/burst.js';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
@@ -94,6 +96,29 @@ function boned(quality) {
   return [skin, ink];
 }
 
+/** A small animal of the creature rig: a body, a head that looks aside, two eyes and two legs. */
+function creature(quality) {
+  const d = DETAIL[quality];
+  const kind = {
+    long: 1, sounds: [], arrive: { long: 1, from: [0, 0, 0], sounds: [] },
+    build: () => [() => [
+      { name: 'root', pivot: [0, 0, 0] },
+      { name: 'body', in: 'root', pivot: [0, 0.4, 0], shapes: [blob({ c: [0, 0.45, 0], r: [0.3, 0.28, 0.4], seg: d.big }, soft('#c9803f'))] },
+      {
+        name: 'head', in: 'body', pivot: [0, 0.65, 0.25], shapes: [blob({ c: [0, 0.8, 0.35], r: [0.26, 0.24, 0.24], seg: d.big }, soft('#c9803f'))],
+        details: [-1, 1].flatMap((side) => eye({ at: [side * 0.12, 0.85, 0.57], r: 0.07 }, d)),
+      },
+      ...[-1, 1].map((side) => ({
+        name: `leg${side}`, in: 'root', pivot: [side * 0.18, 0.35, 0], shapes: [limb([[side * 0.18, 0.35, 0], [side * 0.2, 0.05, 0.1]], 0.09, '#8a5326', d)],
+      })),
+    ]],
+    moves: () => (bone) => { bone.head.rotation.y = 0.7; },
+  };
+  let shape;
+  for (const step of shaping(kind, d, quality, (made) => { shape = made; })) step();
+  return [createRigged(kind, shape).object];
+}
+
 /** Lacquered tin and polished brass, as a game asks for them: the toon light with a define. */
 const finished = (define) => Object.assign(toon(), { defines: { STANDARD: '', [define]: '' } });
 let tin;
@@ -115,6 +140,7 @@ const MATERIALS = {
   instanced: (q) => many(toy(q), plainMaterial),
   tinted: (q) => many(toy(q, true), tintedMaterial, TINTS),
   boned,
+  creature,
   tin: (q) => inked(toy(q), tin ??= toon('tin')),
   brass: (q) => inked(toy(q), brass ??= finished('PIP_BRASS')),
   burst,
