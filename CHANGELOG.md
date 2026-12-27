@@ -2,6 +2,17 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.14.0
+
+No look changes: nothing is different in a game until it takes these files, and then nothing on a screen either. The screens and words that the games had copies of are the engine's (U1, [`docs/progress/U1.md`](docs/progress/U1.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the shared screens").
+
+- `i18n/`: the sixteen languages and numbers in words. `mergeMessages(shared, own)` lays a game's own words over shared texts.
+- `ui/base/`: the dialog, the sum for grown-ups, the notice, the turn-your-phone screen, the guards for taps, calm motion, the drawings of the buttons and their style sheets. `dressDialogs` adds what a game's dialogs have of their own, `addIcons` its drawings.
+- `ui/prompts/` and `ui/settings/`: the cards over the start screen, the settings, the language picker and the grown-ups corner, with their words. `createSettings` takes a third argument for what a game does around the dialog.
+- `platform/play-time.js` and `platform/sideways.js`: the sums of the play limits, and whether a phone lies on its side.
+- `npm run compare:screens`: pictures of a game's screens, before and after.
+- A new optional peer, `@fontsource-variable/bricolage-grotesque`, for `ui/base/fonts.css`.
+
 ## 0.13.2
 
 No look changes with movement. In calm motion the ring of `feel/touch.css` and the fade of `feel/passage.css` show again in a game that stops every animation when calm (`.calm * { animation: none !important }`): there the ring never showed and the wave was a flash. A game on an earlier version leaves the two out of its own rule: `.calm *:where(:not(.pip-ring, .pip-wave))`.

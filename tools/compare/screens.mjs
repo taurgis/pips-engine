@@ -72,12 +72,14 @@ async function screensOf(browser, dir, game) {
       if (text) window.localStorage.setItem(k, text);
       // The sum is asked in the same words in both pictures.
       let seed = 1;
-      window.__dealAnew = () => {
-        seed = 1;
+      let held = null;
+      /** While a number is held, chance gives nothing else. */
+      window.__holdChance = (number) => {
+        held = number;
       };
       Math.random = () => {
         seed = (seed * 16807) % 2147483647;
-        return seed / 2147483647;
+        return held ?? seed / 2147483647;
       };
     }, [key, save]);
     const page = await context.newPage();
@@ -97,6 +99,13 @@ async function screensOf(browser, dir, game) {
   }
 
   /** A button of the start screen, or else of the dialog on top. */
+  const askSum = async (page, name) => {
+    // How often the hidden picture has used chance depends on the time: hold it, for the same sum in both.
+    await page.evaluate(() => window.__holdChance(0.3));
+    await tap(page, name);
+    await page.waitForSelector('.gate-sum');
+    await page.evaluate(() => window.__holdChance(null));
+  };
   const tap = async (page, name) => {
     const inDialog = page.locator(`.modal [data-key="${name}"]`);
     await (await inDialog.count() ? inDialog : page.locator(`[data-key="${name}"]`)).first().click();
@@ -120,9 +129,7 @@ async function screensOf(browser, dir, game) {
         await tap(page, 'language');
         await shot('language');
         await tap(page, 'back');
-        // How often the hidden picture has used chance depends on the time: deal it anew for the sum.
-        await page.evaluate(() => window.__dealAnew());
-        await tap(page, 'grownups');
+        await askSum(page, 'grownups');
         await shot('sum');
         const language = locale.split('-')[0];
         await passGate(page, challengeWords, language);
@@ -139,8 +146,7 @@ async function screensOf(browser, dir, game) {
           await tap(page, 'back');
         }
         // Starting again is asked the sum once more.
-        await page.evaluate(() => window.__dealAnew());
-        await tap(page, 'reset');
+        await askSum(page, 'reset');
         await passGate(page, challengeWords, language);
         await shot('reset');
       });
