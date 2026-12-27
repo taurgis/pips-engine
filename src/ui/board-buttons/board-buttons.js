@@ -35,6 +35,8 @@ const STILL = 0.5;
  *   null to take it away; `fresh` when the focus has just come there, false when the ring only
  *   comes back or moves
  * @property {() => boolean} [busy] something on the board still moves: a press waits for it
+ * @property {() => void} [hurry] a press is waiting: the game may let what moves go by quicker
+ *   (`feel/hurry.js`)
  * @property {(id: string) => string} [say] after a press, once the board rests: what happened,
  *   in one short sentence, or '' for nothing
  * @property {() => number} [now] milliseconds, for tests
@@ -42,7 +44,7 @@ const STILL = 0.5;
 
 /** @param {Options} options */
 export function createBoardButtons({
-  root, surface, label, press, ring = () => {}, busy = () => false, say = () => '', now = () => performance.now(),
+  root, surface, label, press, ring = () => {}, busy = () => false, hurry = () => {}, say = () => '', now = () => performance.now(),
 }) {
   const doc = root.ownerDocument;
   const group = doc.createElement('div');
@@ -108,8 +110,11 @@ export function createBoardButtons({
     node.addEventListener('click', () => {
       // A screen reader may send a click and a touch for one double tap.
       if (twice.pressed(entry.stop, entry.size)) return;
-      if (busy()) kept = id;
-      else act(id);
+      if (!busy()) act(id);
+      else {
+        kept = id;
+        hurry();
+      }
     });
     node.addEventListener('focus', () => {
       focused = { id, fresh: true };

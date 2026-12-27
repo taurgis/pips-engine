@@ -10,8 +10,9 @@
  */
 import {
   Bone, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Skeleton, SkinnedMesh,
-  Float32BufferAttribute, Uint16BufferAttribute, Vector3,
+  Float32BufferAttribute, Group, PerspectiveCamera, Uint16BufferAttribute, Vector3,
 } from 'three';
+import { createBurst } from '../../src/feel/burst.js';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
 import { actorInk, plainMaterial, sceneInk, sceneryMaterial, soft as toon, tintedMaterial } from '../../src/look/materials.js';
@@ -94,6 +95,15 @@ const finished = (define) => Object.assign(toon(), { defines: { STANDARD: '', [d
 let tin;
 let brass;
 
+/** A burst a moment after it left, seen from the front. Its pieces keep their size at every quality. */
+function burst() {
+  const parent = new Group();
+  const made = createBurst({ parent, camera: new PerspectiveCamera(), colours: TINTS, shape: 'star' });
+  made.burst([[0, 0.6, 0]], { count: 9, size: 0.34, speed: 1.6 });
+  made.update(0.25);
+  return [made.mesh];
+}
+
 const MATERIALS = {
   plain: (q) => inked(toy(q), plainMaterial),
   scenery: (q) => inked(toy(q), plainMaterial, sceneInk),
@@ -103,6 +113,7 @@ const MATERIALS = {
   boned,
   tin: (q) => inked(toy(q), tin ??= toon('tin')),
   brass: (q) => inked(toy(q), brass ??= finished('PIP_BRASS')),
+  burst,
 };
 
 /** Pip in a pose, a second and more into it. Time is counted, not measured, so it is always the same moment. */

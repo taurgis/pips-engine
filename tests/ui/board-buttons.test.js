@@ -146,6 +146,18 @@ test('a press while the board moves is kept, one at most, and done at rest', () 
   assert.deepEqual(log.pressed, ['c']);
 });
 
+test('a press that has to wait asks the game to hurry, and one that does not asks nothing', () => {
+  let hurried = 0;
+  const { board, click, log } = setup({ hurry: () => { hurried += 1; } });
+  board.update(three);
+  click('a');
+  assert.equal(hurried, 0);
+  log.busy = true;
+  log.time = 1000;
+  click('c');
+  assert.equal(hurried, 1);
+});
+
 test('a kept press whose place is gone does nothing', () => {
   const { board, click, log } = setup();
   board.update(three);
