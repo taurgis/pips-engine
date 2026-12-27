@@ -14,6 +14,7 @@
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
 | How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
+| Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/`, `src/platform/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
@@ -26,6 +27,7 @@
 - `npm run hooks`: turns on the pre-commit checks. It is not called `prepare`, on purpose: see below.
 - `npm run compare -- <old checkout> <new checkout> <game> [folder]`: Pip and the game's levels, before and after, to the last pixel (below). Both checkouts need `npm ci` first.
 - `npm run compare:sound -- <old checkout> <new checkout>`: what a child hears, before and after (below).
+- `npm run compare:screens -- <old checkout> <new checkout> <game> [folder]`: the game's screens, before and after, in eight languages at 375x667 and 1024x768.
 - `npm run clarity -- <old checkout> <new checkout> <game> [folder]`: whether a game's boards still stand out as well as before (below).
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
 
@@ -175,6 +177,16 @@ A game that owns more than the themes, sounds and sliders, such as what is heard
 6. `npm run compare:sound -- <main> <branch>`: the same.
 
 `audio.close()` stops every sound and closes the context, for a game that can be left (an app). `reader.close()` does the same for reading aloud.
+
+## A game takes the shared screens
+Steps 1 to 4 of "A game takes the engine", and then the files of `src/i18n/`, `src/ui/base/`, `src/ui/prompts/` and `src/ui/settings/` become a few lines each, at the paths they had. The engine's modules import no style sheet: the game's files do.
+
+1. **Words.** The engine registers its own texts. Where a game says something its own way, it keeps only that, in `own-messages.js`, and its `messages.js` is `mergeMessages(shared, own)`, registered again under the same name (`base`, `prompts`, `settings`). Two settings texts are always a game's own: `resetQuestion` and `installSubtitle`.
+2. **Style sheets.** `ui/base/index.css` imports the engine's `fonts`, `buttons`, `dialog`, `focus` and `turn`. The files that have `gate`, `settings` and `prompts` import theirs. `variables.css` may say `--turn-words`, `--turn-arrow` and `--gate-pad-low` for itself. The skin stays the game's: `variables.css`, `base.css`, `brand.css`, `settings.css`, `corner.css`.
+3. **What a game's dialogs have of their own** goes to `dressDialogs({ bar, watch })` in its `ui/base/dialog.js`, its drawings to `addIcons` in `ui/base/icons.js`, the drawing above a notice to `showNotice(key, { emblem })`.
+4. **Around the settings**: `createSettings(root, callbacks, { overlayClass, opened, partShown })`.
+5. The tests of the game's screens stay: they see the game's own words and hooks. Tests that only saw the copies leave the game.
+6. `npm run compare:screens -- <main> <branch> <game>`: 0 screens differ.
 
 ## A game takes its board from the engine
 What is a game's own stays in the game and goes in as arguments. Its `render/engine/` files become a few lines each.

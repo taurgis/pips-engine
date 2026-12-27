@@ -1,6 +1,6 @@
 {
   "name": "pips-engine",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Shared engine of the Pip games",
   "type": "module",
   "license": "MIT",
@@ -41,11 +41,13 @@
     "compare": "node tools/compare/run.mjs",
     "clarity": "node tools/clarity/run.mjs",
     "compare:sound": "node tools/compare/sound.mjs",
+    "compare:screens": "node tools/compare/screens.mjs",
     "roll-out": "node tools/roll-out.mjs",
     "hooks": "git config core.hooksPath .githooks",
     "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run pages && npm run lint:compat && npm run lint:licenses"
   },
   "peerDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
     "three": "0.187.0"
   },
   "devDependencies": {
@@ -57,5 +59,10 @@
     "three": "0.187.0",
     "typescript": "5.9.3",
     "vite": "8.4.4"
+  },
+  "peerDependenciesMeta": {
+    "@fontsource-variable/bricolage-grotesque": {
+      "optional": true
+    }
   }
 }

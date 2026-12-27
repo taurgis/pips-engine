@@ -27,6 +27,8 @@ At 37 and 59 the largest distance is one step of a fast part (an ear at the push
 ## Cost
 On the machine that built it, a picture of Pip at "balanced" takes 0.24 ms at 30 instead of 0.10, and 0.13 at 60 instead of 0.08.
 
+Seen in the games since: `steady` also makes more memory to clear. The litter `compare` counts rises by 55 to 70 kB a picture (at 60 a second), about double for Pip at 30, because his whole body is worked out at every step of 1/120 s. Reusing the objects of `fox/sheet.js` and `fox/mood.js` would mend it, should an old iPad stutter.
+
 ## Not checked
 - No real iPad or phone, and not in a game.
 - On a way (`travel`, Burrow) the game places him once a picture, so rates still differ a little there. Tried only with a made-up way, not with Burrow's.

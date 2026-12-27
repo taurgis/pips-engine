@@ -128,7 +128,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **EN4** | Scenery that stands still is drawn once and kept. **Not now:** on the old iPad it gave no more than IM3 alone ([`research/technique.md`](research/technique.md)) | engine, Burrow | a trial there | no |
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
-| **U1** | Base, settings, prompts, languages | engine, 5 games | S1 | no |
+| **U1** | **Engine part done 2026-12-27** ([`progress/U1.md`](progress/U1.md)); the games take it next. Base, settings, prompts, languages | engine, 5 games | S1 | no |
 | **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one | engine, 5 games | U1 | no |
 | **D1** | Platform and the app shell, with the web/app seam. Saves last and alone: every key and every byte of an old save stays valid, tested with a save of each game | engine, 5 games | T1 | no |
 
