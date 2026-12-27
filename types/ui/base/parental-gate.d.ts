@@ -1,0 +1,88 @@
+/**
+ * Build a random challenge: 7 × 8 or 37 + 48. Never just "type this number":
+ * many 7-year-olds can read number words.
+ *
+ * @param {() => number} [rng] - Random source in [0, 1) (injectable for tests).
+ * @returns {GateChallenge}
+ */
+export function makeChallenge(rng?: () => number): GateChallenge;
+/**
+ * The question as words only (no digits), plus the operator word, so that the
+ * numbers cannot be copied by a child who has not learned to read them yet.
+ *
+ * @param {GateChallenge} challenge
+ * @param {string} locale
+ * @returns {{ words: string, kind: string }}
+ */
+export function challengeWords(challenge: GateChallenge, locale: string): {
+    words: string;
+    kind: string;
+};
+/**
+ * The same text with those digits as 0 to 9.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function toAsciiDigits(text: string): string;
+/**
+ * Is the typed text the right answer?
+ *
+ * @param {GateChallenge} challenge
+ * @param {string} typed - Digits from the number keys or a keyboard.
+ * @returns {boolean}
+ */
+export function isCorrect(challenge: GateChallenge, typed: string): boolean;
+/**
+ * @typedef {Object} GateState
+ * @property {number} fails - Wrong answers since the last cooldown/success.
+ * @property {number} lockedUntil - Epoch ms until which the keypad is locked.
+ */
+/** @returns {GateState} */
+export function createGateState(): GateState;
+/** @param {GateState} state @param {number} now @returns {number} Seconds left (0 when open). */
+export function lockSecondsLeft(state: GateState, now: number): number;
+/**
+ * Record one attempt. Three wrong answers lock the gate for a short cooldown.
+ *
+ * @param {GateState} state
+ * @param {boolean} ok
+ * @param {number} now - Epoch ms.
+ * @returns {{ state: GateState, locked: boolean, triesLeft: number }}
+ */
+export function registerAttempt(state: GateState, ok: boolean, now: number): {
+    state: GateState;
+    locked: boolean;
+    triesLeft: number;
+};
+export const GATE_COOLDOWN_MS: 30000;
+/** Longest answer the keypad accepts (sum of two two-digit numbers < 200). */
+export const GATE_MAX_DIGITS: 3;
+export type GateState = {
+    /**
+     * - Wrong answers since the last cooldown/success.
+     */
+    fails: number;
+    /**
+     * - Epoch ms until which the keypad is locked.
+     */
+    lockedUntil: number;
+};
+export type GateChallenge = {
+    /**
+     * - Question style.
+     */
+    kind: "times" | "plus";
+    /**
+     * - First number.
+     */
+    a: number;
+    /**
+     * - Second number.
+     */
+    b: number;
+    /**
+     * - Expected result.
+     */
+    answer: number;
+};

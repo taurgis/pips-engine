@@ -1,0 +1,82 @@
+/**
+ * What a game does differently around the dialog: a class on its overlay, work
+ * that runs while it is open (`opened` returns what stops it), and work after a
+ * part of the grown-ups corner was chosen.
+ *
+ * @typedef {{
+ *   overlayClass?: string,
+ *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
+ *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
+ * }} SettingsLook
+ */
+/**
+ * What the game does for the settings. `onImport` answers 'ok', 'invalid' or
+ * 'storage_failed'; `onLayer` puts a layer on the device's back button.
+ *
+ * @typedef {{
+ *   getSave: () => any,
+ *   onChange: (patch: Object) => void,
+ *   onReset: () => void,
+ *   onExport: () => string,
+ *   onImport: (text: string) => string,
+ *   storageWorks: () => boolean,
+ *   hasVoice: () => boolean,
+ *   onVoices: (listener: () => void) => void,
+ *   onSfx: (name: string) => void,
+ *   installWay: () => 'prompt'|'ios'|'browser'|'installed',
+ *   offlineReady: () => boolean,
+ *   onInstall: () => void,
+ *   onInstallChange: (listener: () => void) => void,
+ *   crashAvailable: () => boolean,
+ *   privacyPage?: () => string,
+ *   onExtraTime: () => void,
+ *   onLayer: (kind: string, onBack: () => void) => () => void,
+ *   onClose: () => void,
+ * }} SettingsCallbacks
+ */
+/**
+ * @param {HTMLElement} [_root] dialogs are mounted on the body
+ * @param {SettingsCallbacks} [callbacks]
+ * @param {SettingsLook} [look]
+ * @returns {{ open(name?: string, options?: { part?: string }): void, close(): void }}
+ */
+export function createSettings(_root?: HTMLElement, callbacks?: SettingsCallbacks, look?: SettingsLook): {
+    open(name?: string, options?: {
+        part?: string;
+    }): void;
+    close(): void;
+};
+/**
+ * What a game does differently around the dialog: a class on its overlay, work
+ * that runs while it is open (`opened` returns what stops it), and work after a
+ * part of the grown-ups corner was chosen.
+ */
+export type SettingsLook = {
+    overlayClass?: string;
+    opened?: (card: HTMLElement, body: HTMLElement) => () => void;
+    partShown?: (card: HTMLElement, body: HTMLElement) => void;
+};
+/**
+ * What the game does for the settings. `onImport` answers 'ok', 'invalid' or
+ * 'storage_failed'; `onLayer` puts a layer on the device's back button.
+ */
+export type SettingsCallbacks = {
+    getSave: () => any;
+    onChange: (patch: any) => void;
+    onReset: () => void;
+    onExport: () => string;
+    onImport: (text: string) => string;
+    storageWorks: () => boolean;
+    hasVoice: () => boolean;
+    onVoices: (listener: () => void) => void;
+    onSfx: (name: string) => void;
+    installWay: () => "prompt" | "ios" | "browser" | "installed";
+    offlineReady: () => boolean;
+    onInstall: () => void;
+    onInstallChange: (listener: () => void) => void;
+    crashAvailable: () => boolean;
+    privacyPage?: () => string;
+    onExtraTime: () => void;
+    onLayer: (kind: string, onBack: () => void) => () => void;
+    onClose: () => void;
+};

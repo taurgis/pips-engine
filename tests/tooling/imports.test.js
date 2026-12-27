@@ -20,7 +20,7 @@ test('src/ imports only itself and three, never a game', () => {
 });
 
 test('the engine never names a game', () => {
-  const named = files().filter((file) => /fireflies|wind-?ups|penguins|starfish|burrow|sunfair|forts/i.test(source(file)));
+  const named = files().filter((file) => /fireflies|wind-?ups|penguins|starfish|burrow|sunfair|\bforts\b/i.test(source(file)));
   assert.deepEqual(named, []);
 });
 
