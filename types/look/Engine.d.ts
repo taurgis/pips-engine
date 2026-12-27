@@ -52,6 +52,14 @@ export function createEngine(canvas: HTMLCanvasElement, { quality, table, tone, 
     nextLevel(): void;
     /** @param {import('three').ColorRepresentation} color */
     setBackground(color: any): void;
+    /**
+     * Makes the programs of everything under `part`, hidden things too, so that none is made in the middle of play.
+     * Resolves when they are linked, where the browser can tell without waiting; elsewhere call it behind the start
+     * screen. The programs of the shadow map are made at a draw (`warm`).
+     * @param {import('three').Object3D} [part] in the scene
+     * @returns {Promise<unknown>}
+     */
+    compile(part?: any): Promise<unknown>;
     /** Behind the start screen only: what it draws is not seen. @param {object} part in the scene */
     warm(part: object): void;
     render(lively?: boolean): void;

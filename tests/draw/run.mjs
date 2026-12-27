@@ -124,6 +124,8 @@ async function check(name, urls) {
     for (const said of drawn.refused) wrong.push(`a shader is refused: ${said}`);
     if (drawn.glError) wrong.push(`WebGL error ${drawn.glError}`);
     wrong.push(...drawn.problems);
+    const { programs, late } = drawn.compiled;
+    if (!programs || late) wrong.push(`engine.compile() made ${programs} programs and the first picture ${late} more`);
     if (update) {
       if (wrong.length) throw new Error(`not written: ${wrong.join('; ')}`);
       const lines = Object.entries(drawn.cells).map(([cell, found]) => `  ${JSON.stringify(cell)}: ${JSON.stringify(found)}`);
@@ -144,6 +146,13 @@ async function check(name, urls) {
     // Against this browser's own good run, so that only the faults count.
     const noticed = [...judge(drawn.cells, spoiled.cells).wrong.keys()].sort();
     if (noticed.join() !== SPOILED.join()) wrong.push(`the test is blind: spoiled ${SPOILED.join(', ')}; noticed ${noticed.join(', ') || 'nothing'}`);
+
+    // A link refused once: the engine tries again, and every cell is drawn as before.
+    const again = await sheet(browser, `${urls.sheet}?break=link`);
+    const lost = [...judge(drawn.cells, again.cells).wrong.keys()];
+    if (!again.linksRefused) wrong.push('the test is blind: no link was refused');
+    for (const said of again.refused) wrong.push(`refused twice: ${said}`);
+    if (lost.length) wrong.push(`after a second link, not drawn as before: ${lost.join(', ')}`);
 
     wrong.push(...await gallery(browser, urls.gallery));
     console.log(`${name}: ${Object.keys(drawn.cells).length} cells, largest step from expected.json ${worst} of 255, `

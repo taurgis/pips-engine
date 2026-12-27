@@ -10,6 +10,9 @@ import {
 import { paintAll } from '../../src/look/geo.js';
 import { splitByKind } from '../../src/look/kinds.js';
 import { actorInk, installToonShading, plainMaterial } from '../../src/look/materials.js';
+import { installSoftShadow } from '../../src/look/shadow.js';
+import { watchShaders } from '../../src/look/watch-shaders.js';
+import { compileCheck } from './compile-check.js';
 import { cells } from './specimens.js';
 
 /** Pixels of a cell, and the blocks across it of the coarse picture that is compared (10 x 10 pixels each). */
@@ -85,6 +88,23 @@ const FAULTS = {
   'balanced tinted': (parts) => { parts[0].material = plainMaterial; },
 };
 
+/** Every program's first link fails, as a sound shader now and then does in Safari. Returns how many did. */
+function refuseFirstLinks(gl) {
+  const link = gl.linkProgram.bind(gl);
+  const refused = new Set();
+  gl.linkProgram = (program) => {
+    if (refused.has(program)) return link(program);
+    refused.add(program);
+    // Without one of its two shaders a program cannot link.
+    const [, second] = gl.getAttachedShaders(program);
+    gl.detachShader(program, second);
+    link(program);
+    gl.attachShader(program, second);
+    return undefined;
+  };
+  return () => refused.size;
+}
+
 function draw(broken) {
   if (broken === 'shader') {
     // What a newer Three.js does: our light no longer fits, and the shader does not compile.
@@ -92,6 +112,7 @@ function draw(broken) {
     ShaderChunk.lights_physical_pars_fragment += '\nvoid pipBroken() { RE_Direct_Gone(); }\n';
   }
   installToonShading();
+  installSoftShadow();
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   // As a game's board does: each kind of mesh draws with a twin of its material.
   splitByKind(renderer);
@@ -99,13 +120,20 @@ function draw(broken) {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  const refused = [];
-  renderer.debug.onShaderError = (gl, program, ...shaders) => {
-    refused.push([...shaders.map((shader) => gl.getShaderInfoLog(shader)), gl.getProgramInfoLog(program)]
-      .join(' ').replace(/\s+/g, ' ').trim().slice(0, 300));
-  };
-  document.body.append(renderer.domElement);
   const gl = renderer.getContext();
+  const refused = [];
+  const say = (program, shaders) => refused.push([...shaders.map((shader) => gl.getShaderInfoLog(shader)), gl.getProgramInfoLog(program)]
+    .join(' ').replace(/\s+/g, ' ').trim().slice(0, 300));
+  let linksRefused = () => 0;
+  if (broken === 'link') {
+    // The engine's own watcher, as in a game: it has to link each program once more.
+    linksRefused = refuseFirstLinks(gl);
+    watchShaders(renderer, renderer.domElement);
+    renderer.domElement.addEventListener('paintfailed', (event) => refused.push(event.detail));
+  } else {
+    renderer.debug.onShaderError = (context, program, ...shaders) => say(program, shaders);
+  }
+  document.body.append(renderer.domElement);
   const { scene, camera, sun, ground } = stage();
   const shoot = () => {
     renderer.render(scene, camera);
@@ -151,12 +179,17 @@ function draw(broken) {
     for (const part of parts) scene.remove(part);
   }
   const error = gl.getError();
-  return { cells: out, refused: [...new Set(refused)], glError: error };
+  return { cells: out, refused: [...new Set(refused)], glError: error, linksRefused: linksRefused() };
 }
 
-try {
-  window.drawn = draw(new URLSearchParams(window.location.search).get('break'));
-} catch (error) {
+async function main() {
+  const broken = new URLSearchParams(window.location.search).get('break');
+  const drawn = draw(broken);
+  if (!broken) drawn.compiled = await compileCheck();
+  window.drawn = drawn;
+}
+
+main().catch((error) => {
   console.error(error);
   window.failed = true;
-}
+});

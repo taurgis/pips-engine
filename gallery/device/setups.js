@@ -4,6 +4,7 @@
  */
 import { CustomBlending, ConstantAlphaFactor, GreaterDepth, OneMinusConstantAlphaFactor, ShaderChunk } from 'three';
 import { soft } from '../../src/look/materials.js';
+import { FOUR_PLACES } from '../../src/look/shadow.js';
 
 /**
  * `show`: what stands in the picture. `quality`: the games' picture quality.
@@ -29,12 +30,8 @@ export const SETUPS = Object.freeze([
   { id: 'mirror', show: 'mirror' },
 ]);
 
-/** Four fixed places in the shadow map (docs/improvements.md, IM3). */
-export const FOUR = `vec2 o = texelSize * shadowRadius * 0.75;
-shadow = ( texture( shadowMap, vec3( shadowCoord.xy + vec2( -o.x, -o.y * 0.4 ), shadowCoord.z ) )
-  + texture( shadowMap, vec3( shadowCoord.xy + vec2( o.x * 0.4, -o.y ), shadowCoord.z ) )
-  + texture( shadowMap, vec3( shadowCoord.xy + vec2( o.x, o.y * 0.4 ), shadowCoord.z ) )
-  + texture( shadowMap, vec3( shadowCoord.xy + vec2( -o.x * 0.4, o.y ), shadowCoord.z ) ) ) * 0.25;`;
+/** Four fixed places in the shadow map (docs/improvements.md, IM3): the engine's since 0.6.0. */
+export const FOUR = FOUR_PLACES;
 const ONE = 'shadow = texture( shadowMap, vec3( shadowCoord.xy, shadowCoord.z ) );';
 
 /** Three.js reads the shadow five times, turned by chance per pixel; this puts other code there. Null when not found. @internal */

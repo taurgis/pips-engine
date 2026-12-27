@@ -18,11 +18,13 @@ import { addLights, useFill } from './lights.js';
 import { actorInk, installToonShading, sceneInk } from './materials.js';
 import { createTicker } from './pace.js';
 import { createAutoQuality, QUALITY } from './quality.js';
+import { installSoftShadow } from './shadow.js';
 import { warmDraw } from './warm.js';
 import { watchShaders } from './watch-shaders.js';
 
 // On import, as the games did: a shelf that draws before any board has the soft look too.
 installToonShading();
+installSoftShadow();
 
 /** How often the shadows follow a figure that breathes. */
 const SHADOW_FPS = 10;
@@ -144,6 +146,19 @@ export function createEngine(canvas, { quality, table = QUALITY, tone, board, in
     /** @param {import('three').ColorRepresentation} color */
     setBackground(color) {
       scene.background = new Color(color);
+    },
+    /**
+     * Makes the programs of everything under `part`, hidden things too, so that none is made in the middle of play.
+     * Resolves when they are linked, where the browser can tell without waiting; elsewhere call it behind the start
+     * screen. The programs of the shadow map are made at a draw (`warm`).
+     * @param {import('three').Object3D} [part] in the scene
+     * @returns {Promise<unknown>}
+     */
+    compile(part = scene) {
+      // Without the extension Three.js cannot ask without waiting, and says so in the console.
+      if (renderer.extensions.has('KHR_parallel_shader_compile')) return renderer.compileAsync(part, camera, scene);
+      renderer.compile(part, camera, scene);
+      return Promise.resolve();
     },
     /** Behind the start screen only: what it draws is not seen. @param {object} part in the scene */
     warm(part) {

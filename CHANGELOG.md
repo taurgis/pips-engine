@@ -2,7 +2,7 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.5.1
+## 0.6.2
 
 No look changes, and nothing sounds different.
 
@@ -10,6 +10,19 @@ No look changes, and nothing sounds different.
 - `openBar`, `fold`, `octaveFor` and `HALF` of `audio/music/song.js` are exported, for a game with an arrangement of its own; `phraseAt` takes `count` and `after`, for tunes that take turns.
 - `bodyGain` and `thump` take a game's own wood as well as the name of one.
 - `compare:sound` plays what a game adds in its `tools/compare-sound.js`.
+
+## 0.6.1
+
+No look changes. Both are there for a game to take up.
+
+- `look/watch-shaders.js`: a shader that is refused gets one more try with a comment added, as Safari now and then refuses a sound one. Only a second refusal is told. A game that takes `look/Engine.js` or `watchShaders` has this by taking the version.
+- `look/Engine.js`: `engine.compile(part)` makes the programs of everything in the scene ahead, hidden things too (IM2, [`docs/how-to.md`](docs/how-to.md)). A game calls it from its warm-up.
+
+## 0.6.0 (looks)
+
+Along the edge of a shadow a few pixels change; nothing else does. Nothing for a game to do but take the version.
+
+- `look/shadow.js`: the board reads the shadow map in four fixed places instead of five that turn from pixel to pixel (IM3, [`docs/improvements.md`](docs/improvements.md)). Same soft edge, no grain, a cheaper frame. `look/Engine.js` puts it in when it is imported.
 
 ## 0.5.0
 
