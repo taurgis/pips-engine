@@ -205,6 +205,7 @@ Judge two seconds of lively pictures, by their mean and by the slowest 5%. A pic
 - **Safari now and then refuses a sound shader** when linking ("MSL compilation error", seen by others on 26.6). The makers of null3d compile it once more with an extra comment and link again. `watch-shaders` now only tells; let it try that once first.
 - **Burrow has no `watch-shaders`.** L1 has to bring it, otherwise a refused shader stays unseen there. _Since then Burrow has it; 0.4.0 has it in the engine._
 - Done when: a test refuses the first link and sees the figure drawn after the second.
+- _Built in `look/watch-shaders.js`: a refused program gets one more try with a comment added, and only a second refusal is told. `npm run draw` refuses the first link of every program and draws every cell as before. A refusal by Safari itself was not seen._
 
 ### IM6 The same movement everywhere
 After the same time, Pip was compared at 30, 60 and 120 frames a second with 240. Talking, pointing and waving hardly differ (mean 0.002 or less, in his own measure). Leaping does: Penguins at most 0.53 at 30 frames, Burrow 0.25.

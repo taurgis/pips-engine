@@ -145,6 +145,13 @@ async function check(name, urls) {
     const noticed = [...judge(drawn.cells, spoiled.cells).wrong.keys()].sort();
     if (noticed.join() !== SPOILED.join()) wrong.push(`the test is blind: spoiled ${SPOILED.join(', ')}; noticed ${noticed.join(', ') || 'nothing'}`);
 
+    // A link refused once: the engine tries again, and every cell is drawn as before.
+    const again = await sheet(browser, `${urls.sheet}?break=link`);
+    const lost = [...judge(drawn.cells, again.cells).wrong.keys()];
+    if (!again.linksRefused) wrong.push('the test is blind: no link was refused');
+    for (const said of again.refused) wrong.push(`refused twice: ${said}`);
+    if (lost.length) wrong.push(`after a second link, not drawn as before: ${lost.join(', ')}`);
+
     wrong.push(...await gallery(browser, urls.gallery));
     console.log(`${name}: ${Object.keys(drawn.cells).length} cells, largest step from expected.json ${worst} of 255, `
       + `${Math.round((Date.now() - started) / 1000)} s`);
