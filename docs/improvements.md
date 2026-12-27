@@ -146,6 +146,8 @@ A test in the browser counts programs: none may be linked between the first move
 - Done when: that test is green in all five games at levels 1, 12, 60 and a late one, and the waits above are under 100 ms on the same machine.
 
 ### IM3 A cheaper shadow
+_Built in the engine as 0.5.0 (`look/shadow.js`, `installSoftShadow`). With `npm run compare`'s board pictures of all five games, before and after: only the pictures with a shadow differ (6 a game, at Balanced), in 0.03 to 0.95% of the pixels by more than 2 of 255, at most by 31, all along edges of shadows. Burrow was compared with the engine's board wired in, which it does not use yet. A frame on a real device was not measured again._
+
 Three.js looks at five places in the shadow map and turns them by a random angle per pixel. That costs sines and gives a fine grain. Four fixed places give the same soft edge without grain.
 
 | | Wind-Ups | Fireflies | Starfish | Penguins | Burrow |
