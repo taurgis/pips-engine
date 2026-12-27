@@ -16,12 +16,23 @@ Versions that change a look say so on top, with "looks".
 - The device page has two lines for his face.
 - `npm run roll-out` leaves a game with `onlyNamed` in `tools/games.json` alone unless it is named.
 
+## 0.8.0
+
+No look changes: nothing is different until a game asks for it.
+
+- `feel/`: how a game answers (GF1 to GF4, [`docs/game-feel.md`](docs/game-feel.md), [`docs/how-to.md`](docs/how-to.md)). `party.js` holds the card until the party is over, `burst.js` throws stars, leaves or drops from a place, `camera.js` leans in and glides, `hurry.js` lets what still moves go by in under half a second and keeps the fingers that wait, `touch.js` draws a ring under a finger and paces a tick, `passage.js` carries a game to the next level behind a wave. `touch.css` and `passage.css` go with them.
+- `ui/board-buttons/`: `createBoardButtons` takes `hurry`, called when a press has to wait, so that a button hurries the board as a finger does. Without it nothing changes.
+
+Commit `0625b61eceffe343c04541711e718847b32122d1`.
+
 ## 0.7.1
 
 No look changes in the games that had the shared Pip. Pip's Burrow takes him with this version, and there his belly, scarf and pointing change.
 
 - `fox/travel.js` and `fox/travel-moves.js`: Pip on a way through tunnels and ladders. He trots, ducks under a roof, leaps in at a mouth, looks round a corner, climbs and goes to bed. A game gives `createPip({ travel: TRAVEL })` and places him with `act(how, k, pose)`. With `sits` he points as a fox that has spotted something.
 - `act` takes any `how` of `travel.js` and a third argument.
+
+Commit `ade23941096ab3110fb9002b49db9b2a6f2a2723`.
 
 ## 0.7.0
 

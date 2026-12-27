@@ -1,0 +1,23 @@
+/* A ring under a finger (touch.js). It is above the board and takes no finger. */
+.pip-ring {
+  position: fixed;
+  z-index: 5;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ink, #173f45), inset 0 0 0 1.5px var(--ink, #173f45);
+  opacity: 0;
+  pointer-events: none;
+}
+.pip-ring.is-a { animation: pip-ring-a 0.42s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.pip-ring.is-b { animation: pip-ring-b 0.42s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes pip-ring-a { from { transform: scale(0.42); opacity: 1; } 55% { opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+@keyframes pip-ring-b { from { transform: scale(0.42); opacity: 1; } 55% { opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+/* Calm motion: it stands still and fades. */
+.pip-ring.is-calm { transform: scale(0.7); }
+.pip-ring.is-calm.is-a { animation: pip-ring-fade-a 0.3s linear; }
+.pip-ring.is-calm.is-b { animation: pip-ring-fade-b 0.3s linear; }
+@keyframes pip-ring-fade-a { from { opacity: 0.8; } to { opacity: 0; } }
+@keyframes pip-ring-fade-b { from { opacity: 0.8; } to { opacity: 0; } }

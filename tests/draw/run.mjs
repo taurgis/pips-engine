@@ -140,8 +140,10 @@ async function check(name, urls) {
     // The test tests itself: broken on purpose, it has to say so.
     const shader = await sheet(browser, `${urls.sheet}?break=shader`);
     // The ink line has a shader of its own and still draws: a figure without its body is a dark shape.
-    const flagged = judge(drawn.cells, shader.cells).wrong.size;
-    if (!shader.refused.length || flagged < Object.keys(drawn.cells).length) wrong.push('the test is blind: a shader that does not compile went unnoticed');
+    const flagged = judge(drawn.cells, shader.cells).wrong;
+    // The break is in the toon light. A burst is drawn without light, so it may stand.
+    const lit = Object.keys(drawn.cells).filter((cell) => !cell.includes(' burst'));
+    if (!shader.refused.length || lit.some((cell) => !flagged.has(cell))) wrong.push('the test is blind: a shader that does not compile went unnoticed');
     const spoiled = await sheet(browser, `${urls.sheet}?break=figures`);
     // Against this browser's own good run, so that only the faults count.
     const noticed = [...judge(drawn.cells, spoiled.cells).wrong.keys()].sort();

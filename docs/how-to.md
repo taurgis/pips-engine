@@ -9,6 +9,7 @@
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
+| How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
@@ -178,6 +179,7 @@ A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui
 | `press(id)` | what a tap there does, through the input handlers that a finger uses. No made-up pointer events |
 | `ring(stop, fresh)` | the game's own focus ring on a stop, `null` to take it away. `fresh`: the focus has just come there; if not, the ring only comes back or moves |
 | `busy()` | something still moves: a press waits, one at most |
+| `hurry()` | optional: a press is waiting, so what moves may go by quicker ("A game answers") |
 | `say(id)` | after a press, once all rests: what happened, in one short sentence, or `''` |
 
 3. `update(stops)` every frame, or a few times a second: every place that can be tapped now, in reading order, `[]` when no level is being played. A stop is `{ id, x, y, name, size? }`: `x` and `y` are the middle of the thing in CSS px of the window. The `id` stays the same for as long as it is the same place, so that the focus stays on it. The button is 48 px, or `size` if that is more. Where two places lie closer together, or one near the edge of the window, it shrinks so that none lies over another, to no less than 24 px.
@@ -185,6 +187,20 @@ A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui
 5. The canvas keeps `aria-hidden`.
 6. A game whose arrow keys or Escape work on the board lets them work from a `.board-button` too.
 7. Tests in the game: one level of every idea solved with Tab and Enter alone, and axe on the play screen.
+
+## A game answers
+How it feels is described in [`game-feel.md`](game-feel.md). Every part is taken on its own. Colours, shapes and sounds are the game's; calm motion is asked of the game, as `calm` or `calm()`.
+
+| Part | What the game does |
+| --- | --- |
+| `feel/party.js` | At a win: start the party, then `party.start(showCard, { calm })` and `party.step(dt)` each frame. A tap on the board calls `party.skip()`; leaving the level calls `party.drop()`. When `showCard(skipped)` is told `skipped`, the card takes no finger for a moment, or the same tap presses a button on it |
+| `feel/burst.js` | `createBurst({ parent: scene, camera, shape, colours, pull })` once, in the warm-up too, so that its program is made before the first win. `burst(points, how)` in the world, `update(dt)` each frame, `active` keeps the frames coming. Not in calm motion |
+| `feel/camera.js` | `createCameraMoves(camera, () => engine)`. `lean(1.06)` at a win, `glide(() => fit())` when the card asks for room, `stop()` before any other fit, `update(dt)` before the fit's own each frame. Not in calm motion |
+| `feel/hurry.js` | `createHurry()` in the board: `start(secondsLeft)`, and the movement's clock goes on by `step(dt)`. `createWaiting({ down, move, up })` in the game: while something moves, a finger goes there; `next()` once all rests. A button waits with `later`. Not in calm motion, and what is new in a level is shown at its own pace once |
+| `feel/touch.js`, `touch.css` | `createTouchMarks({ sound, calm })`. `ring(x, y)` only where a touch has no answer of its own, `tick()` where it has no sound of its own |
+| `feel/passage.js`, `passage.css` | `createPassage({ colours, calm })`. `go(makeNextLevel)` for "Play" and "Next", never for "Again" or a step back; `drop()` when the child goes elsewhere; `busy` for the browser tests, which have to wait for it |
+
+The "give" of GF3, a squash of what is touched, comes with A1.
 
 ## Traps
 - **The engine has no script named `prepare`, `build`, `install`, `preinstall`, `postinstall` or `prepack`.** With one of these npm installs the engine's tools and runs it inside every game. A test guards it.

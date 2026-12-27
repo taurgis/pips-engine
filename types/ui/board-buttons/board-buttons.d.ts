@@ -15,12 +15,14 @@
  *   null to take it away; `fresh` when the focus has just come there, false when the ring only
  *   comes back or moves
  * @property {() => boolean} [busy] something on the board still moves: a press waits for it
+ * @property {() => void} [hurry] a press is waiting: the game may let what moves go by quicker
+ *   (`feel/hurry.js`)
  * @property {(id: string) => string} [say] after a press, once the board rests: what happened,
  *   in one short sentence, or '' for nothing
  * @property {() => number} [now] milliseconds, for tests
  */
 /** @param {Options} options */
-export function createBoardButtons({ root, surface, label, press, ring, busy, say, now, }: Options): {
+export function createBoardButtons({ root, surface, label, press, ring, busy, hurry, say, now, }: Options): {
     update: (stops: Stop[]) => void;
     dispose(): void;
 };
@@ -64,6 +66,11 @@ export type Options = {
      * something on the board still moves: a press waits for it
      */
     busy?: () => boolean;
+    /**
+     * a press is waiting: the game may let what moves go by quicker
+     * (`feel/hurry.js`)
+     */
+    hurry?: () => void;
     /**
      * after a press, once the board rests: what happened,
      * in one short sentence, or '' for nothing
