@@ -64,26 +64,36 @@ export function createFrameWatch({ slowFps, window, patience, goodFps, goodRun, 
  * steps down while playing when frames are slow, and climbs one step at a level
  * load after enough fast frames: never on an old device, and never again once it
  * had to step down.
+ *
+ * With `pace`, "auto" first makes a slow device steady instead (`steady.js`, IM4):
+ * 30 even pictures a second at full sharpness, then softer, and only then a lower
+ * quality. A step up that fails is not tried again. `'steady'` is at 30 from the
+ * start, whatever is chosen.
+ *
  * @param {Device} device
  * @param {string} [choice] a preset; anything else is "auto"
  * @param {Readonly<Record<QualityPreset, Readonly<Quality>>>} [table] a game's own qualities
+ * @param {{ pace?: 'auto'|'steady' }} [options]
  */
-export function createAutoQuality(device: Device, choice?: string, table?: Readonly<Record<QualityPreset, Readonly<Quality>>>): {
+export function createAutoQuality(device: Device, choice?: string, table?: Readonly<Record<QualityPreset, Readonly<Quality>>>, { pace }?: {
+    pace?: "auto" | "steady";
+}): {
     readonly preset: import("./types.js").QualityPreset;
+    /** Ms between two moving pictures; 0: every frame of the screen. */
+    readonly beat: number;
     /** A grown-up's choice, or "auto" again. @param {string} [next] */
     choose(next?: string): void;
-    /** A picture was drawn. @param {number} now @param {boolean} lively @returns {boolean} the quality just went down */
-    frame(now: number, lively: boolean): boolean;
+    /**
+     * A picture was drawn. @param {number} now @param {boolean} lively
+     * @returns {'now'|'rest'|false} the quality changed: take it on now, or at a picture
+     *   at rest, where nobody sees it
+     */
+    frame(now: number, lively: boolean): "now" | "rest" | false;
     /** A level is about to be shown. @returns {boolean} the quality just went up */
     nextLevel(): boolean;
     /** @param {number} devicePixelRatio @param {number} width @param {number} height */
     pixelRatio: (devicePixelRatio: number, width: number, height: number) => number;
 };
-/**
- * @file The three picture qualities, the first guess for a device, the watch over
- * the frames, and what "auto" does with both: step down when frames are slow, climb
- * at a level load when they stay fast. No DOM and no Three.js, so tests can call it.
- */
 /** @typedef {import('./types.js').QualityPreset} QualityPreset */
 /** From the lightest to the richest. @type {ReadonlyArray<QualityPreset>} */
 export const QUALITY_PRESETS: ReadonlyArray<QualityPreset>;

@@ -18,13 +18,15 @@ export function createPace(): {
     /**
      * Asked on every frame of the screen.
      * @param {number} now ms
-     * @param {{ lively?: boolean, calm?: boolean }} [motion]
+     * @param {{ lively?: boolean, calm?: boolean, beat?: number }} [motion] `beat`:
+     *   ms between two moving pictures, 0 or none for every frame (`engine.beat`)
      * @returns {number | null} seconds since the last picture, at most 0.1, or
      *   null: draw nothing now
      */
-    frame(now: number, { lively, calm }?: {
+    frame(now: number, { lively, calm, beat }?: {
         lively?: boolean;
         calm?: boolean;
+        beat?: number;
     }): number | null;
 };
 /**

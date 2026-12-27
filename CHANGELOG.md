@@ -2,16 +2,25 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.6.3
+## 0.7.1
 
 No look changes in the games that had the shared Pip. Pip's Burrow takes him with this version, and there his belly, scarf and pointing change.
 
 - `fox/travel.js` and `fox/travel-moves.js`: Pip on a way through tunnels and ladders. He trots, ducks under a roof, leaps in at a mouth, looks round a corner, climbs and goes to bed. A game gives `createPip({ travel: TRAVEL })` and places him with `act(how, k, pose)`. With `sits` he points as a fox that has spotted something.
 - `act` takes any `how` of `travel.js` and a third argument.
 
+## 0.7.0
+
+No look changes: nothing is different until a game asks for it.
+
+- `look/Engine.js` takes `pace` (IM4, [`docs/improvements.md`](docs/improvements.md)). With `'auto'` a slow device first gets 30 even pictures a second at full sharpness, then softer ones, and only then loses its shadows; `'steady'` is at 30 from the first picture. The game hands `engine.beat` to its loop ([`docs/how-to.md`](docs/how-to.md)).
+- `look/pace.js`: `frame` takes `beat`, and leaves out the moving pictures that come before it. `look/steady.js` is new.
+
 ## 0.6.2
 
 No look changes, and nothing sounds different.
+
+Commit `7b8d8bc0bd53191f61c4a53ab00e300e261ec3e2`.
 
 - `MusicEngine` takes `beside`, the themes whose built notes are held with those of the theme that plays, and calls `everyStep` on a class that extends it.
 - `openBar`, `fold`, `octaveFor` and `HALF` of `audio/music/song.js` are exported, for a game with an arrangement of its own; `phraseAt` takes `count` and `after`, for tunes that take turns.
@@ -21,6 +30,8 @@ No look changes, and nothing sounds different.
 ## 0.6.1
 
 No look changes. Both are there for a game to take up.
+
+Commit `ce566e8c97266ba58ccef9f60fc260653a250631`.
 
 - `look/watch-shaders.js`: a shader that is refused gets one more try with a comment added, as Safari now and then refuses a sound one. Only a second refusal is told. A game that takes `look/Engine.js` or `watchShaders` has this by taking the version.
 - `look/Engine.js`: `engine.compile(part)` makes the programs of everything in the scene ahead, hidden things too (IM2, [`docs/how-to.md`](docs/how-to.md)). A game calls it from its warm-up.

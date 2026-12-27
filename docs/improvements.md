@@ -201,6 +201,7 @@ Judge two seconds of lively pictures, by their mean and by the slowest 5%. A pic
 - Up again: one step at a level load, after good windows as today. A step up that failed stays closed until the game starts again. What was too slow for 60 is not tried at 60 again in the same visit.
 - **The owner feels it first**, on the old iPad: the game as it is beside a steady 30, also while dragging in Penguins and Fireflies. It changes how the game moves there.
 - Done when: the present tests of the watch still hold where the behaviour is the same, with new ones for a beat of 30, 50, 60 and 120, for the table above, and for no flipping to and fro.
+- _Built in 0.7.0, asked for with `createEngine({ pace })`: `look/steady.js` judges, `look/pace.js` holds the beat ([`how-to.md`](how-to.md), "A game holds a steady pace"). The table needs only the mean, so the slowest 5% is not looked at. The ticker of the games was not used for the beat: its second picture after a pause comes early. No game has `'auto'` yet: the owner tries a steady 30 on the old iPad first._
 
 ### IM5 Sturdier
 - **The picture taken away and given back** (`webglcontextlost`): tried in all five games. All come back by themselves; if not, after 4 s there is a notice with a button. Nothing to do, keep the test.
