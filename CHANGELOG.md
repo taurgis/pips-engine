@@ -2,12 +2,20 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.12.1
+
+No look changes.
+
+- `createPipAhead` takes every option of `createPip`. It took `preset`, `chin` and `sits` only, and dropped `steady`, `side`, `seed` and the rest without a word.
+
 ## 0.12.0
 
 **Looks, only where a game asks for it.** Nothing is different until a game gives `steady: true` to `createPip` (IM6, [`docs/progress/IM6.md`](docs/progress/IM6.md), and [`docs/how-to.md`](docs/how-to.md), "A game lets Pip move the same everywhere").
 
 - With `steady`, Pip moves in steps of 1/120 s whatever the picture rate: a leap, a wave and a wait are the same at 30, 60 and 120 pictures a second. That is the movement a screen of 120 pictures a second shows today.
 - At a rate that does not divide into the steps, such as 37, he is at most one step early or late.
+
+Commit `7aacca36ba6e574d79a552f97710438f7085dda1`.
 
 ## 0.11.0
 
