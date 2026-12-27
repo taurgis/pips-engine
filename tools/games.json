@@ -11,6 +11,7 @@
   "pips-penguins": {
     "pip": "/src/render/pip/Pip.js",
     "materials": "/src/render/engine/materials.js",
+    "guests": "/src/render/guests/index.js",
     "board": {
       "save": "pip-penguins.v1",
       "levels": [1, 55, 135]
@@ -44,6 +45,7 @@
   "pips-burrow": {
     "pip": "/src/render/pip/Pip.js",
     "materials": "/src/render/engine/materials.js",
+    "guests": "/src/render/guests/index.js",
     "board": {
       "save": "pip-burrow.v1",
       "levels": [1, 55, 135]

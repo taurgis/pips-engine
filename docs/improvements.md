@@ -214,7 +214,7 @@ Judge two seconds of lively pictures, by their mean and by the slowest 5%. A pic
 After the same time, Pip was compared at 30, 60 and 120 frames a second with 240. Talking, pointing and waving hardly differ (mean 0.002 or less, in his own measure). Leaping does: Penguins at most 0.53 at 30 frames, Burrow 0.25.
 The springs are worked out per frame. Give them fixed small steps (1/120 s, at most a few per frame). It costs next to nothing: the whole of Pip takes 0.06 ms.
 Better, found the same day: a damped spring has a closed formula, right at any length of step, so 1/60 s is enough. Tried on the animals ([`animals.md`](animals.md), AN3; done together with this if the owner chooses that).
-And the sums `ease`, `hop`, `mix`, `clamp`, `smooth` are written again up to 14 times in one game. They belong in `creatures/` (A1), one version with tests.
+And the sums `ease`, `hop`, `mix`, `clamp`, `smooth` are written again up to 14 times in one game. They belong in `creatures/` (A1), one version with tests. _Since A1 `creatures/motion.js` has `clamp`, `mix`, `ease` and the sums for poses; each game drops its copies as it takes it._
 Keep the pace: slow enough for a child to follow.
 - Done when: a leap differs less than 0.02 between 30 and 240 frames a second.
 

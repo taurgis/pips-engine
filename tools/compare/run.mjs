@@ -1,7 +1,7 @@
 /**
  * Pictures of two checkouts of a game, side by side: moving code into the engine
  * changes no pixel (docs/plan.md, rule 3). Each checkout is built with a page of
- * probes.js that draws Pip with the game's own imports, and is played through a
+ * probes.js that draws Pip, and a game's guests, with the game's own imports, and is played through a
  * few levels (boards.mjs). The pictures are compared to the last pixel. Both
  * need their node_modules.
  *
@@ -18,13 +18,14 @@ import { resultOf } from './page.mjs';
 
 /** Builds the probe page inside `dir`, with that checkout's own modules, and opens it. */
 function picturesOf(browser, dir, game) {
-  const { pip, materials } = GAMES[game];
+  const { pip, materials, guests } = GAMES[game];
   const entry = `import { createPip } from '${pip}';\nimport * as materials from '${materials}';\n`
-    + `import { probe } from '/engine-probes.js';\nprobe({ createPip, materials });\n`;
+    + (guests ? `import * as guests from '${guests}';\n` : 'const guests = null;\n')
+    + `import { probe } from '/engine-probes.js';\nprobe({ createPip, materials, guests });\n`;
   return resultOf(browser, dir, { entry, copy: 'probes.js', result: 'pictures' });
 }
 
-/** Pip's pictures and those of the game's boards, of one checkout. */
+/** Pip's pictures, those of the guests and those of the game's boards, of one checkout. */
 async function allOf(browser, dir, game) {
   const pip = await picturesOf(browser, dir, game);
   if (!Object.keys(pip).length || new Set(Object.values(pip)).size < 2) throw new Error('the probe drew nothing to compare');

@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.11.0
+
+No look changes. The first part of the shared animals (A1, [`docs/progress/A1.md`](docs/progress/A1.md)); a game takes it as [`docs/how-to.md`](docs/how-to.md) says.
+
+- `creatures/rig.js`: an animal of one skinned mesh from its parts, with its ink line. A game may give its own way of going over (`goOver`) and lay something over the numbers of a pose (`overlay`). A shape may bring its own bones for each vertex.
+- `creatures/motion.js`, `gait.js`, `four-legs.js`, `shapes.js`: easing sums, feet that stay where they stand, legs with a paw of their own, banded bodies, eyes and limbs.
+- A shape of `look/geo.js` keeps what it was made from in `userData.made`. Nothing is drawn from it.
+- `npm run compare` draws the guests of the games that have them.
+
 ## 0.10.0
 
 **Looks, only where a game asks for it.** Nothing is different until a game gives `fresh: true` or calls `setPlace` (R3, [`docs/how-to.md`](docs/how-to.md), "A game lets its board stand out").
@@ -12,6 +21,8 @@ Versions that change a look say so on top, with "looks".
 - `npm run clarity`: the edge and stand-out sums of the clarity audit for one level of each place, before and after; red when one drops more than 5 points.
 
 This version comes after 0.9.0, so a game that takes it takes Pip's new face too.
+
+Commit `42faa1d4928fafa0d345d09e6cfae1329e4afe3e`.
 
 ## 0.9.0
 
@@ -27,6 +38,8 @@ This version comes after 0.9.0, so a game that takes it takes Pip's new face too
 - Triangles of Pip with his ink line: 10,632 to 25,776 in "high", 6,320 to 12,572 in "balanced", 2,660 to 2,444 in "saver". One more draw call.
 - The device page has two lines for his face.
 - `npm run roll-out` leaves a game with `onlyNamed` in `tools/games.json` alone unless it is named.
+
+Commit `349805f6b3cce7b14168b34cee343b73dc25ba1d`.
 
 ## 0.8.0
 
