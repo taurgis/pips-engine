@@ -151,6 +151,15 @@ What is a game's own stays in the game and goes in as arguments. Its `render/eng
 - **The toon light** is installed when `look/Engine.js` is imported, so a game that takes the engine's board takes the engine's materials with it.
 - **Tests of what moved** leave the game too.
 
+## A game holds a steady pace
+On a device that cannot reach the pace of its screen, 30 even pictures a second look calmer than an uneven 37. A game asks for this (IM4, `look/steady.js`); without it nothing changes.
+
+1. `createEngine(canvas, { pace: 'auto', ... })`. `'steady'` is at 30 from the first picture, whatever quality is chosen: for trying it out.
+2. The loop hands the beat on: `createPace().frame(now, { lively, calm, beat: engine.beat })`, asked on every frame. A frame that comes too early gives `null`, so nothing is updated or drawn.
+3. What the engine sees is what `engine.render(lively)` is told, so every picture of the loop goes through it.
+
+With `'auto'` and the quality on "auto", two seconds of moving pictures are judged at a time. At 60: a little short gives ×0.89 and then ×0.79 of the pixels, more than that gives full sharpness and a steady 30. At 30, a mean over 36 ms gives ×0.89, ×0.79, ×0.63 and only then "saver". Softer or sharper is taken on at a picture at rest or when a level loads, and nothing is judged until then. A step up comes at a level load; one that does not hold is taken back and no other is tried. A quality that a grown-up chose stays as it is.
+
 ## A game puts buttons over its board
 A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui/board-buttons/` lays a real, named button over every place that can be tapped. Nobody sees them and a finger goes through them.
 

@@ -4,6 +4,8 @@
  * at a level load when they stay fast. No DOM and no Three.js, so tests can call it.
  */
 
+import { createSteady } from './steady.js';
+
 /** @typedef {import('./types.js').QualityPreset} QualityPreset */
 
 /** From the lightest to the richest. @type {ReadonlyArray<QualityPreset>} */
@@ -201,11 +203,18 @@ export function createFrameWatch({
  * steps down while playing when frames are slow, and climbs one step at a level
  * load after enough fast frames: never on an old device, and never again once it
  * had to step down.
+ *
+ * With `pace`, "auto" first makes a slow device steady instead (`steady.js`, IM4):
+ * 30 even pictures a second at full sharpness, then softer, and only then a lower
+ * quality. A step up that fails is not tried again. `'steady'` is at 30 from the
+ * start, whatever is chosen.
+ *
  * @param {Device} device
  * @param {string} [choice] a preset; anything else is "auto"
  * @param {Readonly<Record<QualityPreset, Readonly<Quality>>>} [table] a game's own qualities
+ * @param {{ pace?: 'auto'|'steady' }} [options]
  */
-export function createAutoQuality(device, choice, table = QUALITY) {
+export function createAutoQuality(device, choice, table = QUALITY, { pace } = {}) {
   const old = isOld(device);
   const ceiling = old ? 'balanced' : 'high';
   const rank = (/** @type {QualityPreset} */ preset) => QUALITY_PRESETS.indexOf(preset);
@@ -214,35 +223,84 @@ export function createAutoQuality(device, choice, table = QUALITY) {
     return rank(first) > rank(ceiling) ? ceiling : first;
   };
   const watch = createFrameWatch();
+  const steady = pace ? createSteady({ steady: pace === 'steady' }) : null;
   let automatic = !table[/** @type {QualityPreset} */ (choice)];
   let preset = /** @type {QualityPreset} */ (automatic ? guess() : choice);
   let fell = false;
+  /** The last step up, to undo when it does not hold. @type {QualityPreset|'sharper'} */
+  let tried = 'sharper';
+
+  /** @param {number} now @param {boolean} lively @returns {'now'|'rest'|false} */
+  function paced(now, lively) {
+    const found = steady.frame(now, lively);
+    if (!found || !automatic) return false;
+    if (found === 'drop' && preset !== 'saver') {
+      preset = lower(preset);
+      fell = true;
+      return 'now';
+    }
+    if (found === 'back') {
+      // Undo the step that did not hold: the quality, or one of sharpness.
+      if (tried === 'sharper') steady.softer();
+      else preset = lower(tried);
+      return 'rest';
+    }
+    return found === 'softer' || found === 'steady' ? 'rest' : false;
+  }
+
+  /** One step up at a level load: out of saver, then sharper, then richer. */
+  function climb() {
+    if (!steady.earned) return false;
+    if (fell && preset === 'saver') {
+      preset = tried = 'balanced';
+    } else if (steady.sharper()) {
+      tried = 'sharper';
+    } else if (steady.full && rank(preset) < rank(ceiling)) {
+      preset = tried = higher(preset);
+    } else return false;
+    steady.trial();
+    return true;
+  }
 
   return {
     get preset() { return preset; },
+    /** Ms between two moving pictures; 0: every frame of the screen. */
+    get beat() {
+      return steady && (automatic || pace === 'steady') ? steady.beat : 0;
+    },
     /** A grown-up's choice, or "auto" again. @param {string} [next] */
     choose(next) {
       automatic = !table[/** @type {QualityPreset} */ (next)];
       preset = /** @type {QualityPreset} */ (automatic ? guess() : next);
       watch.reset();
+      steady?.reset();
     },
-    /** A picture was drawn. @param {number} now @param {boolean} lively @returns {boolean} the quality just went down */
+    /**
+     * A picture was drawn. @param {number} now @param {boolean} lively
+     * @returns {'now'|'rest'|false} the quality changed: take it on now, or at a picture
+     *   at rest, where nobody sees it
+     */
     frame(now, lively) {
+      if (steady) return paced(now, lively);
       if (!watch.frame(now, lively) || !automatic || preset === 'saver') return false;
       preset = lower(preset);
       fell = true;
       watch.reset();
-      return true;
+      return 'now';
     },
     /** A level is about to be shown. @returns {boolean} the quality just went up */
     nextLevel() {
       watch.pause();
-      if (!automatic || fell || !watch.earned || rank(preset) >= rank(ceiling)) return false;
+      steady?.pause();
+      if (!automatic) return false;
+      if (steady) return climb();
+      if (fell || !watch.earned || rank(preset) >= rank(ceiling)) return false;
       preset = higher(preset);
       watch.trial();
       return true;
     },
     /** @param {number} devicePixelRatio @param {number} width @param {number} height */
-    pixelRatio: (devicePixelRatio, width, height) => pixelRatioFor(preset, devicePixelRatio, width, height, old, table),
+    pixelRatio: (devicePixelRatio, width, height) => pixelRatioFor(preset, devicePixelRatio, width, height, old, table)
+      * (steady && automatic ? steady.sharpness : 1),
   };
 }
