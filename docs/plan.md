@@ -32,6 +32,8 @@ for travelling through the hill, and it lacks what the others got on 24 and 25 D
 that never stretch over 1.1, the shoulder blade, the steps, `docs/research/fox-motion.md`). Burrow's Pip still points and cheers
 sitting up like a person, the others on four legs. It also still carries the figure before the fox
 (`Fox.js`, `pipModel.js`), reached only from its tests: check before removing.
+(Corrected in P3, 2026-12-27: by then Burrow had the newer legs, shoulder blade, steps and cheer already. It differed in the white belly, the scarf,
+the coarser Pip on Battery saver and how he pointed. `Fox.js` and `pipModel.js` are gone.)
 Forts has a flat drawing of Pip. Sunfair bakes him to pixels from its own copy (`art/models/pip/`, 70 to 97% alike).
 
 **Other animals.** Burrow and Penguins `guests/rig.js` and Starfish `animals/rig.js` are three versions of one idea: parts glued into one skinned
@@ -115,7 +117,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **EN1** | **Done 2026-12-26** ([`progress/EN1.md`](progress/EN1.md)). Tests that draw: gallery in Chromium and WebKit, a shader that fails is red, `compare` with boards and counts ([`research/technique.md`](research/technique.md)) | engine | E0 | no |
 | **P1** | Fireflies, Penguins and Wind-Ups use Pip from the engine. `createFigure` returns `skin` since v0.1.0. **P** | 3 games | E0 | no |
 | **P2** | **Done 2026-12-26** ([`progress/P2.md`](progress/P2.md)). Swimming and the room for the helmet join the fox; the helmet stays in Starfish. **P** | engine, Starfish | P1 | no |
-| **P3** | Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly, legs and steps. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
+| **P3** | **Done 2026-12-27** ([`progress/P3.md`](progress/P3.md)). Pip's ways through the hill join the fox (`travel`). Burrow's Pip gets the newer belly and scarf, and points as a fox; its legs and steps were the newer ones already. `npm run clip` green, limits untouched. **P** | engine, Burrow | P2 | **yes, Burrow's Pip catches up** |
 | **A1** | `creatures/`: one rig, four legs, motion sums, shapes. Penguins and Burrow guests use it. Leaves room for faces, one skin and loose parts ([`animals.md`](animals.md)). **P** | engine, 2 games | P3 | no |
 | **A2** | Chains, `fit` and the water as options of the rig; Starfish animals use it. **P** | engine, Starfish | A1 | no |
 | **A3** | Whole animals to pick from: Burrow's ten and its three little ones, in the shape they already have, with a page in the gallery (5b). Burrow uses them. **P** | engine, Burrow | A1 | no |

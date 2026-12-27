@@ -18,7 +18,7 @@ export function createPipAhead({ preset, chin, sits }?: {
         readonly landed: number;
         holds(on: boolean): void;
         setPose(mood: string | null): void;
-        act(how: "gather" | "leap" | "stand" | null, k?: number): void;
+        act(how: import("./travel.js").How | null, k?: number, more?: Partial<import("./travel-moves.js").Pose>): void;
         turnsTo(next: number): void;
         perk(): void;
         hop(height?: number): void;

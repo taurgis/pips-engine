@@ -11,11 +11,12 @@ export function pipSteps(preset?: import("../look/types.js").QualityPreset, extr
  * radians, for a camera that looks down on him. `sits`: he points without getting up, for a game
  * in which what he points at lies behind him. `side`: which way he turns to cheer, 1 to his left (right
  * on the screen), -1 to his right: where he has the most room for his nose.
+ * A game with `travel` places him with `act`, and his `chin` and `swim` do not count.
  * @param {{ preset?: import('../look/types.js').QualityPreset, seed?: number, chin?: number,
  *           sits?: boolean, side?: number, extras?: import('./shape.js').Extras,
- *           swim?: import('./swim.js').Swim | null }} [options]
+ *           swim?: import('./swim.js').Swim | null, travel?: import('./travel-moves.js').Travel | null }} [options]
  */
-export function createPip({ preset, seed, chin, sits, side, extras, swim }?: {
+export function createPip({ preset, seed, chin, sits, side, extras, swim, travel }?: {
     preset?: import("../look/types.js").QualityPreset;
     seed?: number;
     chin?: number;
@@ -23,6 +24,7 @@ export function createPip({ preset, seed, chin, sits, side, extras, swim }?: {
     side?: number;
     extras?: import("./shape.js").Extras;
     swim?: import("./swim.js").Swim | null;
+    travel?: import("./travel-moves.js").Travel | null;
 }): {
     group: any;
     bones: Record<string, Bone>;
@@ -37,9 +39,11 @@ export function createPip({ preset, seed, chin, sits, side, extras, swim }?: {
     /**
      * A leap that the caller carries him through: gathered (`k` 0 to 1), in the air (0 to 1),
      * standing where he came down, and null to sit again. The caller places and turns `group`.
-     * @param {'gather'|'leap'|'stand'|null} how @param {number} [k]
+     * With `travel`, `how` is any of travel.js, and `more` says where he is (travel-moves.js, `Pose`).
+     * @param {import('./travel.js').How|null} how @param {number} [k]
+     * @param {Partial<import('./travel-moves.js').Pose>} [more]
      */
-    act(how: "gather" | "leap" | "stand" | null, k?: number): void;
+    act(how: import("./travel.js").How | null, k?: number, more?: Partial<import("./travel-moves.js").Pose>): void;
     /** Which way he turns to cheer from now on, as `side` above. @param {number} next */
     turnsTo(next: number): void;
     /** Prick up both ears, once per thing in a chain. */

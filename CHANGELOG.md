@@ -2,12 +2,21 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.7.1
+
+No look changes in the games that had the shared Pip. Pip's Burrow takes him with this version, and there his belly, scarf and pointing change.
+
+- `fox/travel.js` and `fox/travel-moves.js`: Pip on a way through tunnels and ladders. He trots, ducks under a roof, leaps in at a mouth, looks round a corner, climbs and goes to bed. A game gives `createPip({ travel: TRAVEL })` and places him with `act(how, k, pose)`. With `sits` he points as a fox that has spotted something.
+- `act` takes any `how` of `travel.js` and a third argument.
+
 ## 0.7.0
 
 No look changes: nothing is different until a game asks for it.
 
 - `look/Engine.js` takes `pace` (IM4, [`docs/improvements.md`](docs/improvements.md)). With `'auto'` a slow device first gets 30 even pictures a second at full sharpness, then softer ones, and only then loses its shadows; `'steady'` is at 30 from the first picture. The game hands `engine.beat` to its loop ([`docs/how-to.md`](docs/how-to.md)).
 - `look/pace.js`: `frame` takes `beat`, and leaves out the moving pictures that come before it. `look/steady.js` is new.
+
+Commit `95b83993a22e3d054ff4f9455f2ea95b1cdc2172`.
 
 ## 0.6.2
 
