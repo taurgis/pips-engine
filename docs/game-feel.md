@@ -118,6 +118,7 @@ But 1.3 s goes into walking to the mushroom and 0.8 s into walking back.
 **Do.** Walk 1.7 times as fast, push exactly as slowly as now. In the trial: 3.8 s. Only the clock changes, no position, so nobody can come closer to anybody.
 Earlier the owner found movement in the games too fast. So this one is shown first, and its legs are looked at: they go 1.7 times as fast too. If that looks hurried, 1.4 gives about 4.2 s.
 **Chosen by the owner on 2026-12-26: 1.4 times, about 4.2 s.** The 4.2 is worked out, not measured.
+**Done** in Burrow ([pull request 18](https://github.com/taurgis/pips-burrow/pull/18), commit `148d321`), without waiting for GF2. Measured over all 900 pushes of the plans: a push took 5.0 s on average and now takes 4.15 s (3.9 to 4.5). From the shove until the last one has landed nothing changed. The bat takes a longer step: at the new pace its short ones fell between two pictures. Not seen on a real iPad and not tried with a child.
 
 ## GF6 Notices wait (Forts)
 
