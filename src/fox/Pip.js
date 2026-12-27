@@ -2,7 +2,8 @@
  * @file Pip as every game uses him: a fox on four legs, in his scarf, with his
  * moods. His moods are numbers (motion.js, gestures.js) and what his body does
  * with them is moves.js. What one game has him wear besides is passed in as
- * `extras` (shape.js), and that he swims under water as `swim` (swim.js).
+ * `extras` (shape.js), that he swims under water as `swim` (swim.js), and that
+ * he is on a way through tunnels and ladders as `travel` (travel-moves.js).
  */
 
 import { Group, Vector3 } from 'three';
@@ -43,11 +44,12 @@ export function pipSteps(preset = 'balanced', extras = NO_EXTRAS) {
  * radians, for a camera that looks down on him. `sits`: he points without getting up, for a game
  * in which what he points at lies behind him. `side`: which way he turns to cheer, 1 to his left (right
  * on the screen), -1 to his right: where he has the most room for his nose.
+ * A game with `travel` places him with `act`, and his `chin` and `swim` do not count.
  * @param {{ preset?: import('../look/types.js').QualityPreset, seed?: number, chin?: number,
  *           sits?: boolean, side?: number, extras?: import('./shape.js').Extras,
- *           swim?: import('./swim.js').Swim | null }} [options]
+ *           swim?: import('./swim.js').Swim | null, travel?: import('./travel-moves.js').Travel | null }} [options]
  */
-export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false, side = 1, extras = NO_EXTRAS, swim = null } = {}) {
+export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false, side = 1, extras = NO_EXTRAS, swim = null, travel = null } = {}) {
   const made = keyOf(preset, extras);
   const figure = createFigure({ preset, extras, geometry: ahead.get(made) ?? pipGeometry(preset, extras) });
   ahead.delete(made);
@@ -55,7 +57,9 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
   // The caller places `group`; inside it he hops and turns.
   const group = new Group();
   group.add(figure.group);
-  const moves = createMoves(figure, motion, chin, group, sits, extras, swim);
+  /** @type {{ set(act: any): void, aim(way: readonly number[]|null): void, readonly moving: boolean, setCalm(calm: boolean): void,
+   *           setGuard(ball: import('./moves.js').Guard|null): void, update(dt: number, held: number): void }} */
+  const moves = travel ? travel.moves(figure, motion, group, { sits, extras }) : createMoves(figure, motion, chin, group, sits, extras, swim);
   const spot = new Vector3();
 
   let calm = false;
@@ -118,9 +122,11 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
     /**
      * A leap that the caller carries him through: gathered (`k` 0 to 1), in the air (0 to 1),
      * standing where he came down, and null to sit again. The caller places and turns `group`.
-     * @param {'gather'|'leap'|'stand'|null} how @param {number} [k]
+     * With `travel`, `how` is any of travel.js, and `more` says where he is (travel-moves.js, `Pose`).
+     * @param {import('./travel.js').How|null} how @param {number} [k]
+     * @param {Partial<import('./travel-moves.js').Pose>} [more]
      */
-    act(how, k = 0) { moves.set(how && { how, k }); },
+    act(how, k = 0, more) { moves.set(how && { ...more, how, k }); },
     /** Which way he turns to cheer from now on, as `side` above. @param {number} next */
     turnsTo(next) { motion.turnsTo(next); },
     /** Prick up both ears, once per thing in a chain. */
