@@ -14,8 +14,11 @@ const SEG = {
   saver: { sides: 3, steps: 3, white: [5, 3], pupil: [4, 2], glint: null },
 };
 
-/** @param {{ head?: number }} [look] how much larger its head is @returns {import('../animals.js').Extra} */
-export function bedtimeFace({ head = 1.3 } = {}) {
+/**
+ * @param {{ head?: number, eyes?: number }} [look] how much larger its head is, and how much larger again its white eyes are
+ * @returns {import('../animals.js').Extra}
+ */
+export function bedtimeFace({ head = 1.55, eyes = 1.1 } = {}) {
   return {
     name: 'bedtime face',
     joints({ eye: [, y, z] }) {
@@ -24,6 +27,10 @@ export function bedtimeFace({ head = 1.3 } = {}) {
     neutral: { shut: 0, wide: 0 },
     parts(preset, { eye: [x, y, z], eyeRadius: [rx, ry, rz] }) {
       const seg = SEG[preset];
+      // Larger white eyes move apart and up a little, so that they do not run into each other or the nose.
+      const big = [rx * eyes, ry * eyes, rz * eyes];
+      const apart = x * (eyes - 1);
+      const up = ry * (eyes - 1) * 0.8;
       return [-1, 1].flatMap((side) => {
         const at = x * side;
         const front = z + rz * 1.15;
@@ -35,9 +42,9 @@ export function bedtimeFace({ head = 1.3 } = {}) {
             color: (t, theta, out) => out.set(INK),
           }), false),
           // No ink line round the white: round two eyes it reads as glasses.
-          part('wide', flat([at * 1.18, y + 0.01, z + 0.002], [rx * 2, ry * 1.85, rz * 1.2], seg.white, '#ffffff'), false),
-          part('wide', flat([at * 1.14, y + 0.006, z + rz * 1.14], [rx * 1.05, ry, rz * 0.6], seg.pupil, INK), false),
-          ...(seg.glint ? [part('wide', flat([at * 1.14 - rx * 0.35, y + ry * 0.45, z + rz * 1.75], [rx * 0.27, ry * 0.24, rz * 0.3], seg.glint, '#ffffff'), false)] : []),
+          part('wide', flat([(x * 1.18 + apart) * side, y + 0.01 + up, z + 0.002], [big[0] * 2, big[1] * 1.85, big[2] * 1.2], seg.white, '#ffffff'), false),
+          part('wide', flat([(x * 1.14 + apart) * side, y + 0.006 + up, z + big[2] * 1.14], [big[0] * 1.05, big[1], big[2] * 0.6], seg.pupil, INK), false),
+          ...(seg.glint ? [part('wide', flat([(x * 1.14 + apart) * side - big[0] * 0.35, y + up + big[1] * 0.45, z + big[2] * 1.75], [big[0] * 0.27, big[1] * 0.24, big[2] * 0.3], seg.glint, '#ffffff'), false)] : []),
         ];
       });
     },
