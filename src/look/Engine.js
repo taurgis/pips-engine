@@ -18,11 +18,13 @@ import { addLights, useFill } from './lights.js';
 import { actorInk, installToonShading, sceneInk } from './materials.js';
 import { createTicker } from './pace.js';
 import { createAutoQuality, QUALITY } from './quality.js';
+import { installSoftShadow } from './shadow.js';
 import { warmDraw } from './warm.js';
 import { watchShaders } from './watch-shaders.js';
 
 // On import, as the games did: a shelf that draws before any board has the soft look too.
 installToonShading();
+installSoftShadow();
 
 /** How often the shadows follow a figure that breathes. */
 const SHADOW_FPS = 10;

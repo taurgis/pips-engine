@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.6.0 (looks)
+
+Along the edge of a shadow a few pixels change; nothing else does. Nothing for a game to do but take the version.
+
+- `look/shadow.js`: the board reads the shadow map in four fixed places instead of five that turn from pixel to pixel (IM3, [`docs/improvements.md`](docs/improvements.md)). Same soft edge, no grain, a cheaper frame. `look/Engine.js` puts it in when it is imported.
+
 ## 0.5.0
 
 No look changes, and nothing sounds different.

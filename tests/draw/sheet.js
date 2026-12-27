@@ -10,6 +10,7 @@ import {
 import { paintAll } from '../../src/look/geo.js';
 import { splitByKind } from '../../src/look/kinds.js';
 import { actorInk, installToonShading, plainMaterial } from '../../src/look/materials.js';
+import { installSoftShadow } from '../../src/look/shadow.js';
 import { cells } from './specimens.js';
 
 /** Pixels of a cell, and the blocks across it of the coarse picture that is compared (10 x 10 pixels each). */
@@ -92,6 +93,7 @@ function draw(broken) {
     ShaderChunk.lights_physical_pars_fragment += '\nvoid pipBroken() { RE_Direct_Gone(); }\n';
   }
   installToonShading();
+  installSoftShadow();
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   // As a game's board does: each kind of mesh draws with a twin of its material.
   splitByKind(renderer);
