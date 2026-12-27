@@ -30,7 +30,7 @@ export const SETUPS = Object.freeze([
   { id: 'mirror', show: 'mirror' },
 ]);
 
-/** Four fixed places in the shadow map (docs/improvements.md, IM3): the engine's since 0.5.0. */
+/** Four fixed places in the shadow map (docs/improvements.md, IM3): the engine's since 0.6.0. */
 export const FOUR = FOUR_PLACES;
 const ONE = 'shadow = texture( shadowMap, vec3( shadowCoord.xy, shadowCoord.z ) );';
 

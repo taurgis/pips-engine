@@ -36,6 +36,8 @@ const SFX_VOICE_CAP = 12;
 const STILL_AFTER_MS = 2000;
 const SAME_SOUND_GAP_S = 0.05; // the same note twice at once would only cancel or clip
 const SLEEP_AFTER_MUTE_MS = 100;
+/** A call (effects.js) this soon after another would talk over it, and is left out. */
+const CALL_GAP_S = 0.25;
 /** A kept effect starts this much later, so that the mix has faded in again. */
 const WAKE_LEAD_S = 0.12;
 /** After a silence this long the music starts its tune again instead of going on. */
@@ -68,18 +70,20 @@ const HUSHES = Object.freeze(['button', 'undo']);
  *   volumes: { master: number, music: number, sfx: number },
  *   hushes?: readonly string[],
  *   sfxRoom?: number,
+ *   pipWait?: number,
  *   createMusic?: (ctx: any, graph: any, options: { themes: any, seed: number, now: () => number }) => MusicEngine,
  *   env?: { window?: any, document?: any, seed?: number, now?: () => number },
  * }} game `themes` by id, with a `menu` among them, and which one each scene plays;
  *   `sounds`: the book of effects; `volumes`: where the sliders start; `hushes`: the
  *   effects that end what Pip was about to say; `sfxRoom`: see mixer.js;
+ *   `pipWait`: the longest (s) Pip waits for an effect that tells something (2.5);
  *   `createMusic`: a music engine of the game's own on top of this one. `env` is
  *   for tests; its `now` is a clock in milliseconds that runs while the audio
  *   clock does not.
  * @returns {Sound}
  */
 export function createSound({
-  themes, themeForScene, sounds, volumes: startVolumes, hushes = HUSHES, sfxRoom,
+  themes, themeForScene, sounds, volumes: startVolumes, hushes = HUSHES, sfxRoom, pipWait,
   createMusic = (ctx, graph, options) => new MusicEngine(ctx, graph, options), env = {},
 }) {
   const win = env.window ?? (typeof window !== 'undefined' ? window : null);
@@ -113,6 +117,7 @@ export function createSound({
   const budget = new VoiceBudget(SFX_VOICE_CAP, 2);
   const rng = mulberry32(hashSeed(seed, 'sfx'));
   const lastPlayed = new Map();
+  let calledAt = -Infinity;
   /** When the last of each sound that plays apart starts. */
   const lastStart = new Map();
   /** The gain that the sound now on each channel goes through. */
@@ -130,6 +135,7 @@ export function createSound({
     quiet: () => !audible() || speaking,
     telling: () => tellingUntil,
     dip: (to) => dip(to),
+    wait: pipWait,
   });
 
   /** Wake the context. On iOS only a call from a gesture is sure to work. */
@@ -170,7 +176,9 @@ export function createSound({
       start = Math.max(start, (lastStart.get(name) ?? -Infinity) + sound.apart);
       lastStart.set(name, start);
     }
-    const plan = effectPlan(name, theme(), rng, detail);
+    const call = Boolean(sound.call?.(detail)) && at - calledAt >= CALL_GAP_S;
+    if (call) calledAt = at;
+    const plan = effectPlan(name, theme(), rng, detail, { call });
     playEffect(ctx, outputFor(sound), plan, start, budget);
     if (sound.telling) tellingUntil = Math.max(tellingUntil, start + planLength(plan));
     if (sound.dip) dip(sound.dip);

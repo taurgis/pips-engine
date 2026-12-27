@@ -17,8 +17,8 @@ function heardIn(browser, dir) {
   // The speech bus is one of its kind: the page has to use the one the game's sound listens to.
   const bus = existsSync(join(dir, 'src/audio/speech-bus.js')) ? '/src/audio/speech-bus.js' : 'pips-engine/audio/speech-bus.js';
   const entry = "import { createAudio } from '/src/audio/index.js';\nimport { SOUND_NAMES } from '/src/audio/effects.js';\n"
-    + `import { THEMES } from '/src/audio/music/themes.js';\nimport { speechBus } from '${bus}';\n`
-    + "import { listen } from '/engine-sound-probe.js';\nlisten({ createAudio, SOUND_NAMES, THEMES, speechBus });\n";
+    + `import { THEMES, themeForScene } from '/src/audio/music/themes.js';\nimport { speechBus } from '${bus}';\n`
+    + "import { listen } from '/engine-sound-probe.js';\nlisten({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechBus });\n";
   return resultOf(browser, dir, { entry, copy: 'sound-probe.js', result: 'heard' });
 }
 

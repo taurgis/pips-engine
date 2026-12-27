@@ -2,13 +2,23 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.5.0 (looks)
+## 0.6.0 (looks)
 
 Along the edge of a shadow a few pixels change; nothing else does. Nothing for a game to do but take the version.
 
 - `look/shadow.js`: the board reads the shadow map in four fixed places instead of five that turn from pixel to pixel (IM3, [`docs/improvements.md`](docs/improvements.md)). Same soft edge, no grain, a cheaper frame. `look/Engine.js` puts it in when it is imported.
 
+## 0.5.0
+
+No look changes, and nothing sounds different.
+
+- `audio/`: a theme without a written tune (`song`) has its music made up as it goes (`music/generate.js`), with what the theme says to make it from. A written tune plays as before.
+- `audio/effects.js`: a sound may have a `call`, a voice of its own for who `detail` names. It is left out when another call came within a quarter of a second; `effectPlan(..., { call: false })` leaves it out too.
+- `createSound` takes `pipWait`, the longest Pip waits for an effect that tells something (2.5 s as before).
+
 ## 0.4.1
+
+Commit `5ac0738dfced4b9a2db693195278b7ce31d24bc7`.
 
 No look changes, and nothing moves differently.
 
