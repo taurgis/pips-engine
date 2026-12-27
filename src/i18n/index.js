@@ -66,24 +66,21 @@ export function registerMessages(namespace, byLocale) {
 
 const isBranch = (value) => Boolean(value) && typeof value === 'object' && !('other' in value);
 
-/** `under` with what `over` says in its place; neither is changed. A plural is one text. */
-function merged(under, over) {
-  const result = { ...under };
-  for (const [name, value] of Object.entries(over)) {
-    result[name] = isBranch(value) && isBranch(result[name]) ? merged(result[name], value) : value;
+/**
+ * Shared texts with a game's own words: what `own` gives takes the place of the
+ * shared text, or comes beside it. The rest stays, and neither is changed. A
+ * plural is one text. A game registers the result under the shared name.
+ *
+ * @param {Record<string, any>} shared
+ * @param {Record<string, any>} own only the texts that differ
+ * @returns {Record<string, any>}
+ */
+export function mergeMessages(shared, own) {
+  const result = { ...shared };
+  for (const [name, value] of Object.entries(own)) {
+    result[name] = isBranch(value) && isBranch(result[name]) ? mergeMessages(result[name], value) : value;
   }
   return result;
-}
-
-/**
- * Words of a game's own in a set of shared texts: what it gives takes the place of
- * the shared text, or comes beside it. The rest stays.
- *
- * @param {string} namespace registered before
- * @param {Record<string, object>} byLocale only the texts that differ
- */
-export function changeMessages(namespace, byLocale) {
-  namespaces.set(namespace, merged(namespaces.get(namespace) ?? {}, byLocale));
 }
 
 function pluralCategory(id, count) {

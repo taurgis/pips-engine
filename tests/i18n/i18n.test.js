@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
-  LOCALE_IDS, changeMessages, detectLocale, localeDir, onLocale, registerMessages, setLocale, t,
+  LOCALE_IDS, detectLocale, localeDir, mergeMessages, onLocale, registerMessages, setLocale, t,
 } from '../../src/i18n/index.js';
 import { numberWords } from '../../src/i18n/number-words.js';
 import { filesIn, root } from '../helpers/files.mjs';
@@ -62,8 +62,8 @@ test('listeners hear a change of language until they leave', () => {
 
 test('a game says some shared words its own way, and the rest stays', () => {
   const shared = { en: { rest: { more: 'More', added: { one: '{count} minute', other: '{count} minutes' } }, close: 'Close' } };
-  registerMessages('shared', shared);
-  changeMessages('shared', { en: { rest: { added: { one: '{count} more', other: '{count} more' } }, mat: 'Mat' }, nl: { close: 'Sluiten' } });
+  const own = { en: { rest: { added: { one: '{count} more', other: '{count} more' } }, mat: 'Mat' }, nl: { close: 'Sluiten' } };
+  registerMessages('shared', mergeMessages(shared, own));
   setLocale('en');
   assert.equal(t('shared.rest.more'), 'More');
   assert.equal(t('shared.rest.added', { count: 2 }), '2 more');

@@ -17,13 +17,15 @@ export function onLocale(listener: (locale: string) => void): () => void;
 /** @param {string} namespace @param {Record<string, object>} byLocale */
 export function registerMessages(namespace: string, byLocale: Record<string, object>): void;
 /**
- * Words of a game's own in a set of shared texts: what it gives takes the place of
- * the shared text, or comes beside it. The rest stays.
+ * Shared texts with a game's own words: what `own` gives takes the place of the
+ * shared text, or comes beside it. The rest stays, and neither is changed. A
+ * plural is one text. A game registers the result under the shared name.
  *
- * @param {string} namespace registered before
- * @param {Record<string, object>} byLocale only the texts that differ
+ * @param {Record<string, any>} shared
+ * @param {Record<string, any>} own only the texts that differ
+ * @returns {Record<string, any>}
  */
-export function changeMessages(namespace: string, byLocale: Record<string, object>): void;
+export function mergeMessages(shared: Record<string, any>, own: Record<string, any>): Record<string, any>;
 /**
  * Translate `namespace.path.to.text`, filling `{name}` placeholders.
  *

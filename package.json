@@ -41,6 +41,7 @@
     "compare": "node tools/compare/run.mjs",
     "clarity": "node tools/clarity/run.mjs",
     "compare:sound": "node tools/compare/sound.mjs",
+    "compare:screens": "node tools/compare/screens.mjs",
     "roll-out": "node tools/roll-out.mjs",
     "hooks": "git config core.hooksPath .githooks",
     "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run pages && npm run lint:compat && npm run lint:licenses"
