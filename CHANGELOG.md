@@ -2,11 +2,17 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.13.2
+
+No look changes with movement. In calm motion the ring of `feel/touch.css` and the fade of `feel/passage.css` show again in a game that stops every animation when calm (`.calm * { animation: none !important }`): there the ring never showed and the wave was a flash. A game on an earlier version leaves the two out of its own rule: `.calm *:where(:not(.pip-ring, .pip-wave))`.
+
 ## 0.13.1
 
 **Looks, only in the gallery: no game takes the bedtime face yet.** The hedgehog in its nightcap has a larger head (1.55 times, was 1.3) and larger white eyes when it wakes, after the owner saw both in Fireflies.
 
 - `bedtimeFace({ head, eyes })`: `eyes` is new, how much larger again the white eyes are (1.1).
+
+Commit `236278b4a0815599fe8379aaae1e26fcda2ee89c`.
 
 ## 0.13.0
 

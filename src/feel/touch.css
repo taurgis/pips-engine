@@ -15,9 +15,10 @@
 .pip-ring.is-b { animation: pip-ring-b 0.42s cubic-bezier(0.2, 0.8, 0.3, 1); }
 @keyframes pip-ring-a { from { transform: scale(0.42); opacity: 1; } 55% { opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
 @keyframes pip-ring-b { from { transform: scale(0.42); opacity: 1; } 55% { opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
-/* Calm motion: it stands still and fades. */
+/* Calm motion: it stands still and fades. `!important`, as a game may stop every animation when calm, and this one
+   is the calm one: without it the ring never shows. */
 .pip-ring.is-calm { transform: scale(0.7); }
-.pip-ring.is-calm.is-a { animation: pip-ring-fade-a 0.3s linear; }
-.pip-ring.is-calm.is-b { animation: pip-ring-fade-b 0.3s linear; }
+.pip-ring.is-calm.is-a { animation: pip-ring-fade-a 0.3s linear !important; }
+.pip-ring.is-calm.is-b { animation: pip-ring-fade-b 0.3s linear !important; }
 @keyframes pip-ring-fade-a { from { opacity: 0.8; } to { opacity: 0; } }
 @keyframes pip-ring-fade-b { from { opacity: 0.8; } to { opacity: 0; } }
