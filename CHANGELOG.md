@@ -16,6 +16,8 @@ No look changes: nothing is different until a game asks for it.
 - `look/Engine.js` takes `pace` (IM4, [`docs/improvements.md`](docs/improvements.md)). With `'auto'` a slow device first gets 30 even pictures a second at full sharpness, then softer ones, and only then loses its shadows; `'steady'` is at 30 from the first picture. The game hands `engine.beat` to its loop ([`docs/how-to.md`](docs/how-to.md)).
 - `look/pace.js`: `frame` takes `beat`, and leaves out the moving pictures that come before it. `look/steady.js` is new.
 
+Commit `95b83993a22e3d054ff4f9455f2ea95b1cdc2172`.
+
 ## 0.6.2
 
 No look changes, and nothing sounds different.
