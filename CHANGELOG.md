@@ -2,12 +2,29 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.9.0
+
+**Looks.** Pip has a new face and a rounder shape, in every game that takes this version.
+
+- His brows, blush, mouth and the strokes of his shut and glad eyes are painted by a material of his own (`fox/face-paint.js`). His open eyes are the shapes they were, only rounder. The domes over his eyes and the balls on his cheeks are gone; his ears have cream inside.
+- `skin.material` of Pip is a list of two now: who swaps or clones it has to know. A tool that reads his shapes without his materials sees no brows, mouth or blush.
+- He breathes so that one can see it, and his waiting is made of more small things. `poke(on)` answers a finger, three ways in turn; `hush(on)` keeps him from starting something while the child holds a piece. A game that calls neither behaves as before, apart from his look.
+- In calm motion he now breathes, blinks and answers a tap with his face. Before, he stood stock still.
+- His wave is larger.
+- On a way (`travel`) no fidget runs while he climbs, leaps or sleeps. One that did showed all at once when he was back, as a jump of his legs.
+- `ui/pip-face/pip-face.js`: the flat Pip for a button or an icon, the same fox. A game takes it in place of its own drawing.
+- Triangles of Pip with his ink line: 10,632 to 25,776 in "high", 6,320 to 12,572 in "balanced", 2,660 to 2,444 in "saver". One more draw call.
+- The device page has two lines for his face.
+- `npm run roll-out` leaves a game with `onlyNamed` in `tools/games.json` alone unless it is named.
+
 ## 0.8.0
 
 No look changes: nothing is different until a game asks for it.
 
 - `feel/`: how a game answers (GF1 to GF4, [`docs/game-feel.md`](docs/game-feel.md), [`docs/how-to.md`](docs/how-to.md)). `party.js` holds the card until the party is over, `burst.js` throws stars, leaves or drops from a place, `camera.js` leans in and glides, `hurry.js` lets what still moves go by in under half a second and keeps the fingers that wait, `touch.js` draws a ring under a finger and paces a tick, `passage.js` carries a game to the next level behind a wave. `touch.css` and `passage.css` go with them.
 - `ui/board-buttons/`: `createBoardButtons` takes `hurry`, called when a press has to wait, so that a button hurries the board as a finger does. Without it nothing changes.
+
+Commit `0625b61eceffe343c04541711e718847b32122d1`.
 
 ## 0.7.1
 

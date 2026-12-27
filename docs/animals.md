@@ -60,6 +60,7 @@ have large white eyes with a pupil and a light spot, a drawn smile and a round b
 ## The packages
 
 ### AN1 Pip's face
+**In the engine since 0.9.0;** the games get it in the roll-out. Built: the painted face, his own eyes made rounder, the rounder skin (25,800 triangles with the ink line in "high", 12,600 in "balanced", 2,400 in "saver"). Half-shut eyes are lowered by a lid that is higher towards his nose, so that they read as sleepy. The yawn opens less far out. **Not mended:** the faint arc of ink on his chin. Every way tried to take the ink off the root of the muzzle left jagged scraps. The lids are one number for both eyes.
 The face is drawn by his material, per pixel, in the space of his head: shut and glad eyes, brows, blush and mouth. The lumps for lid and blush go; **his open eyes stay the shapes they are** (see below). What it does are numbers: `lid` left and right, `joy`, `worry`, `wide`, `brow`, `smile`, `mouth` and where he looks.
 It takes the light, the shade and the shadow of the scene like the rest of him, is sharp at any size, and needs no picture to download. One extra draw call: head, muzzle, nose and mouth become a part of the skin with a material of its own.
 - **Blink:** quick shut, slower open, 7 to 9 pictures at 30 a second, and all the way shut. Researchers let people compare blinks; that won.
@@ -95,6 +96,7 @@ In the trial the rabbit's ears go to +0.30, back to −0.13, and rest.
 - **Done when:** ears, tail and belly of all animals pass their rest once and are still within 0.7 s; a leap differs less than 0.02 between 30 and 240 pictures (from IM6); `npm run clip` green with limits untouched.
 
 ### AN4 Alive, and they notice you
+**For Pip: in the engine since 0.9.0** (`fox/life.js`, `fox/touch.js`, `poke` and `hush`), with the larger wave. A game has to call `poke` and `hush` before a child sees those two. The animals wait for A1.
 - **Breathing one can see:** chest 4 to 5% instead of 2%, slower when sleepy.
 - **Something small now and then:** a look aside, an ear that turns, the tip of the tail, weight on the other leg. One at a time, never on the beat, never two animals at once, and at rest while the child holds a piece. From a random source with a seed, as everything here.
 - **A tap is felt.** The one that is tapped looks at the finger first, for a moment, then answers: ears up, a small squash, a glad face; on the side it was touched. Then the thing the tap does today, such as help, without waiting for it. Many taps give three different answers in turn, not a pile of them.
@@ -109,6 +111,7 @@ In the trial the rabbit's ears go to +0.30, back to −0.13, and rest.
 - **Done when:** pictures of a full board old beside new at 375x667 go to the owner; the clip test is green.
 
 ### AN6 One Pip
+**In the engine since 0.9.0** (`ui/pip-face/pip-face.js`); the games take it in their own time. Looked at beside the 3D Pip at 24 and 48 px, in colour and grey.
 The flat Pip on the help button, and wherever else he is drawn, comes from the 3D Pip of AN1: his head from the front, as a small drawing with few colours that is still a fox at 24 px. One file in the engine instead of one in each game; the games take it with U1 or in the roll-out of AN1. Forts keeps its own.
 - **Done when:** at 24 px, in grey, next to the 3D Pip, it is the same animal.
 

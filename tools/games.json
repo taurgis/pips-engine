@@ -34,6 +34,7 @@
   "pips-sunfair": {
     "branch": "develop",
     "pullRequests": false,
+    "onlyNamed": true,
     "bake": ["pip", "pip-low"]
   },
   "pips-burrow": {

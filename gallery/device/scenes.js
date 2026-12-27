@@ -65,12 +65,22 @@ export function createStage() {
   scene.add(ground);
 
   const pip = createPip({ preset: 'balanced' });
-  pip.group.position.set(-0.2, 0, 2.6);
+  /** Where he stands in a busy picture. */
+  const stand = () => {
+    pip.group.position.set(-0.2, 0, 2.6);
+    pip.group.rotation.x = 0;
+    pip.group.scale.setScalar(1);
+    pip.setCalm(false);
+    pip.setPose('wave');
+  };
+  stand();
+  // His skin has two materials: the plain one, and the one that paints his face.
+  let skin = /** @type {Mesh|null} */ (null);
   pip.group.traverse((part) => {
-    if (part instanceof Mesh && part.material === plainMaterial) skins.push(part);
+    if (part instanceof Mesh && Array.isArray(part.material)) skin = part;
   });
+  const [, face] = /** @type {import('three').Material[]} */ (/** @type {Mesh} */ (/** @type {unknown} */ (skin)).material);
   scene.add(pip.group);
-  pip.setPose('wave');
 
   const toys = new Group();
   const mirrors = new Group();
@@ -109,6 +119,17 @@ export function createStage() {
     camera,
     sun,
     pip,
+    /** Pip so close that his head fills much of the picture, with his painted face or with a plain one. */
+    near(painted) {
+      // Leaning back, so that the camera above looks him in the face.
+      pip.group.position.set(0, 0, 5.6);
+      pip.group.rotation.x = -0.6;
+      pip.group.scale.setScalar(3);
+      // Calm and at rest: the two measurements show the same picture, his face to the front.
+      pip.setCalm(true);
+      pip.setPose(null);
+      if (skin && !painted) skin.material = [plainMaterial, plainMaterial];
+    },
     ground,
     toys,
     /** The same view on a tall and on a wide screen. */
@@ -123,6 +144,8 @@ export function createStage() {
     /** Puts `material` on everything that has the toon material, and shows what `show` asks. */
     set(show, material, shadows, detail) {
       for (const mesh of skins) mesh.material = material;
+      if (skin) skin.material = [material, face];
+      stand();
       const busy = show === 'busy' || show === 'water' || show === 'mirror';
       scene.background = background;
       ground.visible = show !== 'empty';

@@ -7,13 +7,13 @@
 import { BufferAttribute, BufferGeometry, Color, Quaternion, SRGBColorSpace, TorusGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { blob, merge, paint, PIP_DETAIL } from '../look/geo.js';
+import { SCARF } from './coat.js';
 import { SIZES, STEP } from './data.js';
 import { headParts, JOINTS } from './head.js';
 import { BONES, HEAD_CENTRE, HEAD_SCALE, restJoints } from './rig.js';
 
 /** The figure is built at twice its numbers, so the ink line is as thin as on everything else. */
 export const SIZE = 2;
-const SCARF = '#19b8d0';
 
 const REST = restJoints();
 const at = (/** @type {number[]} */ p) => /** @type {[number, number, number]} */ ([p[0] * SIZE, p[1] * SIZE, p[2] * SIZE]);
@@ -136,7 +136,8 @@ export function pipShapes(preset, extras = NO_EXTRAS) {
       },
       () => { head = headParts(d); },
       () => {
-        made[1] = merge([...head.inked.flatMap(([bone, list]) => list.map((g) => place(g, bone))), unpack(muzzle, true)]);
+        made[1] = merge(head.inked.flatMap(([bone, list]) => list.map((g) => place(g, bone))));
+        made[4] = merge([place(head.ball, 'head'), unpack(muzzle, true)]);
       },
       () => {
         made[3] = merge(head.plain.flatMap(([bone, list]) => list.map((g) => place(g, bone))));
@@ -146,9 +147,11 @@ export function pipShapes(preset, extras = NO_EXTRAS) {
     ],
     join() {
       // What gets an ink line comes first: all but the eyes, blush, nose, pupils, lids and mouth.
-      const order = [...made.slice(0, 3), ...made.slice(4), made[3]];
+      const order = [...made.slice(0, 3), ...made.slice(5), made[4], made[3]];
       const line = order.slice(0, -1).reduce((sum, { index }) => sum + index.count, 0);
       const geometry = mergeGeometries(order, false);
+      const all = geometry.index.count; const face = made[4].index.count + made[3].index.count;
+      geometry.addGroup(0, all - face, 0); geometry.addGroup(all - face, face, 1);
       for (const part of made) part.dispose();
       geometry.userData.line = line;
       return geometry;

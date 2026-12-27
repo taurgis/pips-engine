@@ -1,8 +1,8 @@
 /**
  * What the drawing test draws: one of each material of the engine (plain, scenery,
- * instanced, tinted, boned, tin, brass, each with its ink line) and Pip, at the
- * three qualities, with and without a shadow. A part of the engine that draws
- * something new adds its cells here.
+ * instanced, tinted, boned, tin, brass, each with its ink line) and Pip, whole and
+ * his face close, at the three qualities, with and without a shadow. A part of the
+ * engine that draws something new adds its cells here.
  *
  * Quality is how finely a shape is built and how large the shadow map is, as in
  * the games. The ink line and the shadow are tried at every quality, also where
@@ -124,6 +124,18 @@ function pip(quality, pose) {
   return [figure.group];
 }
 
+/** His head large and to the camera, so that what his skin paints on it is seen. */
+function face(quality, pose) {
+  const [group] = pip(quality, pose);
+  group.rotation.y = 0.36;
+  group.scale.setScalar(2);
+  group.updateMatrixWorld(true);
+  // Wherever the pose has taken his head, it goes to the middle of the picture.
+  const head = group.getObjectByName('head').getWorldPosition(new Vector3());
+  group.position.set(-head.x, 0.45 - head.y, -head.z);
+  return [group];
+}
+
 /**
  * @typedef {{ name: string, quality: string, shadow: boolean, build: () => import('three').Object3D[] }} Cell
  * @returns {Cell[]}
@@ -135,6 +147,8 @@ export function cells() {
       const add = (what, build) => out.push({ name: `${quality} ${what}${shadow ? ' shadow' : ''}`, quality, shadow, build });
       for (const [what, build] of Object.entries(MATERIALS)) add(what, () => build(quality));
       for (const pose of quality === 'balanced' ? POSES : ['idle', 'cheer']) add(`pip ${pose}`, () => pip(quality, pose));
+      // At rest, glad and yawning: open eyes, the arches and the shut strokes.
+      if (!shadow) for (const pose of ['idle', 'wave', 'tired']) add(`face ${pose}`, () => face(quality, pose));
     }
   }
   return out;
