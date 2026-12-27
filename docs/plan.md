@@ -154,7 +154,7 @@ What the moves have to leave room for, each at its old value, so that no pixel c
   A quality preset holds a sharpness factor, 1 for now (IM4). `plainMaterial` gives one material for each kind of mesh, and the toon light no longer replaces `RE_IndirectSpecular`, or Three.js 0.188 breaks it (EN2). `finish` on a material, with Wind-Ups' tin and brass (IM7). `warm` can be told what comes first and can go on after Play (IM2). The number of
   lights is constant. Burrow gets `watch-shaders`, which it lacks.
 - **B2:** Burrow draws its big background last instead of first. The picture must stay the same; look at everything see-through.
-- **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6.
+- **A1:** easing sums in one version, but equal to what each game has. Fixed steps for the springs change the leap, so they wait for IM6. _IM6 is built (0.12.0): a game asks for it with `steady: true`._
   A part keeps its drawing beside its triangles, faces are numbers in the pose, and there is one place after the pose where springs can be laid over it ([`animals.md`](animals.md)).
 
 IM1 can start now, beside anything: it touches no game. After L1 come IM2, IM3 and IM5, three versions of the engine and one roll-out, so that a game gets one pull request and not three. **IM4 is next**, before anything that makes the picture heavier. IM7 and IM8 follow: the owner chose them on 2026-12-26.

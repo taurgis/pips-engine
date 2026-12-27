@@ -16,8 +16,9 @@ export function createMoves(figure: ReturnType<typeof import("./figure.js").crea
     readonly moving: boolean;
     setCalm(next: boolean): void;
     setGuard(next: Guard | null): void;
-    /** After his mood has moved in this frame. @param {number} dt @param {number} held seconds in his pose */
-    update(dt: number, held: number): void;
+    /** After his mood has moved in this frame. @param {number} dt @param {number} held seconds in his pose
+     *  @param {boolean} [draw] whether a picture follows; without one the figure is left as it is */
+    update(dt: number, held: number, draw?: boolean): void;
 };
 export type Sheet = import("./sheet.js").Sheet;
 export type Guard = import("./mood.js").Guard;

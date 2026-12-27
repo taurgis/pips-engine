@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.12.0
+
+**Looks, only where a game asks for it.** Nothing is different until a game gives `steady: true` to `createPip` (IM6, [`docs/progress/IM6.md`](docs/progress/IM6.md), and [`docs/how-to.md`](docs/how-to.md), "A game lets Pip move the same everywhere").
+
+- With `steady`, Pip moves in steps of 1/120 s whatever the picture rate: a leap, a wave and a wait are the same at 30, 60 and 120 pictures a second. That is the movement a screen of 120 pictures a second shows today.
+- At a rate that does not divide into the steps, such as 37, he is at most one step early or late.
+
 ## 0.11.0
 
 No look changes. The first part of the shared animals (A1, [`docs/progress/A1.md`](docs/progress/A1.md)); a game takes it as [`docs/how-to.md`](docs/how-to.md) says.
@@ -10,6 +17,8 @@ No look changes. The first part of the shared animals (A1, [`docs/progress/A1.md
 - `creatures/motion.js`, `gait.js`, `four-legs.js`, `shapes.js`: easing sums, feet that stay where they stand, legs with a paw of their own, banded bodies, eyes and limbs.
 - A shape of `look/geo.js` keeps what it was made from in `userData.made`. Nothing is drawn from it.
 - `npm run compare` draws the guests of the games that have them.
+
+Commit `acab76e270ac50a78de79eb8fd6d38fe0be3ee2d`.
 
 ## 0.10.0
 

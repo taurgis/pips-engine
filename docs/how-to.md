@@ -206,6 +206,15 @@ On a device that cannot reach the pace of its screen, 30 even pictures a second 
 
 With `'auto'` and the quality on "auto", two seconds of moving pictures are judged at a time. At 60: a little short gives ×0.89 and then ×0.79 of the pixels, more than that gives full sharpness and a steady 30. At 30, a mean over 36 ms gives ×0.89, ×0.79, ×0.63 and only then "saver". Softer or sharper is taken on at a picture at rest or when a level loads, and nothing is judged until then. A step up comes at a level load; one that does not hold is taken back and no other is tried. A quality that a grown-up chose stays as it is.
 
+## A game lets Pip move the same everywhere
+Without it Pip takes one step a picture, so his leap, his wag and the step of a paw differ between a slow device and a fast one (IM6). A game asks for this; without it nothing changes. It changes the movement: the owner sees it first.
+
+1. `createPip({ steady: true, ... })`, for every Pip of the game. He then moves in steps of 1/120 s, as many as the time since the last picture asks for, and is drawn once.
+2. Nothing else. `update(dt)` is called as before, at any rate.
+3. A game's test that counts on one step a picture (`update` once with a long `dt`, then a look at him) may see him a step early or late.
+
+On a way (`travel`) the game still places him once a picture, so a small difference between rates stays there. A picture at 30 costs about 0.15 ms more on the machine that built it; it was not measured on an iPad.
+
 ## A game puts buttons over its board
 A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui/board-buttons/` lays a real, named button over every place that can be tapped. Nobody sees them and a finger goes through them.
 
