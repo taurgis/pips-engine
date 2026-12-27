@@ -8,21 +8,24 @@ export class MusicEngine {
      *   now?: () => number,
      *   dress?: (theme: any) => any,
      *   instruments?: Readonly<Record<string, import('./instruments.js').Instrument>>,
+     *   beside?: (theme: any) => any[],
      * }} options `themes` each under its own `id`, with a `menu` among them; `now` (ms) measures the
      *   building; `dress` gives the theme as it is played now, the same object for as
      *   long as nothing about it changes (a change starts at the next bar line);
-     *   `instruments` that a theme may name besides those of instruments.js
+     *   `instruments` that a theme may name besides those of instruments.js; `beside`
+     *   the themes whose built notes are held together with those of the one given
      */
     constructor(ctx: any, graph: {
         music: AudioNode;
         musicIn?: AudioNode;
         reverbSend?: GainNode;
-    }, { themes, seed, now, dress, instruments }: {
+    }, { themes, seed, now, dress, instruments, beside }: {
         themes: Readonly<Record<string, any>>;
         seed?: number;
         now?: () => number;
         dress?: (theme: any) => any;
         instruments?: Readonly<Record<string, import("./instruments.js").Instrument>>;
+        beside?: (theme: any) => any[];
     });
     ctx: any;
     graph: {
@@ -33,11 +36,12 @@ export class MusicEngine {
     themes: Readonly<Record<string, any>>;
     dress: (theme: any) => any;
     instruments: Readonly<Record<string, import("./instruments.js").Instrument>>;
+    beside: (theme: any) => any[];
     seed: number;
     rng: () => number;
     budget: VoiceBudget;
     bank: {
-        use(theme: any): void;
+        use(theme: any, beside?: any[]): void;
         work(budgetMs?: number): void;
         buildAll(): void;
         readonly pending: boolean;
@@ -95,6 +99,8 @@ export class MusicEngine {
     levelOf(_layer: any): number;
     /** The bar of the tune on which a song that takes over begins: the first one. */
     startBar(_theme: any, _step: any): number;
+    /** Called on every step of the song that plays, after its bar is written and before its notes are put down. */
+    everyStep(_theme: any, _songStep: any, _time: any): void;
     _startSong(themeId: any, step: any, time: any): void;
     _pruneRetired(): void;
     /** Called by the sequencer for every 16th-note step, `time` is on the audio clock. */

@@ -69,7 +69,8 @@ export function notesFor(theme, own = {}) {
  */
 export function createBank(ctx, { now = () => globalThis.performance.now(), instruments: own = {} } = {}) {
   const buffers = new Map(); // key -> { buffer, loop }
-  const missing = new Map(); // group -> notes still to build
+  const missing = new Map(); // group -> notes of the theme that plays still to build
+  let mine = new Set(); // the keys of that theme
   let queue = [];
   let current = null; // { key, note, job }
 
@@ -77,20 +78,26 @@ export function createBank(ctx, { now = () => globalThis.performance.now(), inst
     const buffer = ctx.createBuffer(1, job.data.length, job.sampleRate);
     buffer.getChannelData(0).set(job.data);
     buffers.set(key, { buffer, loop: job.loop });
-    missing.set(note.group, missing.get(note.group) - 1);
+    if (mine.has(key)) missing.set(note.group, missing.get(note.group) - 1);
   }
 
   const bank = {
-    /** Keep what `theme` needs, drop the rest, and line up what is not built yet. */
-    use(theme) {
+    /**
+     * Keep what `theme` needs, drop the rest, and line up what is not built yet.
+     * The notes of the themes `beside` it are held too and built after its own, for
+     * a game whose player goes to and fro between them.
+     */
+    use(theme, beside = []) {
       const wanted = notesFor(theme, own);
+      mine = new Set(wanted.keys());
+      for (const other of beside) for (const [key, note] of notesFor(other, own)) if (!wanted.has(key)) wanted.set(key, note);
       for (const key of buffers.keys()) if (!wanted.has(key)) buffers.delete(key);
       if (current && !wanted.has(current.key)) current = null;
       missing.clear();
       queue = [];
       for (const [key, note] of wanted) {
         const have = buffers.has(key);
-        missing.set(note.group, (missing.get(note.group) || 0) + (have ? 0 : 1));
+        if (mine.has(key)) missing.set(note.group, (missing.get(note.group) || 0) + (have ? 0 : 1));
         if (!have && current?.key !== key) queue.push([key, note]);
       }
     },

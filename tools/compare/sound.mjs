@@ -5,6 +5,10 @@
  * node_modules. The old one is rendered twice, to know that the meter itself is
  * steady.
  *
+ * A game with more to hear than the script knows says it in its own
+ * `tools/compare-sound.js`, which exports `more({ audio, then, speechBus })`. The
+ * one of the new checkout, or else of the old one, is played to both.
+ *
  * Run: npm run compare:sound -- <old checkout> <new checkout>
  */
 import { existsSync } from 'node:fs';
@@ -13,13 +17,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { resultOf } from './page.mjs';
 
-function heardIn(browser, dir) {
+function heardIn(browser, dir, also) {
   // The speech bus is one of its kind: the page has to use the one the game's sound listens to.
   const bus = existsSync(join(dir, 'src/audio/speech-bus.js')) ? '/src/audio/speech-bus.js' : 'pips-engine/audio/speech-bus.js';
   const entry = "import { createAudio } from '/src/audio/index.js';\nimport { SOUND_NAMES } from '/src/audio/effects.js';\n"
     + `import { THEMES, themeForScene } from '/src/audio/music/themes.js';\nimport { speechBus } from '${bus}';\n`
-    + "import { listen } from '/engine-sound-probe.js';\nlisten({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechBus });\n";
-  return resultOf(browser, dir, { entry, copy: 'sound-probe.js', result: 'heard' });
+    + (also ? "import { more } from '/engine-also.js';\n" : 'const more = null;\n')
+    + "import { listen } from '/engine-sound-probe.js';\nlisten({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechBus, more });\n";
+  return resultOf(browser, dir, { entry, copy: 'sound-probe.js', result: 'heard', also });
 }
 
 /**
@@ -44,13 +49,14 @@ function differences(a, b) {
 }
 
 export async function compareSound(oldDir, newDir) {
+  const also = [newDir, oldDir].map((dir) => resolve(dir, 'tools/compare-sound.js')).find((file) => existsSync(file)) ?? null;
   const browser = await chromium.launch();
   try {
-    const before = await heardIn(browser, resolve(oldDir));
-    const again = await heardIn(browser, resolve(oldDir));
+    const before = await heardIn(browser, resolve(oldDir), also);
+    const again = await heardIn(browser, resolve(oldDir), also);
     const noise = differences(before, again);
     if (noise.seconds.length) throw new Error(`the meter is not steady: two renders of the old one differ by ${noise.most}`);
-    const after = await heardIn(browser, resolve(newDir));
+    const after = await heardIn(browser, resolve(newDir), also);
     const loud = before.takes.filter((take) => take.rms > 0.001).length;
     if (loud < before.takes.length / 2) throw new Error(`only ${loud} of ${before.takes.length} seconds sound: nothing to compare`);
     const { seconds: differ, most } = differences(before, after);

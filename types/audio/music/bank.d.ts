@@ -9,8 +9,12 @@ export function createBank(ctx: any, { now, instruments: own }?: {
     now?: () => number;
     instruments?: Readonly<Record<string, import("./instruments.js").Instrument>>;
 }): {
-    /** Keep what `theme` needs, drop the rest, and line up what is not built yet. */
-    use(theme: any): void;
+    /**
+     * Keep what `theme` needs, drop the rest, and line up what is not built yet.
+     * The notes of the themes `beside` it are held too and built after its own, for
+     * a game whose player goes to and fro between them.
+     */
+    use(theme: any, beside?: any[]): void;
     /** Some work on one note: at most one note is finished per call. */
     work(budgetMs?: number): void;
     /** Everything at once, for tools and tests. */

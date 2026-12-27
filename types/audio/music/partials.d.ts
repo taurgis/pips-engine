@@ -1,5 +1,5 @@
-/** How much louder or softer the body makes a partial of `hz`. */
-export function bodyGain(name: any, hz: any): number;
+/** How much louder or softer the body makes a partial of `hz`. @param {Body} body @param {number} hz */
+export function bodyGain(body: Body, hz: number): number;
 /**
  * A decaying partial, made with a turning pointer: two multiplications a sample.
  * `t60` is the time in which it falls 60 dB, `rise` the time it takes to speak. `after` is
@@ -35,4 +35,20 @@ export function blown(out: any, sr: any, pitch: any, amps: any, { attack, vibrat
 }): void;
 /** Samples in one wave of a table. */
 export const TABLE: 2048;
-export function thump(name: any, level: any): any;
+export function thump(body: Body, level: number): any;
+/**
+ * A body by name, or a game's own: `[Hz, how narrow, dB]` as above.
+ */
+export type Body = keyof typeof BODIES | ReadonlyArray<ReadonlyArray<number>>;
+/**
+ * The bodies: `[Hz, how narrow, dB]` for every place where the wood sings along or, below
+ * zero, swallows sound. They stay where they are while the string goes up and down, so
+ * no two notes have the same colour. The figures are round ones in the range that is
+ * measured on such instruments, not one instrument's.
+ */
+declare const BODIES: Readonly<{
+    violin: number[][];
+    bass: number[][];
+    board: number[][];
+}>;
+export {};

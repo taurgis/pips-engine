@@ -8,9 +8,10 @@
 // the live voice of voices.js plays it, so the first tap never waits.
 //
 // The themes are the game's own, and so is what it wants to do differently: an
-// instrument more (`instruments`), a theme dressed up (`dress`), and, in a class
-// that extends this one, how loud a layer is (`levelOf`) and on which bar a new
-// song begins (`startBar`).
+// instrument more (`instruments`), a theme dressed up (`dress`), notes held beside
+// those of the theme that plays (`beside`), and, in a class that extends this one,
+// how loud a layer is (`levelOf`), on which bar a new song begins (`startBar`) and
+// what goes on beside the song (`everyStep`).
 
 import { composeBar, stepsPerBar } from './composer.js';
 import { madeSwell, madeTouch } from './generate.js';
@@ -71,17 +72,20 @@ export class MusicEngine {
    *   now?: () => number,
    *   dress?: (theme: any) => any,
    *   instruments?: Readonly<Record<string, import('./instruments.js').Instrument>>,
+   *   beside?: (theme: any) => any[],
    * }} options `themes` each under its own `id`, with a `menu` among them; `now` (ms) measures the
    *   building; `dress` gives the theme as it is played now, the same object for as
    *   long as nothing about it changes (a change starts at the next bar line);
-   *   `instruments` that a theme may name besides those of instruments.js
+   *   `instruments` that a theme may name besides those of instruments.js; `beside`
+   *   the themes whose built notes are held together with those of the one given
    */
-  constructor(ctx, graph, { themes, seed = 1, now, dress = (theme) => theme, instruments = {} }) {
+  constructor(ctx, graph, { themes, seed = 1, now, dress = (theme) => theme, instruments = {}, beside = () => [] }) {
     this.ctx = ctx;
     this.graph = graph;
     this.themes = themes;
     this.dress = dress;
     this.instruments = instruments;
+    this.beside = beside;
     this.seed = seed >>> 0;
     this.rng = mulberry32(hashSeed(this.seed, 'engine'));
     this.budget = new VoiceBudget(VOICE_CAP, 3);
@@ -128,7 +132,8 @@ export class MusicEngine {
 
   /** All notes of a theme at once, for tools and tests that do not run in real time. */
   prepare(themeId = this.themeId || 'menu') {
-    this.bank.use(this.dress(this.themes[themeId]));
+    const theme = this.dress(this.themes[themeId]);
+    this.bank.use(theme, this.beside(theme));
     this.bank.buildAll();
   }
 
@@ -141,6 +146,9 @@ export class MusicEngine {
   startBar(_theme, _step) {
     return 0;
   }
+
+  /** Called on every step of the song that plays, after its bar is written and before its notes are put down. */
+  everyStep(_theme, _songStep, _time) {}
 
   _startSong(themeId, step, time) {
     const ctx = this.ctx;
@@ -163,7 +171,7 @@ export class MusicEngine {
     live.connect(bus);
     this.song = { theme, seed, startStep, bus, live, planCache: new Map(), seats: new Map(), sides: 0 };
     this.budget.cap = theme.song ? VOICE_CAP : MADE_VOICE_CAP;
-    this.bank.use(theme);
+    this.bank.use(theme, this.beside(theme));
     this.bar = null;
   }
 
@@ -202,6 +210,7 @@ export class MusicEngine {
       this.bar = composeBar(theme, song.seed, songStep / stepsPerBar(theme), song.planCache);
       if (this.retired.length) this._pruneRetired();
     }
+    this.everyStep(theme, songStep, time);
     const events = this.bar.byStep[stepInBar];
     if (!events.length) return;
     const stepSeconds = stepSecondsFor(theme.bpm);
