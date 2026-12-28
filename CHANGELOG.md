@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.15.0
+
+No look changes: nothing is different in a game until it takes the walk. The map as a walk through the real places (R6, LK2, [`docs/progress/R6.md`](docs/progress/R6.md), [`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places").
+
+- `ui/walk/walk.css`: each stretch of a game's map wears the picture of its place, as a hill before the next, full width, with sky over the last one.
+- `npm run map`: takes those pictures and one of Pip with the game's own code (`tools/map-scenes.js`), and writes the style sheet that goes with them.
+
 ## 0.14.1
 
 No look changes. **Take this and not 0.14.0 for the shared screens:** in a build, 0.14.0 lost what a game imports only for its effect, so the notices for a lost or refused picture showed their keys, the focus ring did not show and the heading face was not asked for early. A game's own test page without `toggleAttribute` can open the settings, and `npm run compare:screens` hides every drawn picture, not only the board's: a second canvas behind a dialog made screens differ on their own.

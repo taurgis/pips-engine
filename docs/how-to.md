@@ -12,6 +12,7 @@
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
+| The map as a walk through the places: its pictures and its style sheet | `src/ui/walk/`, `tools/map/` | `tests/tooling/map.test.js`; in a game, on a phone and a tablet |
 | How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/`, `src/platform/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
@@ -244,6 +245,31 @@ Without it Pip takes one step a picture, so his leap, his wag and the step of a 
 4. A game's test that counts on one step a picture (`update` once with a long `dt`, then a look at him) may see him a step early or late.
 
 On a way (`travel`) the game still places him once a picture, so a small difference between rates stays there. A picture at 30 costs about 0.15 ms more on the machine that built it; it was not measured on an iPad.
+
+## A game's map walks through its places
+The stretches of the map wear the game's own places, one picture each without its sky, laid over each other like hills, and Pip sits beside the stop where the child is, drawn from the figure itself (LK2, R6). Nothing is drawn anew while the map is open. The path, the stops and the screen stay the game's. It changes the look: pictures to the owner first.
+
+1. `tools/map-scenes.js` in the game says what to draw, with the game's own code:
+
+| Export | What it gives |
+| --- | --- |
+| `map` | `{ folder, places }`: where the pictures go, under `src/`, and the names of the places |
+| `place(name, canvas)` | `{ renderer, scene, camera, sky, behind }`: a level of that place as it stands on a tablet, with only the land left visible. `sky` is the colour over the last hills, `behind` the one low down, which is seen between trunks and peaks. Draw the level once with everything before hiding, so that its light is set, and take the mist of a board off (`engine.setPlace(null)`) |
+| `pip(canvas)` | `{ renderer, scene, camera }`: Pip alone, as he waits |
+
+2. `npm run map -- <game checkout>`, in the engine. It writes one WebP for each place, `pip.webp` and `places.css` into the folder, and fails when together they pass 300 KB. Look at the pictures. Run it again when a place or Pip changes, and commit what it made.
+3. The map imports `pips-engine/ui/walk/walk.css`, then the game's `places.css`, then its own style sheet, and says which element is which:
+
+| Class | Element |
+| --- | --- |
+| `walk-field` | what scrolls, as wide as the screen |
+| `walk-way` | the stretches in it, a column from the bottom up (`flex-direction: column-reverse`) |
+| `walk-place walk-at--<place>` | one stretch, ten at most |
+| `walk-over` | each row of path and stops: above the pictures |
+| `walk-pip` | an element with a size; its picture stands on its floor |
+
+The game takes its own hills, plants and grass of the map out, keeps the header's room when the field reaches the edges, and may set `--walk-lift` (how far a place reaches into the one above it) and `--walk-room` (the sky over the last one). A screen of one place is one `walk-place` in a `walk-way`: it gets the same sky and hills.
+4. The pictures are kept offline: add `webp` to `globPatterns` of the service worker.
 
 ## A game puts buttons over its board
 A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui/board-buttons/` lays a real, named button over every place that can be tapped. Nobody sees them and a finger goes through them.
