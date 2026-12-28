@@ -44,17 +44,25 @@ function heap() {
 }
 
 const zero = () => new Float64Array(10);
-function addPlane(q, [a, b, c], d, w) {
+/** @param {Float64Array} q @param {number[]} normal @param {number} d @param {number} w */
+function addPlane(q, normal, d, w) {
+  const [a, b, c] = normal;
   [a * a, a * b, a * c, a * d, b * b, b * c, b * d, c * c, c * d, d * d].forEach((v, i) => { q[i] += v * w; });
 }
-const error = (q, [x, y, z]) => q[0] * x * x + 2 * q[1] * x * y + 2 * q[2] * x * z + 2 * q[3] * x
-  + q[4] * y * y + 2 * q[5] * y * z + 2 * q[6] * y + q[7] * z * z + 2 * q[8] * z + q[9];
+/** @param {Float64Array} q @param {number[]} point */
+function error(q, point) {
+  const [x, y, z] = point;
+  return q[0] * x * x + 2 * q[1] * x * y + 2 * q[2] * x * z + 2 * q[3] * x
+    + q[4] * y * y + 2 * q[5] * y * z + 2 * q[6] * y + q[7] * z * z + 2 * q[8] * z + q[9];
+}
 
 /**
  * @param {{ points: number[][], faces: number[][], colours: number[][], weights: Map<number, number>[] }} mesh
  * @param {number} most triangles to keep
+ * @param {number} [hues] how much a change of colour counts
+ * @param {(corners: number[][]) => boolean} [keeps] whether a triangle may be made
  */
-export function simplify({ points, faces, colours, weights }, most) {
+export function simplify({ points, faces, colours, weights }, most, hues = COLOUR, keeps = () => true) {
   const quadrics = points.map(zero);
   const around = points.map(() => new Set());
   faces.forEach((face, f) => {
@@ -74,10 +82,15 @@ export function simplify({ points, faces, colours, weights }, most) {
   function offer(a, b) {
     const q = quadrics[a].map((v, i) => v + quadrics[b][i]);
     const mid = points[a].map((v, i) => (v + points[b][i]) / 2);
-    const [at, cost] = [points[a], points[b], mid].map((p) => [p, error(q, p)]).sort((x, y) => x[1] - y[1])[0];
+    let at = mid;
+    let cost = error(q, mid);
+    for (const p of [points[b], points[a]]) {
+      const e = error(q, p);
+      if (e <= cost) [at, cost] = [p, e];
+    }
     const hue = colours[a].reduce((sum, v, i) => sum + (v - colours[b][i]) ** 2, 0);
     const long = dot(sub(points[a], points[b]), sub(points[a], points[b]));
-    queue.push({ a, b, at: [...at], cost: cost + COLOUR * long * (0.02 + hue), va: version[a], vb: version[b] });
+    queue.push({ a, b, at: [...at], cost: cost + hues * long * (0.02 + hue), va: version[a], vb: version[b] });
   }
   points.forEach((_, i) => { for (const j of near(i)) if (i < j) offer(i, j); });
 
@@ -96,7 +109,7 @@ export function simplify({ points, faces, colours, weights }, most) {
       const next = face.map((j) => (j === i ? at : points[j]));
       const n0 = cross(sub(old[1], old[0]), sub(old[2], old[0]));
       const n1 = cross(sub(next[1], next[0]), sub(next[2], next[0]));
-      return dot(n0, n1) <= 0.2 * Math.hypot(...n0) * Math.hypot(...n1);
+      return dot(n0, n1) <= 0.2 * Math.hypot(...n0) * Math.hypot(...n1) || !keeps(next);
     }));
     if (flips) continue;
     for (const f of [...around[b]]) {

@@ -46,9 +46,9 @@ import {
   Bone, Group, Matrix4, Skeleton, SkinnedMesh,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { merge } from '../look/geo.js';
 import { actorInk, plainMaterial } from '../look/materials.js';
-import { toJoint } from './animal-parts.js';
+import { further, PIECES, shapesOf } from './animal-shapes.js';
+import { createLoose } from './loose.js';
 import { ease } from './motion.js';
 import { FEET, WRAPS } from './quad-pose.js';
 
@@ -127,75 +127,6 @@ function wearing(kind, extras) {
   };
 }
 
-/** One animal of each kind at each quality, made once for the whole visit. @type {Map<string, any>} */
-const shapes = new Map();
-
-/** The shapes in two lots with about as many corners each, in their order. */
-function halves(/** @type {import('three').BufferGeometry[]} */ list) {
-  const corners = (/** @type {import('three').BufferGeometry} */ shape) => shape.attributes.position.count;
-  const all = list.reduce((sum, shape) => sum + corners(shape), 0);
-  let [n, sum] = [0, 0];
-  while (n < list.length - 1 && sum < all / 2) sum += corners(list[n++]);
-  return [list.slice(0, n), list.slice(n)];
-}
-
-/**
- * Both shapes of a kind: everything, and what gets an ink line. Their vertices
- * name the joints of one animal. Made a piece at a time (each list of its parts,
- * the one shape in two halves, the other), so that no step of loading a level is
- * long.
- * @param {Kind} kind @param {Preset} preset
- */
-function* making(kind, preset) {
-  const names = kind.joints.map(([name]) => name);
-  const own = ({ joint, shape, line }) => {
-    const index = names.indexOf(joint);
-    if (index < 0) throw new Error(`${kind.name} has no joint ${joint}`);
-    return { shape: toJoint(shape.index ? shape : shape.setIndex([...Array(shape.attributes.position.count).keys()]), index), line };
-  };
-  const made = kind.parts(preset);
-  const list = [];
-  for (const some of Array.isArray(made) ? [made] : made) {
-    list.push(...some.map(own));
-    yield;
-  }
-  const lined = list.filter((each) => each.line).map((each) => each.shape.clone());
-  const [some, rest] = halves(list.map((each) => each.shape));
-  const first = merge(some);
-  yield;
-  const second = merge(rest);
-  // Their ink lines are worked out already: joining the two halves is quick.
-  const solid = mergeGeometries([first, second]);
-  first.dispose();
-  second.dispose();
-  yield;
-  shapes.set(`${preset} ${kind.name}`, { solid, line: merge(lined) });
-}
-
-/** What is half made. @type {Map<string, Generator>} */
-const begun = new Map();
-
-/** The next piece of a kind's shapes, if they are not there yet. */
-function further(/** @type {Kind} */ kind, /** @type {Preset} */ preset) {
-  const key = `${preset} ${kind.name}`;
-  if (shapes.has(key)) return;
-  const work = begun.get(key) ?? making(kind, preset);
-  begun.set(key, work);
-  work.next();
-  if (shapes.has(key)) begun.delete(key);
-}
-
-/** @param {Kind} kind @param {Preset} preset */
-function shapesOf(kind, preset) {
-  const key = `${preset} ${kind.name}`;
-  while (!shapes.has(key)) further(kind, preset);
-  return shapes.get(key);
-}
-
-/** Steps a kind: up to three lists of parts and one for what it wears, two halves of one shape, and the
- *  other. One that is not needed does nothing. */
-const PIECES = 7;
-
 /** The shapes of a level's animals, made ahead: run the steps one at a time.
  *  @param {Preset} preset @param {readonly (Entry|null)[]} entries @returns {(() => void)[]} */
 export const animalSteps = (preset, entries) => entries
@@ -209,7 +140,8 @@ export const animalSteps = (preset, entries) => entries
 function copy(geometry, first, thin = 1) {
   const own = geometry.clone();
   const joints = own.getAttribute('skinIndex').array;
-  for (let i = 0; i < joints.length; i += 4) joints[i] += first;
+  const weights = own.getAttribute('skinWeight').array;
+  for (let i = 0; i < joints.length; i += 1) if (i % 4 === 0 || weights[i] > 0) joints[i] += first;
   const out = own.getAttribute('inkNormal');
   if (thin !== 1) for (let i = 0; i < out.array.length; i += 1) out.array[i] *= thin;
   return own.translate(0, -AWAY, 0);
@@ -240,6 +172,8 @@ const round = (a) => Math.atan2(Math.sin(a), Math.cos(a));
  * Everybody of a level. `entries[id]` is who `set(id, pose)` moves; an empty one
  * (a game's own figure) keeps its number free. Nobody is seen before it has a
  * place.
+ * In a pose with `loose` above 0, ears, tails, heads and bellies follow on
+ * springs (loose.js), by that share of the most each may swing.
  * @param {readonly (Entry|null|undefined)[]} entries
  * @param {{ preset?: Preset }} [options]
  */
@@ -280,6 +214,12 @@ export function createAnimals(entries, { preset = 'balanced' } = {}) {
       tread: 0,
       step: 0,
       turned: 0,
+      /** Its springs, from the first pose that asks for them. @type {ReturnType<typeof createLoose>|null} */
+      loose: null,
+      /** The numbers with the springs over them. @type {Record<string, number>} */
+      swung: {},
+      /** Seconds since the springs last moved. */
+      since: 0,
     });
   }
 
@@ -332,7 +272,19 @@ export function createAnimals(entries, { preset = 'balanced' } = {}) {
       const wave = Math.sin(p.step);
       for (const [i, foot] of FEET.entries()) shown[`${foot}y`] += Math.max(0, i === 0 || i === 3 ? wave : -wave) * 0.045 * p.tread;
     }
-    kind.bend(p.rig, shown);
+    let numbers = shown;
+    if (pose.loose > 0) p.loose ??= createLoose();
+    if (p.loose) {
+      if (calm) p.loose.rest();
+      else if (p.since > 0) {
+        p.loose.step(shown, {
+          x: pose.x, y: pose.y + ((shown.ry ?? 0) + (shown.bob ?? 0)) * p.size, z: pose.z, turn: pose.turn,
+        }, p.since);
+      }
+      p.since = 0;
+      numbers = p.loose.lay(shown, p.swung, pose.loose ?? 0);
+    }
+    kind.bend(p.rig, numbers);
     const root = p.rig.root.bone;
     root.position.set(pose.x, pose.y, pose.z);
     root.rotation.set(pose.tilt?.[0] ?? 0, pose.turn, pose.tilt?.[1] ?? 0, 'YXZ');
@@ -356,6 +308,7 @@ export function createAnimals(entries, { preset = 'balanced' } = {}) {
       if (!p) return;
       if (!pose) {
         p.pose = null;
+        p.loose?.rest();
         p.rig.root.bone.scale.setScalar(0);
         return;
       }
@@ -377,6 +330,7 @@ export function createAnimals(entries, { preset = 'balanced' } = {}) {
         const treads = pose.how === 'stand' && turned > TREADS;
         p.tread += ((treads ? 1 : 0) - p.tread) * Math.min(1, dt * 12);
         p.step += dt * 16;
+        p.since = dt;
         apply(p);
       }
     },

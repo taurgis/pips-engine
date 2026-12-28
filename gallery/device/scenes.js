@@ -4,6 +4,10 @@
  * The light is that of the games.
  */
 import { DirectionalLight, Group, HemisphereLight, Mesh, PerspectiveCamera, PlaneGeometry, Scene, Color } from 'three';
+import { createAnimals } from '../../src/creatures/animals.js';
+import { hedgehog } from '../../src/creatures/animals/hedgehog.js';
+import hedgehogSkin from '../../src/creatures/animals/hedgehog-skin.js';
+import { skinned } from '../../src/creatures/skin.js';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, cyl, DETAIL, merge, paint, ring, soft } from '../../src/look/geo.js';
 import { actorInk, plainMaterial } from '../../src/look/materials.js';
@@ -38,6 +42,18 @@ function floorGeometry(width, depth, colour) {
   return paint(geometry, (x, _y, z, _nx, _ny, _nz, out) => {
     out.copy(base).multiplyScalar(1 + 0.08 * Math.sin(x * 2.1) * Math.sin(z * 1.7));
   });
+}
+
+/** Four of an animal, two by two and close by. */
+function four(kind) {
+  const animals = createAnimals(Array.from({ length: 4 }, () => ({ kind, size: 2.4 })));
+  for (let id = 0; id < 4; id += 1) {
+    animals.set(id, {
+      x: (id % 2) * 1.6 - 0.8, y: 0, z: id < 2 ? 1.6 : 3.8, turn: id % 2 ? -0.4 : 0.4, how: 'stand', k: 0,
+    });
+  }
+  animals.update(0.02, true);
+  return animals;
 }
 
 export function createStage() {
@@ -107,6 +123,9 @@ export function createStage() {
   }
   scene.add(toys, mirrors);
 
+  const herds = { stacked: four(hedgehog), skinned: four(skinned(hedgehog, hedgehogSkin)) };
+  for (const herd of Object.values(herds)) scene.add(herd.object);
+
   const water = new Mesh(floorGeometry(7, 7, '#4c9fc4'), plainMaterial);
   water.position.y = 0.01;
   water.renderOrder = -2;
@@ -152,6 +171,7 @@ export function createStage() {
       pip.group.visible = busy || show === 'pip';
       toys.visible = busy;
       water.visible = show === 'water' || show === 'mirror';
+      for (const [name, herd] of Object.entries(herds)) herd.object.visible = show === name;
       mirrors.visible = show === 'mirror';
       sun.castShadow = shadows;
       fill.visible = detail !== 'saver';
@@ -166,6 +186,10 @@ export function createStage() {
     },
     dispose() {
       pip.dispose();
+      for (const herd of Object.values(herds)) {
+        scene.remove(herd.object);
+        herd.dispose();
+      }
       scene.traverse((part) => {
         if (part instanceof Mesh) part.geometry.dispose();
       });

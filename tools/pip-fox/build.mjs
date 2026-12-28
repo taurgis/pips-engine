@@ -7,15 +7,15 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BONES, HEAD_CENTRE, HEAD_SCALE } from '../../src/fox/rig.js';
-import { surface } from './field.mjs';
+import { surface } from '../../src/skin/field.js';
 import { muzzle, MUZZLE_BOX, muzzleColour } from './muzzle.mjs';
-import { simplify } from './simplify.mjs';
+import { simplify } from '../../src/skin/simplify.js';
 import { BOX, carriers, colour, inked, ramp, skin } from './shapes.mjs';
 
 /** Triangles of his skin and of his muzzle, per quality. */
 export const SIZES = { high: [5600, 700], balanced: [3200, 360], saver: [700, 70] };
 /** What the numbers are made from. */
-export const SOURCES = ['build.mjs', 'field.mjs', 'muzzle.mjs', 'shapes.mjs', 'simplify.mjs', '../../src/fox/rig.js'];
+export const SOURCES = ['build.mjs', '../../src/skin/field.js', 'muzzle.mjs', 'shapes.mjs', '../../src/skin/simplify.js', '../../src/fox/rig.js'];
 export const stamp = () => SOURCES.reduce((hash, name) => hash.update(readFileSync(new URL(name, import.meta.url))), createHash('sha256'))
   .digest('hex').slice(0, 16);
 

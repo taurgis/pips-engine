@@ -6,7 +6,7 @@
  */
 
 import { BONES, joint, ORIGIN, restJoints, SIDES, TAIL_R } from '../../src/fox/rig.js';
-import { cone, egg, join, smin } from './field.mjs';
+import { cone, egg, join, smin } from '../../src/skin/field.js';
 
 const J = restJoints();
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];

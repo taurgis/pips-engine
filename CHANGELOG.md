@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.18.0
+
+**Looks, only for a game that asks:** an animal of one piece (stacked as before on Battery saver), with eyes like Pip's, and ears and tails that sway on (AN2, AN3, [`docs/progress/R7.md`](docs/progress/R7.md), [`docs/how-to.md`](docs/how-to.md), "A game draws an animal of one piece"). A game that takes this version and changes nothing looks the same.
+
+- `creatures/skin.js`: `skinned(kind, data)`, `stampOf(kind)`. `skin/`: the maker of a skin and what reads it. `creatures/animals/hedgehog-skin.js`: the hedgehog's.
+- `creatures/loose.js`: springs for ears, tail, head and belly; `Pose` has `loose`; the balls of `quadBalls` take it into account.
+- The device page measures four animals close up, stacked and of one piece.
+- `tools/pip-fox/field.mjs` and `simplify.mjs` are now `src/skin/field.js` and `simplify.js`; Pip's numbers are the same.
+
 ## 0.17.0
 
 No look changes: nothing is different in a game until it takes the walk. The map as a walk through the real places (R6, LK2, [`docs/progress/R6.md`](docs/progress/R6.md), [`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places").
