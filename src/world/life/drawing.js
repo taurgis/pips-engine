@@ -30,12 +30,16 @@ export function turnAt(t, offset, period) {
 /**
  * @template P
  * @param {(marks: ReturnType<typeof sheet>) => P} make adds the pieces
+ * @param {object} [how]
+ * @param {number} [how.opacity] below 1: the drawing lets what is behind it through
  */
-export function drawing(make) {
+export function drawing(make, { opacity = 1 } = {}) {
   const marks = sheet();
   const parts = make(marks);
   const geometry = marks.build();
-  const material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  const material = new MeshBasicMaterial({
+    vertexColors: true, side: DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1,
+  });
   const mesh = new Mesh(geometry, material);
   // Its corners move: a sphere round them would be out of date.
   mesh.frustumCulled = false;
@@ -54,5 +58,27 @@ export function drawing(make) {
       geometry.dispose();
       material.dispose();
     },
+  };
+}
+
+/**
+ * A drawing whose whole picture follows from the time.
+ * @param {ReturnType<typeof drawing>} drawn
+ * @param {(t: number, calm: boolean) => void} paint draws it at `t` seconds, at rest in calm motion
+ * @returns {LifeThing}
+ */
+export function moving(drawn, paint) {
+  let shown = '';
+  return {
+    object: drawn.mesh,
+    update(t, calm = false) {
+      const stamp = calm ? 'calm' : String(t);
+      if (stamp === shown) return false;
+      shown = stamp;
+      paint(calm ? 0 : t, calm);
+      drawn.done();
+      return true;
+    },
+    dispose: drawn.dispose,
   };
 }
