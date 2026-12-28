@@ -22,6 +22,8 @@ export const SIZES = [{ width: 375, height: 667 }, { width: 1024, height: 768 }]
  * selector that is there once it has, such as `.home[hidden]`.
  */
 export const SCREENS = { start: null, map: 'map', settings: 'settings', play: 'play' };
+// Not 4190: browsers refuse a list of ports, and that one is on it (WebKit holds to it).
+export const PORT = 4183;
 export const LETTER = 14;
 export const TARGET = 44;
 
@@ -110,7 +112,7 @@ export async function screensCli({ root: url, playwright, vite, axe, screens, ar
   const engine = argv[0] ?? 'chromium';
   const knownFile = join(root, 'tests', 'screens-known.json');
   const known = new Set(existsSync(knownFile) ? JSON.parse(readFileSync(knownFile, 'utf8')) : []);
-  const server = await vite.preview({ root, preview: { port: 4190, strictPort: false } });
+  const server = await vite.preview({ root, preview: { port: PORT, strictPort: false } });
   const browser = await playwright[engine].launch(engine === 'chromium' ? { executablePath: process.env.PIP_CHROMIUM || undefined } : {});
   try {
     // axe and the sizes are the same in every browser: once is enough.

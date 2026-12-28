@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.28.0
+
+No look changes, and nothing in `src/`.
+
+- `check/screens.mjs`: the game is served on port 4183. WebKit refuses 4190, so the check failed there for every game.
+
 ## 0.27.0
 
 No look changes, and nothing in `src/`.
