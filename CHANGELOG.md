@@ -6,6 +6,8 @@ Versions that change a look say so on top, with "looks".
 
 No look changes. **Take this and not 0.14.0 for the shared screens:** in a build, 0.14.0 lost what a game imports only for its effect, so the notices for a lost or refused picture showed their keys, the focus ring did not show and the heading face was not asked for early. A game's own test page without `toggleAttribute` can open the settings, and `npm run compare:screens` hides every drawn picture, not only the board's: a second canvas behind a dialog made screens differ on their own.
 
+Commit `b6fbc2092ad08d59c4629a4d2dea0e19b5a031c9`.
+
 ## 0.14.0
 
 No look changes: nothing is different in a game until it takes these files, and then nothing on a screen either. The screens and words that the games had copies of are the engine's (U1, [`docs/progress/U1.md`](docs/progress/U1.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the shared screens").
