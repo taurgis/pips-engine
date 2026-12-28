@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.21.0
+
+No look changes. The map of the games is shared ([`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places", [`docs/progress/R6.md`](docs/progress/R6.md)). A game that takes this version and changes nothing stays as it is.
+
+- `ui/walk/map.js`, `map.css`: the winding way with its stops, Pip beside the one where the child is, and the levels of a part.
+- `ui/walk/progress.js`: which parts are reached and finished, and which level waits.
+- `ui/walk/pages.js`, `road.js`: its pieces, for a map of another kind.
+- `npm run compare:screens` looks at the map too, with four sizes at four points of the journey; `map` at the end for only that.
+
 ## 0.20.0
 
 **Looks, only on a device that has time to spare:** a sharper picture on Balanced (LK6, [`docs/progress/R9.md`](docs/progress/R9.md)). A game with a `pace` that draws on "auto", on a device that is not old and holds the pace of its screen, goes at a level load to `CRISP` (1.25) times the sharpness, on an iPad about one and a half times the pixels, before it tries High. It is given up first when pictures get slow, and never goes under what Balanced draws. An old iPad, a phone that already draws all it has and a chosen quality stay as they are. A game takes it with the new version; nothing else changes for it.
@@ -10,6 +19,8 @@ Also in this version, and nothing in `src/`:
 
 - `npm run map`: loose things on a map (`map.things`, `thing()`), a map without Pip's picture, a budget of its own ([`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places").
 
+Commit `c83c8c6a9680e3245ded145bcc922303afe8d67b`.
+
 ## 0.19.0
 
 No look changes: what the games build with it is the same, byte for byte (B1 and B2, [`docs/progress/B1.md`](docs/progress/B1.md), [`B2.md`](docs/progress/B2.md), [`docs/how-to.md`](docs/how-to.md), "A game takes what its places are made with"). A game that takes this version and changes nothing looks the same.
@@ -17,6 +28,8 @@ No look changes: what the games build with it is the same, byte for byte (B1 and
 - `world/paint.js`, `world/things.js`: the land far off, painted in triangles, and its things (tree, reed, house, coral, ...).
 - `world/place.js`, `shapes.js`, `random.js`: a place made in steps, its light, giving it back, gluing shapes, chance that repeats.
 - `world/timeline.js`, `waiting.js`, `guard.js`, `prepare.js`: what moves on the board one after another, what waits, leaving out a part that throws, and making shader programs ahead.
+
+Commit `9ceb56eb1ff6b7e37d8bc4715d9546e52bee5ecf`.
 
 ## 0.18.2
 

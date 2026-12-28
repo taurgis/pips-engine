@@ -2,10 +2,12 @@
  * Pictures of the screens of two builds of a game, side by side: moving a screen
  * into the engine changes no pixel. The start screen, the settings and every page
  * behind them, the sum, the card for when the time is up, a phone on its side and
- * the notice for a lost picture, in a few languages at two sizes. The 3D pictures
+ * the notice for a lost picture, in a few languages at two sizes; and the map with
+ * the levels behind its stops, at four points of the journey. The 3D pictures
  * behind them are hidden: `run.mjs` compares those.
  *
- * Run: npm run compare:screens -- <old checkout> <new checkout> <game> [pictures folder]
+ * Run: npm run compare:screens -- <old checkout> <new checkout> <game> [pictures folder] [map]
+ * With `map` at the end: only the map.
  * Both checkouts need their node_modules; each is built first.
  */
 import { execFileSync } from 'node:child_process';
@@ -17,10 +19,14 @@ import { chromium } from 'playwright';
 import { GAMES } from '../games.mjs';
 
 const SIZES = [{ width: 375, height: 667 }, { width: 1024, height: 768 }];
+/** The map has rules of its own for a low screen. The last is a low window with a mouse: a phone there asks to be turned. */
+const MAP_SIZES = [...SIZES, { width: 320, height: 568 }, { width: 700, height: 420 }];
+/** How many levels are solved, from the first on: early, on the way, far, all. */
+const JOURNEY = [4, 37, 123, 200];
 const LANGUAGES = ['nl-NL', 'en-GB', 'de-DE', 'fr-FR', 'ru-RU', 'ar-EG', 'ja-JP', 'ko-KR'];
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8',
 };
 /** No 3D picture, and nothing that moves on its own. */
 const STILL = 'canvas { visibility: hidden !important; } *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }';
@@ -52,7 +58,7 @@ async function passGate(page, words, lang) {
 }
 
 /** Every picture of one built checkout, by name. */
-async function screensOf(browser, dir, game) {
+async function screensOf(browser, dir, game, only) {
   const { url, server } = await serve(join(dir, 'dist'));
   const { exportSave } = await import(pathToFileURL(join(dir, 'src/platform/store.js')).href);
   // A game that needs the words of the sum nowhere keeps no file of its own for them.
@@ -64,9 +70,9 @@ async function screensOf(browser, dir, game) {
   const spent = exportSave({ solved: [1], parental: { limitMin: 15, breakEvery: 0 }, playToday: { day: today, seconds: 3000, bonus: 0, levels: 1, sinceBreak: 1 } });
   const pictures = {};
 
-  async function visit(name, size, locale, walk, { save = null, phone = false } = {}) {
+  async function visit(name, size, locale, walk, { save = null, phone = false, touch = true } = {}) {
     const context = await browser.newContext({
-      viewport: size, locale, hasTouch: true, isMobile: phone, reducedMotion: 'reduce', serviceWorkers: 'block',
+      viewport: size, locale, hasTouch: touch, isMobile: phone, reducedMotion: 'reduce', serviceWorkers: 'block',
       ...(phone ? { screen: { width: size.height, height: size.width } } : {}),
     });
     await context.addInitScript(([k, text]) => {
@@ -117,6 +123,34 @@ async function screensOf(browser, dir, game) {
     await page.waitForSelector('#loading', { state: 'hidden', timeout: 60_000 }).catch(() => {});
     await page.waitForTimeout(1500);
   };
+
+  const spots = async (page, shot, which) => {
+    const stops = page.locator('.home-stop');
+    const stop = stops.nth(which === 'first' ? 0 : await stops.count() - 1);
+    // Straight to its button: Pip or the head may lie over the middle of a low screen.
+    await stop.evaluate((button) => button.click());
+    await shot(`${which}-stop`);
+    await tap(page, 'back');
+  };
+  for (const n of JOURNEY) {
+    const save = exportSave({ solved: Array.from({ length: n }, (_, i) => i + 1) });
+    for (const size of MAP_SIZES) {
+      await visit(`map-${n}`, size, n === 37 ? 'ar-EG' : 'nl-NL', async (page, shot) => {
+        await toStart(page);
+        await page.locator('[data-key="map"], [data-key="rooms"]').first().click();
+        await page.waitForSelector('.home-stop');
+        await shot('map');
+        await page.locator('.home-field, .walk-field').first().evaluate((field) => field.scrollTo(0, field.scrollHeight));
+        await shot('map-foot');
+        for (const which of ['first', 'last']) await spots(page, shot, which);
+        await shot('map-again');
+      }, { save, touch: size.height > size.width || size.height > 600 });
+    }
+  }
+  if (only === 'map') {
+    server.close();
+    return pictures;
+  }
 
   for (const size of SIZES) {
     for (const locale of LANGUAGES) {
@@ -176,14 +210,14 @@ async function screensOf(browser, dir, game) {
   return pictures;
 }
 
-/** The names of the pictures that differ. With `folder`, both of each are written there. */
-export async function compareScreens(oldDir, newDir, game, folder = null) {
+/** The names of the pictures that differ. With `folder`, both of each are written there. `only`: 'map' for nothing but the map. */
+export async function compareScreens(oldDir, newDir, game, folder = null, only = null) {
   if (!GAMES[game]?.board) throw new Error(`no screens for ${game}: add its board to tools/games.json`);
   const browser = await chromium.launch();
   try {
     const dirs = [resolve(oldDir), resolve(newDir)];
     for (const dir of dirs) execFileSync('npx', ['vite', 'build', '--logLevel', 'error'], { cwd: dir, stdio: 'inherit' });
-    const [before, after] = await Promise.all(dirs.map((dir) => screensOf(browser, dir, game)));
+    const [before, after] = await Promise.all(dirs.map((dir) => screensOf(browser, dir, game, only)));
     const names = [...new Set([...Object.keys(before), ...Object.keys(after)])];
     const differ = names.filter((name) => !before[name] || !after[name] || !before[name].equals(after[name]));
     if (folder) {
@@ -201,12 +235,12 @@ export async function compareScreens(oldDir, newDir, game, folder = null) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [oldDir, newDir, game, folder] = process.argv.slice(2);
+  const [oldDir, newDir, game, folder, only] = process.argv.slice(2);
   if (!game) {
-    console.error('usage: npm run compare:screens -- <old checkout> <new checkout> <game> [pictures folder]');
+    console.error('usage: npm run compare:screens -- <old checkout> <new checkout> <game> [pictures folder] [map]');
     process.exit(2);
   }
-  const { differ, total } = await compareScreens(oldDir, newDir, game, folder);
+  const { differ, total } = await compareScreens(oldDir, newDir, game, folder, only);
   console.log(`${game}: ${differ.length} of ${total} screens differ${differ.map((name) => `\n  ${name}`).join('')}`);
   process.exit(differ.length ? 1 : 0);
 }
