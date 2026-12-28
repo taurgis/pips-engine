@@ -2,6 +2,10 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.26.0
+
+No look changes: nothing a game has is different. New in `world/life/` (B3b of [`docs/sharing.md`](docs/sharing.md), part 1, [`docs/progress/B3b.md`](docs/progress/B3b.md)): butterflies, birds, dragonflies, an owl, a snail, falling leaves and buds, as Burrow draws them, each also ready made as `{ object, update(t, calm) }` for another game.
+
 ## 0.25.0
 
 No look changes. The settings take what only Sunfair has as arguments (SF4b of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the shared screens"). All are optional; a game that gives none stays as it is.
