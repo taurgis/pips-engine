@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.24.0
+
+**Looks, only the "new version" message of a game that takes it:** it floats over the screen, as in Pip's Pocket Forts, and no longer takes a place between the buttons. On a tablet on its side and on a desktop it stands at the bottom, on a phone and an upright tablet under the top row, so that it covers no button ([`docs/how-to.md`](docs/how-to.md), "A game takes the update bar"). Nothing else changes.
+
+- `ui/update/index.js`, `update.css`: the bar, with its words in 16 languages.
+
 ## 0.23.0
 
 No look changes, and nothing in `src/`. A check of the screens for the games (T1 with AX8, [`docs/how-to.md`](docs/how-to.md), "A game looks at its screens"). A game that takes this version and changes nothing stays as it is.
