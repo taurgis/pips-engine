@@ -93,6 +93,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     'zh-Hans': {
         title: string;
@@ -185,6 +187,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     ja: {
         title: string;
@@ -277,6 +281,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     ko: {
         title: string;
@@ -369,6 +375,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     pl: {
         title: string;
@@ -466,6 +474,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     tr: {
         title: string;
@@ -561,6 +571,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     id: {
         title: string;
@@ -653,6 +665,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     ru: {
         title: string;
@@ -750,6 +764,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     ar: {
         title: string;
@@ -856,6 +872,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     de: {
         title: string;
@@ -951,6 +969,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     fr: {
         title: string;
@@ -1046,6 +1066,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     es: {
         title: string;
@@ -1141,6 +1163,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     pt: {
         title: string;
@@ -1236,6 +1260,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     it: {
         title: string;
@@ -1331,6 +1357,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     nl: {
         title: string;
@@ -1426,6 +1454,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     en: {
         title: string;
@@ -1521,6 +1551,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
 };
 export default _default;

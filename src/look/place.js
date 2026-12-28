@@ -3,6 +3,10 @@
  * (docs/plan.md 5c, R3): the line round the figures suits the floor, the surroundings
  * step back, and the light from below has the colour of the place. A game sets it as
  * it opens a level; without a place everything looks as before.
+ *
+ * "Extra clear" (CL4) is a setting a grown-up may turn on: the same place, with a
+ * thicker line or edge and with surroundings that step far back and lose most of
+ * their colour.
  */
 
 import { Color, Vector2, Vector3 } from 'three';
@@ -12,6 +16,10 @@ import { setMist } from './materials.js';
 const ON_LIGHT = { ink: '#12353b', dark: 0.03, width: 1.8 };
 /** On a dark or middling floor the line stays, and a light edge comes round it. */
 const EDGE = { color: '#fff8e6', width: 0.05, back: 0.25 };
+/** What "Extra clear" makes of a place: factors on the line and the edge, and the least the mist takes away. */
+const EXTRA = { line: 1.26, edge: 1.7, strength: 0.7, grey: 0.8 };
+/** A box this far from every pixel. */
+const NOWHERE = -1e5;
 /** Over so many CSS px the mist comes up round the board: shorter, and its shape shows. */
 const SOFT = 140;
 
@@ -24,8 +32,10 @@ const SOFT = 140;
  *   figures overlap)
  * @property {{ color?: string, strength?: number, grey?: number, around?: number[][], soft?: number }} [mist]
  *   the surroundings: what scenery goes towards (paler by day, darker by night), how far (0 to 1), how much of
- *   its colour it loses (0 to 1), the corners of the board in the world (outside them it mists) and over how
+ *   its colour it loses (0 to 1), the corners of the board in the world (outside them it mists; an empty list: everywhere) and over how
  *   many CSS px it comes up. Only materials `withMist` has seen take it.
+ * @property {Place['mist']} [extraMist] what "Extra clear" changes of that mist: corners that lie closer
+ *   round the board, a colour that sets the pieces off better
  * @property {import('three').ColorRepresentation} [below] the light from below
  */
 
@@ -66,6 +76,9 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
   let edged = false;
   /** @type {Place['mist']|null} */
   let mist = null;
+  let extra = false;
+  /** @type {Place|null|undefined} */
+  let current = null;
   const point = new Vector3();
   const size = new Vector2();
   const box = [0, 0, 0, 0];
@@ -109,7 +122,8 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
       return;
     }
     if (mist.around?.length) boxOf(mist.around);
-    else box.fill(0);
+    // Without corners everything goes: a box far off, or a clear spot shows in the corner of the screen.
+    else box.fill(NOWHERE);
     asked.color = mist.color ?? '#ffffff';
     asked.strength = mist.strength ?? 0;
     asked.grey = mist.grey ?? 0;
@@ -119,13 +133,14 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
     setMist();
   };
 
-  /** @param {'light'|'dark'|undefined} floor @param {NonNullable<Place['line']>} changes */
-  function setLine(floor, changes) {
+  /** @param {'light'|'dark'|undefined} floor @param {NonNullable<Place['line']>} changes @param {boolean} clearer */
+  function setLine(floor, changes, clearer) {
     if (!actor) return;
     const base = baseOf(actor);
     const light = floor === 'light';
     const { uThickness, uInk, uDark } = actor.uniforms;
-    uThickness.value = changes.width ?? base.width * (light ? ON_LIGHT.width : 1);
+    // On a dark floor the light edge grows instead of the line.
+    uThickness.value = (changes.width ?? base.width * (light ? ON_LIGHT.width : 1)) * (clearer && floor !== 'dark' ? EXTRA.line : 1);
     if (light) uInk.value.set(ON_LIGHT.ink);
     else uInk.value.copy(base.ink);
     uDark.value = light ? ON_LIGHT.dark : base.dark;
@@ -136,23 +151,37 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
       edge.uniforms.uOwn.value = 0;
       edge.uniforms.uInk.value = new Color(EDGE.color);
     }
-    edge.uniforms.uThickness.value = changes.edge ?? EDGE.width;
+    edge.uniforms.uThickness.value = (changes.edge ?? EDGE.width) * (clearer ? EXTRA.edge : 1);
     edge.uniforms.uBack.value = changes.back ?? EDGE.back;
   }
 
+  /** @param {Place|null} [place] none: as before, also with "Extra clear" on */
+  function set(place) {
+    current = place;
+    setLine(place?.floor, place?.line ?? {}, extra && Boolean(place));
+    mist = place?.mist ?? null;
+    if (extra && mist) {
+      mist = { ...mist, ...place.extraMist };
+      mist.strength = Math.max(mist.strength ?? 0, EXTRA.strength);
+      mist.grey = Math.max(mist.grey ?? 0, EXTRA.grey);
+    }
+    // Untouched unless a place names it: a game may colour its sky's light itself.
+    if (ground && place?.below !== undefined) {
+      sky.groundColor.set(place.below);
+      tinted = true;
+    } else if (tinted) {
+      sky.groundColor.copy(ground);
+      tinted = false;
+    }
+  }
+
   return {
-    /** @param {Place|null} [place] none: as before */
-    set(place) {
-      setLine(place?.floor, place?.line ?? {});
-      mist = place?.mist ?? null;
-      // Untouched unless a place names it: a game may colour its sky's light itself.
-      if (ground && place?.below !== undefined) {
-        sky.groundColor.set(place.below);
-        tinted = true;
-      } else if (tinted) {
-        sky.groundColor.copy(ground);
-        tinted = false;
-      }
+    set,
+    /** "Extra clear": applies to the place that is set now, and to those after it. @param {boolean} on */
+    setExtraClear(on) {
+      if (extra === Boolean(on)) return;
+      extra = Boolean(on);
+      set(current);
     },
   };
 }

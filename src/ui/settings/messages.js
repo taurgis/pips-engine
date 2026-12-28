@@ -89,6 +89,8 @@ export default {
     dangerHelp: 'Pas op: dit kan niet ongedaan worden gemaakt.', soundHelp: 'Muziek, effecten en Pips geluidjes.',
     calmHelp: 'Geen sprongetjes, confetti of gewiebel.', readAloudHelp: 'Toont of verbergt de knoppen “Lees voor”.',
     leftHandHelp: 'Zet de knoppen aan de andere kant van het scherm.',
+    extraClear: 'Extra duidelijk',
+    extraClearHelp: 'Rustigere achtergrond en dikkere randen, zodat alles beter opvalt.',
   },
   en: {
     title: 'Settings',
@@ -172,6 +174,8 @@ export default {
     dangerHelp: 'Careful: this cannot be undone.', soundHelp: 'Music, effects and Pip’s chirps.',
     calmHelp: 'No hopping, confetti or swaying.', readAloudHelp: 'Shows or hides the “Read to me” buttons.',
     leftHandHelp: 'Moves the buttons to the other side of the screen.',
+    extraClear: 'Extra clear',
+    extraClearHelp: 'A calmer background and thicker outlines, so everything stands out.',
   },
   ...west,
   ...middle,

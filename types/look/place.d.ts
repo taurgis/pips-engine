@@ -16,8 +16,9 @@ export function createPlaces({ renderer, scene, camera, ink, fresh }: {
     };
     fresh?: boolean;
 }): {
-    /** @param {Place|null} [place] none: as before */
-    set(place?: Place | null): void;
+    set: (place?: Place | null) => void;
+    /** "Extra clear": applies to the place that is set now, and to those after it. @param {boolean} on */
+    setExtraClear(on: boolean): void;
 };
 export type Place = {
     /**
@@ -37,7 +38,7 @@ export type Place = {
     };
     /**
      * the surroundings: what scenery goes towards (paler by day, darker by night), how far (0 to 1), how much of
-     * its colour it loses (0 to 1), the corners of the board in the world (outside them it mists) and over how
+     * its colour it loses (0 to 1), the corners of the board in the world (outside them it mists; an empty list: everywhere) and over how
      * many CSS px it comes up. Only materials `withMist` has seen take it.
      */
     mist?: {
@@ -47,6 +48,11 @@ export type Place = {
         around?: number[][];
         soft?: number;
     };
+    /**
+     * what "Extra clear" changes of that mist: corners that lie closer
+     * round the board, a colour that sets the pieces off better
+     */
+    extraMist?: Place["mist"];
     /**
      * the light from below
      */

@@ -9,7 +9,8 @@
  * The shadow map is redrawn with every lively picture, and otherwise only ten
  * times a second: the scenery never moves and the figures hardly do.
  *
- * With `fresh` and `setPlace` (`place.js`) the board stands out from its surroundings.
+ * With `fresh` and `setPlace` (`place.js`) the board stands out from its surroundings,
+ * and more so with `setExtraClear`.
  */
 
 import {
@@ -106,6 +107,7 @@ export function createEngine(canvas, { quality, pace, table = QUALITY, tone, boa
 
   const auto = createAutoQuality(describeDevice(renderer), quality, table, { pace });
   let waiting = false; // a change that a picture at rest takes on
+  let extraClear = false;
   let width = 1;
   let height = 1;
 
@@ -128,7 +130,7 @@ export function createEngine(canvas, { quality, pace, table = QUALITY, tone, boa
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
     }
-    ink.actor.visible = settings.actorInk || fresh;
+    ink.actor.visible = settings.actorInk || fresh || extraClear;
     ink.scene.visible = settings.sceneInk;
     renderer.shadowMap.needsUpdate = true;
     resize();
@@ -163,6 +165,17 @@ export function createEngine(canvas, { quality, pace, table = QUALITY, tone, boa
      */
     setPlace(place) {
       places.set(place);
+    },
+    /**
+     * "Extra clear", the setting a grown-up may turn on: a thicker line round the figures (on Battery saver too)
+     * and surroundings that step far back. Takes hold at once, on the place that is set.
+     * @param {boolean} on
+     */
+    setExtraClear(on) {
+      extraClear = Boolean(on);
+      places.setExtraClear(extraClear);
+      ink.actor.visible = table[auto.preset].actorInk || fresh || extraClear;
+      renderer.shadowMap.needsUpdate = true;
     },
     /** @param {import('three').ColorRepresentation} color */
     setBackground(color) {
