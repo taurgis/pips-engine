@@ -166,6 +166,16 @@ jobs:
 - Everything that ran before runs after: compare the list of jobs of a pull request with one from before.
 - What a game's workflow has that no other has stays in the game's own file.
 
+## A game looks at its screens
+The screens that every game has: start, map, settings and a level, on a small phone and a tablet (AX8, [`accessibility.md`](accessibility.md)). Buttons are found by their `data-key` (`map`, `settings`, `play`).
+
+1. `tools/screens.mjs` calls `screensCli({ root, playwright, vite, axe })` of `pips-engine/check/screens.mjs`, with its own `playwright` and `vite`, and `axe-core` as an exact development dependency. `package.json` gets `"screens": "npm run build && node tools/screens.mjs"`.
+2. `npm run screens`, and `npm run screens -- webkit` where WebKit is installed. A game whose screens open otherwise gives `screens`, a table from a name to the `data-key` that opens it (`null` for the start screen).
+3. What it finds and cannot be mended yet goes, line for line as printed, into `tests/screens-known.json`. Nothing new gets past it. A mend that changes what a child sees goes to the owner first.
+4. `screens: true` in the call of the shared workflow.
+
+WebKit on Linux is not an iPad: it says that the screens come up in Safari's engine without an error, not how they look or how fast.
+
 ## A game takes the creatures
 Steps 1 to 4 of "A game takes the engine", and then:
 

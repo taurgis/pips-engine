@@ -2,11 +2,19 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.23.0
+## 0.24.0
 
 **Looks, only the "new version" message of a game that takes it:** it floats over the screen, as in Pip's Pocket Forts, and no longer takes a place between the buttons. On a tablet on its side and on a desktop it stands at the bottom, on a phone and an upright tablet under the top row, so that it covers no button ([`docs/how-to.md`](docs/how-to.md), "A game takes the update bar"). Nothing else changes.
 
 - `ui/update/index.js`, `update.css`: the bar, with its words in 16 languages.
+
+## 0.23.0
+
+No look changes, and nothing in `src/`. A check of the screens for the games (T1 with AX8, [`docs/how-to.md`](docs/how-to.md), "A game looks at its screens"). A game that takes this version and changes nothing stays as it is.
+
+- `check/screens.mjs`: start, map, settings and a level on a phone and a tablet, without errors and requests elsewhere; with axe also what it refuses, letters under 14 px and buttons under 44 px. In Chromium and in WebKit.
+- The shared workflow runs it when a game asks with `screens: true`.
+- The licence check allows `axe-core` (MPL-2.0) as a development package.
 
 ## 0.22.0
 
@@ -14,6 +22,8 @@ No look changes, and nothing in `src/`. The checks of the games are shared (T1, 
 
 - `check/licenses.mjs`, `compat.mjs`, `typecheck.mjs`, `lint-rules.mjs`, `privacy.mjs` (in `tools/check/`): what five games and Sunfair each had a copy of.
 - `.github/workflows/game.yml`: the checks, browser tests, measuring and publishing of a game, to be called from its own workflow ("A game takes the shared workflow").
+
+Commit `cb7e26d33c4d9f16f8039f48ee4c9c0686e649c3`.
 
 ## 0.21.0
 

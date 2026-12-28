@@ -26,6 +26,10 @@ on:
         description: How long one part may take.
         type: number
         default: 30
+      screens:
+        description: Also look at the screens with tools/screens.mjs, in Chromium (with axe) and in WebKit, the engine of Safari.
+        type: boolean
+        default: false
       sentry-dsn:
         description: The game's VITE_SENTRY_DSN, a public client key. Handed in by name, so that it is seen.
         type: string
@@ -116,12 +120,33 @@ jobs:
           PART: ${{ matrix.part }}
           PARTS: ${{ strategy.job-total }}
 
-  # Only what passed everything is published. A game without clip skips that job.
+  # Start, map, settings and a level, on a phone and a tablet: no errors, and nothing
+  # that axe refuses. WebKit on Linux is not an iPad, but it is Safari's engine.
+  screens:
+    if: inputs.screens
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - run: node tools/screens.mjs chromium
+      - run: node tools/screens.mjs webkit
+
+  # Only what passed everything is published. A game without clip or screens skips that job.
   deploy:
-    needs: [checks, e2e, clip]
+    needs: [checks, e2e, clip, screens]
     if: >-
       !cancelled() && needs.checks.result == 'success' && needs.e2e.result == 'success'
       && (needs.clip.result == 'success' || (inputs.clip == '' && needs.clip.result == 'skipped'))
+      && (needs.screens.result == 'success' || (!inputs.screens && needs.screens.result == 'skipped'))
       && needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

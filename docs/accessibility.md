@@ -122,6 +122,8 @@ for scenery, because it shares `plainMaterial` with the figures now; Wind-Ups' `
 In the engine's tools, called by every game's `e2e`: axe on start, settings, map, play and card; smallest letter and smallest target; Tab and Enter through one level; the colour check of Forts (`tools/cvd-check.mjs`)
 for the pieces of each game; flashes on one busy level. Each under a minute.
 
+Built (0.23.0, `tools/check/screens.mjs`, [`how-to.md`](how-to.md) "A game looks at its screens"): axe, smallest letter and smallest target on start, map, settings and a level. Tab and Enter through a level was already in each game's own browser tests. Not built: the colour check of the pieces, the flashes, and axe on the card after a level.
+
 ## 4. To try on an iPad, about ten minutes, after AX3
 1. Settings, Accessibility, Switch Control, with the screen as a switch: solve Burrow 3.
 2. VoiceOver: is each thing named, does a double tap move once, is the result said?
