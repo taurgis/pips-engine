@@ -187,6 +187,7 @@ The owner chose an app for each game, so a shared start screen is not needed. Ea
 ## 5a. Sunfair, step by step
 
 Since 2026-12-26 the owner allows this, also as larger work. It holds for the engine only: no new attractions, parks or packages of Sunfair's own plan.
+State on 2026-12-28: SF1, SF3a, SF3b and SF4a are in. SF4b waits for arguments of the settings (a switch for the balloons, a warning about a newer save, other picture qualities), SF2 and SF5 for T1 and D1.
 Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `tools`, Pip's model) also stand in another Pip game. The park, the day, the rides, its shaders and its animals are its own.
 
 | Step | What | After | Look changes |
