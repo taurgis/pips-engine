@@ -13,7 +13,7 @@
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
-| The map as a walk through the places: its pictures and its style sheet | `src/ui/walk/`, `tools/map/` | `tests/tooling/map.test.js`; in a game, on a phone and a tablet |
+| The map as a walk through the places: the way, the stops, the levels behind them, and its pictures | `src/ui/walk/`, `tools/map/` | `tests/ui/walk/`, `tests/tooling/map.test.js`; `npm run compare:screens -- ... map` in a game |
 | How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/`, `src/platform/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
@@ -288,7 +288,7 @@ Without it Pip takes one step a picture, so his leap, his wag and the step of a 
 On a way (`travel`) the game still places him once a picture, so a small difference between rates stays there. A picture at 30 costs about 0.15 ms more on the machine that built it; it was not measured on an iPad.
 
 ## A game's map walks through its places
-The stretches of the map wear the game's own places, one picture each without its sky, laid over each other like hills, and Pip sits beside the stop where the child is, drawn from the figure itself (LK2, R6). Nothing is drawn anew while the map is open. The path, the stops and the screen stay the game's. It changes the look: pictures to the owner first.
+The stretches of the map wear the game's own places, one picture each without its sky, laid over each other like hills, and Pip sits beside the stop where the child is, drawn from the figure itself (LK2, R6). Nothing is drawn anew while the map is open. The way, the stops and the screen come from the engine too; what they look like is the game's. For a game that has no such map yet it changes the look: pictures to the owner first.
 
 1. `tools/map-scenes.js` in the game says what to draw, with the game's own code:
 
@@ -309,7 +309,27 @@ And if it needs them:
 | `foot: false`, from `place()` | the picture does not fade into its ground colour at the bottom |
 
 2. `npm run map -- <game checkout>`, in the engine. It writes one WebP for each place, `pip.webp` and `places.css` into the folder, and fails when together they pass 300 KB. Look at the pictures. Run it again when a place or Pip changes, and commit what it made. A place seen from straight above has no horizon to lie as a hill: the game's `place()` then sets a lower camera for the picture.
-3. The map imports `pips-engine/ui/walk/walk.css` (the game's import rules allow `pips-engine/ui/walk/` in `ui/`), then the game's `places.css`, then its own style sheet, and says which element is which:
+3. **How far the child is:** `progressOf({ size, partOf, isOpen, nextLevel })` of `ui/walk/progress.js`, with the rules of the game's own journey, gives `partsOf(levels, solved)` and `waitingLevel(levels, solved)`. A part has `part`, `place`, `from`, `to`, `slots`, `reached` and `finished`.
+4. **The map:** `createMap({ parts, here, fresh, back, words, layers, stop, sign, onPlay, onLayer })` of `ui/walk/map.js` gives `{ node, draw, back, close }`. The game imports `walk.css` and `map.css` of `pips-engine/ui/walk/`, then its `places.css`, then its own style sheet (the engine's modules import none).
+
+| Argument | What the game gives |
+| --- | --- |
+| `words` | `title`, `place(place)`, `levels({ from, to })`, `level(id)`, `done(id)`: its own texts |
+| `layers` | the strokes of the way, from the lowest up. `['edge', 'sand', 'middle']` draws `home-path-edge` and so on; their colours and widths are in the game's sheet, `.home-path.is-lit` where the way is lit |
+| `stop(part)`, `sign()` | the drawing of a stop (the button has `is-done`, `is-here` and `is-new`), and of a solved level |
+| `extras` | what more stands in the head |
+| `onStop()` | a stop was tapped: its sound |
+| `bringIn` | `'nearest'` or `'center'`: the level that waits comes into view when a part opens on a low screen |
+| `rangeInHead` | the numbers of an opened part stand beside its name too (`home-head-range`), for a low screen |
+
+5. A game whose map is something else (a house, a sea) takes the pieces it can use:
+
+| Piece | What it does |
+| --- | --- |
+| `ui/walk/pages.js`, `createPages` | an overview and one stop of it opened: the device's back button, and where the focus and the view go |
+| `ui/walk/road.js` | `bend`, `acrossRow`, `road`: a winding way in pieces that meet from row to row |
+| `ui/walk/walk.css` | the pictures laid over each other. The game says which element is which: |
+
 
 | Class | Element |
 | --- | --- |
@@ -319,13 +339,13 @@ And if it needs them:
 | `walk-over` | each row of path and stops: above the pictures |
 | `walk-pip` | an element with a size; its picture stands on its floor |
 
-The game takes its own hills, plants and grass of the map out, keeps the header's room when the field reaches the edges, and may set `--walk-lift` (how far a place reaches into the one above it) and `--walk-room` (the sky over the last one). A screen of one place is one `walk-place` in a `walk-way`: it gets the same sky and hills.
+The game may set `--walk-lift` (how far a place reaches into the one above it) and `--walk-room` (the sky over the last one). A screen of one place is one `walk-place` in a `walk-way`: it gets the same sky and hills.
 
-A game with rooms instead of land takes the pictures and Pip, and stacks them itself: Wind-Ups shows a house cut open, a storey for each room, with a toy track instead of a path (its `ui/home/house.css`). Of `walk.css` it uses `walk-pip` only. An element that hides what hangs out of it still scrolls when a stop in it is brought into view: let nothing hang out.
+A game with rooms instead of land takes the pictures and Pip, and stacks them itself: Wind-Ups shows a house cut open, a storey for each room, with a toy track instead of a path (its `ui/home/house.css`). It uses `createPages`, and `walk-pip` of `walk.css`. An element that hides what hangs out of it still scrolls when a stop in it is brought into view: let nothing hang out.
 
 A game that goes over the sea does the same with islands: Pocket Forts shows twenty of its own, seen from above, with a bridge from one to the next (its `ui/map/`). It uses nothing of `walk.css`.
 
-4. The pictures are kept offline: add `webp` to `globPatterns` of the service worker.
+6. The pictures are kept offline: add `webp` to `globPatterns` of the service worker.
 
 ## A game puts buttons over its board
 A board drawn on a canvas cannot be reached with a switch, VoiceOver or Tab. `ui/board-buttons/` lays a real, named button over every place that can be tapped. Nobody sees them and a finger goes through them.
