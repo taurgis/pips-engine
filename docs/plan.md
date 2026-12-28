@@ -295,7 +295,7 @@ This puts them in one order. The reports say why and how; **where they differ, t
 | **R3** | Everything on the board stands out, in fresher colours | CL2 with LK3, and CL3 with LK4, one version | engine, 5 games | R0 | 0 to +9%; on the old iPad a layer over the whole screen could not be measured |
 | **R4** | Winning is a party, a touch is answered, no hard cuts | GF1 to GF4 | engine, 5 games; GF3 Forts too | L1; per game after AX3 | about nothing, 1 to 2 ms for 0.7 s between levels |
 | **R5** | Pip laughs, doubts, blinks; the same Pip on the buttons | AN1, AN4, AN6, IM6 | engine, 5 games | P3 | +12% of a picture with only Pip and a floor |
-| **R6** | The map is a walk through the real places. **Engine part done 2026-12-28** ([`progress/R6.md`](progress/R6.md)); Burrow waits for the owner's yes, then the other games | LK2 | engine, 5 games; Burrow first | R5, U1 | none, about 250 KB a game |
+| **R6** | The map is a walk through the real places. **Engine part done 2026-12-28** ([`progress/R6.md`](progress/R6.md)); the owner said yes to Burrow, then the other games | LK2 | engine, 5 games; Burrow first | R5, U1 | none, about 250 KB a game |
 | **R7** | Burrow's animals are of one piece, ears and tails sway on | AN2, AN3, AN5 | engine, Burrow, Penguins | A3 | +20% for four animals close up |
 | **R8** | One family: buttons, titles, start screens; "Extra clear" as a choice | LK7 with CL5, CL4 instead of AX6 | engine, 5 games | R3, U1 | see CL4 |
 | **R9** | Rounder and richer scenery, a sharper picture where a device can | LK5, LK6; GF6 in Forts at any time. EN4 only if a trial of Burrow on the old iPad gives 3 ms or more on top of IM3 | engine, 5 games | B2 | LK5 under 1 ms on the old iPad; LK6 never there |

@@ -39,7 +39,7 @@ export function typeSum(document, typed) {
 
 export function setUp({
   save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true, voice = true,
-  way = 'browser', offline = false, privacy = '',
+  way = 'browser', offline = false, privacy = '', look,
 } = {}) {
   const document = installDom(dom);
   setLocale(locale);
@@ -79,7 +79,7 @@ export function setUp({
       return () => { app.layers = app.layers.filter((other) => other !== layer); };
     },
     onClose() { app.closed += 1; },
-  });
+  }, look);
 
   const all = () => [...document.body.walk()];
   const find = (key) => all().find((node) => node.getAttribute('data-key') === key) ?? null;

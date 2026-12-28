@@ -2,12 +2,20 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.15.0
+## 0.17.0
 
 No look changes: nothing is different in a game until it takes the walk. The map as a walk through the real places (R6, LK2, [`docs/progress/R6.md`](docs/progress/R6.md), [`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places").
 
 - `ui/walk/walk.css`: each stretch of a game's map wears the picture of its place, as a hill before the next, full width, with sky over the last one.
 - `npm run map`: takes those pictures and one of Pip with the game's own code (`tools/map-scenes.js`), and writes the style sheet that goes with them.
+
+## 0.16.0
+
+**Looks, only where a game asks for it.** The engine part of one family of games (R8, [`docs/progress/R8.md`](docs/progress/R8.md), [`docs/how-to.md`](docs/how-to.md), "A game offers Extra clear").
+
+- "Extra clear" (CL4), a setting that is off by default: `setExtraClear(on)` of an engine thickens the line round the figures (on Battery saver too), widens the light edge on dark floors and sends the surroundings further back, on the place that is set.
+- `createSettings(root, callbacks, { extraClear: true })` adds its switch to Accessibility, in sixteen languages. `ui/base/contrast.js` turns it on by itself when the device asks for more contrast.
+- `ui/base/icons.js`: `again`, two arrows round, for the button that starts a level anew. `restart`, one arrow round, looked like Step back.
 
 ## 0.14.1
 

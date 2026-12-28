@@ -227,6 +227,15 @@ A mesh with `userData.edge = false` gets no cream edge. Use it for a sign of sma
 3. **Only the scenery takes the mist:** materials that `withMist()` of `look/materials.js` has seen. `sceneryMaterial` is one. A game's own material of the scenery goes through `withMist` once; a material that figures wear never does, or they fade with the trees. Scenery drawn with `plainMaterial` moves to `sceneryMaterial`.
 4. Nothing that looks like a piece may lie near the board: that is the game's own to see to (CL6).
 
+## A game offers Extra clear
+A grown-up's setting for a child who does not see well (CL4, [`research/clarity.md`](research/clarity.md)), off by default. It needs the board of "A game lets its board stand out".
+
+1. **The save** keeps `extraClear` (a boolean, false when it is missing).
+2. **The switch:** `createSettings(root, callbacks, { extraClear: true })`. It stands in Accessibility, above the line about the child's quick settings: it is not on the child's first page.
+3. **What applies** is `isExtraClear(save.extraClear)` of `ui/base/contrast.js`: the switch or the device's wish for more contrast (Safari 14.1 and later). Apply it again on `onSystemContrast`.
+4. **The board:** `engine.setExtraClear(on)`. It takes hold on the place that is set and on those after it. A place may say with `extraMist` what changes of its mist then: the sea or wall right round the board steps back only when its corners lie close to it.
+5. **What only the game can take away:** loose things near the board, what lives in the background, confetti. Nothing a child plays with, and nothing that says something about the level.
+
 ## A game holds a steady pace
 On a device that cannot reach the pace of its screen, 30 even pictures a second look calmer than an uneven 37. A game asks for this (IM4, `look/steady.js`); without it nothing changes.
 
