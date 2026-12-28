@@ -2,6 +2,7 @@
 
 Written 2026-12-26 from the newest `main` of the five finished 3D games, Pocket Forts, and `develop` of Sunfair.
 Measured, unless it says "expected". This is the copy that counts: later changes to the plan are made here.
+**What is still double since then, and the packages for it, ready to build: [`sharing.md`](sharing.md), 2026-12-28.** Section 1 below is how it was before the first package.
 
 ## 1. What is there now
 
@@ -126,15 +127,19 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **B1** | **Done 2026-12-28** ([`progress/B1.md`](progress/B1.md)). `world/paint` and `world/things`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
 | **B2** | **Done 2026-12-28** ([`progress/B2.md`](progress/B2.md)). `world/place`: steps, freeing, light of a place, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. Sway and contact shadow stay in the one game that has each. **P** | engine, 5 games | B1 | no |
 | **EN4** | Scenery that stands still is drawn once and kept. **Not now:** on the old iPad it gave no more than IM3 alone ([`research/technique.md`](research/technique.md)) | engine, Burrow | a trial there | no |
-| **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
+| **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures (B3a); the owner chooses what may go to another game (B3b). Worked out in [`sharing.md`](sharing.md) | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
 | **U1** | **Done 2026-12-28** ([`progress/U1.md`](progress/U1.md)). Base, settings, prompts, languages | engine, 5 games | S1 | no |
 | **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one. **Engine part in 0.22.0** ([`progress/T1.md`](progress/T1.md)); the games take it next | engine, 5 games | U1 | no |
-| **D1** | Platform and the app shell, with the web/app seam. Saves last and alone: every key and every byte of an old save stays valid, tested with a save of each game | engine, 5 games | T1 | no |
+| **T2, W1** | The test kit; the page for old browsers, the install window and the pictures of a game. [`sharing.md`](sharing.md) | engine, 5 games | T1 | no |
+| **D1** | Platform and app parts, with the web/app seam (tried 2026-12-28). No save is touched. [`sharing.md`](sharing.md) | engine, 5 games | T2, W1 | no |
+| **D2** | The save, alone: every key and every byte of an old save stays valid, tested with a save of each game. Written and tried in [`reference/store/`](reference/store/) | engine, 5 games | D1 | no |
+| **D3** | What is around the save: state, two tabs, the journey, the menus. [`sharing.md`](sharing.md) | engine, 5 games | D2 | no |
+| **H1, H2, G1** | The start screen and the style sheets, the screen of a level, the picture behind Pip. [`sharing.md`](sharing.md) | engine, 5 games | T1 | no; H1b afterwards **yes** |
 
 P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and S1 may run beside them. In one game repository only one engine package at a time.
 
-**Forts** takes S1, then the parts of U1 and D1 that are the same (`locale-list`, `number-words`, back button, slid taps, gate). Its troops and flat Pip stay.
+**Forts** takes S1, then the parts of U1 and D1 that are the same (FO1 in [`sharing.md`](sharing.md)). Its troops and flat Pip stay.
 **Sunfair** moves over too, in steps of its own: section 5a.
 **A new game** starts from the engine instead of from a copy of the last game.
 
@@ -174,7 +179,7 @@ them unchanged is safe. What touches the engine:
 The owner chose an app for each game, so a shared start screen is not needed. Each game stays a web build; an Android and iPhone app would hold those builds and open them in a WebView.
 - *One seam, chosen at build time.* What differs between web and app sits behind small modules: service worker, install, crash reports, saving, reading aloud, vibration, links to
   outside, back button. Proposed: an export condition of the package (`resolve.conditions` in Vite), with web as the default, so `node --test` and today's builds
-  notice nothing. Not tried yet. The app variant has no service worker, install page, crash reports or support link **in the bundle**, not only hidden. (D1; E0 only keeps the name `app` free.)
+  notice nothing. Tried on 2026-12-28 and it works; how, and what else such a build needs, is under D1 in [`sharing.md`](sharing.md). The app variant has no service worker, install page, crash reports or support link **in the bundle**, not only hidden. (D1; E0 only keeps the name `app` free.)
 - *Saves stay synchronous for the game.* The app fills the store from its own native copy before the game boots, and writes to both. So `loadStore()` need not become async.
   Keys stay per game: on the web the games share one origin. (D1)
 - *Reading aloud behind an interface.* Android's WebView has no `speechSynthesis`; a native voice must be able to take its place. In all six games only `audio/read-aloud.js` touches it. (S1)
@@ -187,7 +192,7 @@ The owner chose an app for each game, so a shared start screen is not needed. Ea
 ## 5a. Sunfair, step by step
 
 Since 2026-12-26 the owner allows this, also as larger work. It holds for the engine only: no new attractions, parks or packages of Sunfair's own plan.
-State on 2026-12-28: SF1, SF3a, SF3b and SF4a are in. SF4b waits for arguments of the settings (a switch for the balloons, a warning about a newer save, other picture qualities), SF2 and SF5 for T1 and D1.
+State on 2026-12-28: SF1, SF3a, SF3b and SF4a are in. SF4b can be built (the arguments it needs are in [`sharing.md`](sharing.md)), SF2 and SF5 wait for T1 and D1.
 Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `tools`, Pip's model) also stand in another Pip game. The park, the day, the rides, its shaders and its animals are its own.
 
 | Step | What | After | Look changes |
