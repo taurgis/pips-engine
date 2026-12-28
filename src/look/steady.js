@@ -28,10 +28,11 @@ const nearest = (ms) => SCREENS.reduce((best, one) => (Math.abs(one - ms) < Math
 /**
  * Judges two seconds of moving pictures at a time.
  *
- * @param {{ steady?: boolean, window?: number, goodRun?: number }} [options]
- *   `steady`: at 30 from the first picture on
+ * @param {{ steady?: boolean, window?: number, goodRun?: number, shed?: () => boolean }} [options]
+ *   `steady`: at 30 from the first picture on. `shed` is asked first when pictures are
+ *   slow: true if it gave up something that was on top (LK6), and then nothing else changes
  */
-export function createSteady({ steady: atOnce = false, window = 2000, goodRun = 4 } = {}) {
+export function createSteady({ steady: atOnce = false, window = 2000, goodRun = 4, shed = () => false } = {}) {
   /** @type {number[]} */
   let times = [];
   let total = 0;
@@ -82,6 +83,7 @@ export function createSteady({ steady: atOnce = false, window = 2000, goodRun = 
       closed = true;
       return 'back';
     }
+    if (shed()) return 'softer';
     if (beat > FULL_MS + 8) {
       if (step >= SHARPNESS.length - 1) return 'drop';
       step += 1;

@@ -275,6 +275,8 @@ On a device that cannot reach the pace of its screen, 30 even pictures a second 
 
 With `'auto'` and the quality on "auto", two seconds of moving pictures are judged at a time. At 60: a shortfall of a tenth gives a steady 30 at full sharpness. A picture is never made softer for the sake of 60 (0.18.2; before, a small shortfall gave ×0.89 and ×0.79 of the pixels). The slowest few pictures of the two seconds are left out, so that a single hitch costs nothing. At 30, a mean over 36 ms gives ×0.89, ×0.79, ×0.63 and only then "saver". Softer or sharper is taken on at a picture at rest or when a level loads, and nothing is judged until then. A step up comes at a level load; one that does not hold is taken back and no other is tried. A quality that a grown-up chose stays as it is.
 
+A device that is not old and holds its screen's pace gets one step between Balanced and High (LK6, 0.20.0): Balanced with `CRISP` (1.25) times the sharpness, where the screen has pixels to give (a tablet; a small phone already draws all it has). The first slow two seconds give it up, before anything else changes, and it is not tried again in that visit.
+
 ## A game lets Pip move the same everywhere
 Without it Pip takes one step a picture, so his leap, his wag and the step of a paw differ between a slow device and a fast one (IM6). A game asks for this; without it nothing changes. It changes the movement: the owner sees it first.
 

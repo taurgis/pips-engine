@@ -1,13 +1,15 @@
 /**
  * Judges two seconds of moving pictures at a time.
  *
- * @param {{ steady?: boolean, window?: number, goodRun?: number }} [options]
- *   `steady`: at 30 from the first picture on
+ * @param {{ steady?: boolean, window?: number, goodRun?: number, shed?: () => boolean }} [options]
+ *   `steady`: at 30 from the first picture on. `shed` is asked first when pictures are
+ *   slow: true if it gave up something that was on top (LK6), and then nothing else changes
  */
-export function createSteady({ steady: atOnce, window, goodRun }?: {
+export function createSteady({ steady: atOnce, window, goodRun, shed }?: {
     steady?: boolean;
     window?: number;
     goodRun?: number;
+    shed?: () => boolean;
 }): {
     /** True once this device draws at 30: it is not tried at 60 again in this visit. */
     readonly steady: boolean;

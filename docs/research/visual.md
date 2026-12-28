@@ -91,6 +91,8 @@ All change the look: pictures before and after go to the owner first. The combin
 | **LK6** | Sharper on devices that can: with what IM3 saves, and never on one that is slow | engine | IM3, IM4, numbers of IM1 | Small in code, the most expensive in pixels: 1.25 times as sharp is 56% more of them. Estimated, not tried |
 | **LK7** | One family: section 4 | engine, 5 games | U1, AN1 | Small a game. 16 languages where a word changes |
 
+Added with R9 ([`../progress/R9.md`](../progress/R9.md)): LK6 is built, as a step between Balanced and High. LK5 is made in Fireflies and Burrow; Wind-Ups has no room for it on Balanced, and Starfish and Penguins have nothing large that it would help.
+
 **Done when:** pictures of every place at 375x667 and 1024x768, before and after, also in grey; `npm run compare` shows that only what was meant to change did; no game gets slower on an old iPad than it was before IM3; the clarity sums (CL7) do not drop.
 
 ## 6. Dropped

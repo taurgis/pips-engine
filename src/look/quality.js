@@ -45,6 +45,12 @@ export function qualityTable(changes = {}) {
  */
 const OLD_PIXEL_RATIO = 1.5;
 
+/**
+ * A device with time to spare may draw Balanced this much sharper (LK6): on an iPad
+ * about one and a half times the pixels.
+ */
+export const CRISP = 1.25;
+
 /** One step lower, or the same when there is none. @param {QualityPreset} preset */
 export const lower = (preset) => /** @type {QualityPreset} */ (QUALITY_PRESETS[Math.max(0, QUALITY_PRESETS.indexOf(preset) - 1)]);
 
@@ -209,6 +215,11 @@ export function createFrameWatch({
  * quality. A step up that fails is not tried again. `'steady'` is at 30 from the
  * start, whatever is chosen.
  *
+ * A device with a pace that is not old and holds the screen's own gets one step more,
+ * between Balanced and High: Balanced with `CRISP` times the sharpness, where the
+ * screen has the pixels for it. It is the first thing given up when pictures get slow,
+ * and never goes under what Balanced draws.
+ *
  * @param {Device} device
  * @param {string} [choice] a preset; anything else is "auto"
  * @param {Readonly<Record<QualityPreset, Readonly<Quality>>>} [table] a game's own qualities
@@ -223,11 +234,23 @@ export function createAutoQuality(device, choice, table = QUALITY, { pace } = {}
     return rank(first) > rank(ceiling) ? ceiling : first;
   };
   const watch = createFrameWatch();
-  const steady = pace ? createSteady({ steady: pace === 'steady' }) : null;
+  let crisp = false; // Balanced with more pixels
+  let blurred = false; // that did not hold: not again in this visit
+  /** What the last picture was sized for. @type {[number, number, number]|null} */
+  let screen = null;
+
+  /** Gives the more pixels up, if there are any. */
+  function uncrisp() {
+    if (!crisp) return false;
+    crisp = false;
+    blurred = true;
+    return true;
+  }
+  const steady = pace ? createSteady({ steady: pace === 'steady', shed: uncrisp }) : null;
   let automatic = !table[/** @type {QualityPreset} */ (choice)];
   let preset = /** @type {QualityPreset} */ (automatic ? guess() : choice);
   let fell = false;
-  /** The last step up, to undo when it does not hold. @type {QualityPreset|'sharper'} */
+  /** The last step up, to undo when it does not hold. @type {QualityPreset|'sharper'|'crisp'} */
   let tried = 'sharper';
 
   /** @param {number} now @param {boolean} lively @returns {'now'|'rest'|false} */
@@ -242,19 +265,36 @@ export function createAutoQuality(device, choice, table = QUALITY, { pace } = {}
     if (found === 'back') {
       // Undo the step that did not hold: the quality, or one of sharpness.
       if (tried === 'sharper') steady.softer();
+      else if (tried === 'crisp') uncrisp();
       else preset = lower(tried);
       return 'rest';
     }
     return found === 'softer' || found === 'steady' ? 'rest' : false;
   }
 
-  /** One step up at a level load: out of saver, then sharper, then richer. */
+  /** @param {[number, number, number]} of */
+  const plain = (of) => pixelRatioFor(preset, ...of, old, table);
+
+  /** Never more than the screen has, or than the quality allows. @param {[number, number, number]} of */
+  function crisper(of) {
+    const ratio = plain(of);
+    return Math.max(ratio, Math.min(ratio * CRISP, of[0] || 1, table[preset].pixelRatio));
+  }
+
+  /** Whether Balanced can be drawn sharper here, and may be. */
+  const canCrisp = () => !old && !crisp && !blurred && !fell && preset === 'balanced'
+    && steady.full && screen !== null && crisper(screen) > plain(screen);
+
+  /** One step up at a level load: out of saver, then sharper, then crisper, then richer. */
   function climb() {
     if (!steady.earned) return false;
     if (fell && preset === 'saver') {
       preset = tried = 'balanced';
     } else if (steady.sharper()) {
       tried = 'sharper';
+    } else if (canCrisp()) {
+      crisp = true;
+      tried = 'crisp';
     } else if (steady.full && rank(preset) < rank(ceiling)) {
       preset = tried = higher(preset);
     } else return false;
@@ -272,6 +312,7 @@ export function createAutoQuality(device, choice, table = QUALITY, { pace } = {}
     choose(next) {
       automatic = !table[/** @type {QualityPreset} */ (next)];
       preset = /** @type {QualityPreset} */ (automatic ? guess() : next);
+      crisp = false;
       watch.reset();
       steady?.reset();
     },
@@ -300,7 +341,10 @@ export function createAutoQuality(device, choice, table = QUALITY, { pace } = {}
       return true;
     },
     /** @param {number} devicePixelRatio @param {number} width @param {number} height */
-    pixelRatio: (devicePixelRatio, width, height) => pixelRatioFor(preset, devicePixelRatio, width, height, old, table)
-      * (steady && automatic ? steady.sharpness : 1),
+    pixelRatio(devicePixelRatio, width, height) {
+      screen = [devicePixelRatio, width, height];
+      const ratio = crisp && preset === 'balanced' && automatic ? crisper(screen) : plain(screen);
+      return ratio * (steady && automatic ? steady.sharpness : 1);
+    },
   };
 }
