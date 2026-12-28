@@ -10,6 +10,8 @@
  *   export async function place(name, canvas)  -> { renderer, scene, camera, sky, behind }
  *                                              sky: over the last hills; behind: low down, between
  *                                              trunks and peaks (both '#rrggbb')
+ *                                              `ground?`: under its foot, where the colour that
+ *                                              most of the picture has there is not the one
  *   export async function pip(canvas)          -> { renderer, scene, camera }
  * with only what belongs in the picture visible. The canvas is 1024x768 CSS px.
  */

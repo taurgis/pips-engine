@@ -293,7 +293,7 @@ The stretches of the map wear the game's own places, one picture each without it
 | Export | What it gives |
 | --- | --- |
 | `map` | `{ folder, places, wide? }`: where the pictures go, under `src/`, the names of the places, and how wide a picture is when 1152 is too much for that many |
-| `place(name, canvas)` | `{ renderer, scene, camera, sky, behind }`: a level of that place as it stands on a tablet, with only the land left visible. `sky` is the colour over the last hills, `behind` the one low down, which is seen between trunks and peaks. Draw the level once with everything before hiding, so that its light is set, and take the mist of a board off (`engine.setPlace(null)`) |
+| `place(name, canvas)` | `{ renderer, scene, camera, sky, behind, ground? }`: a level of that place as it stands on a tablet, with only the land left visible. `sky` is the colour over the last hills, `behind` the one low down, which is seen between trunks and peaks. Draw the level once with everything before hiding, so that its light is set, and take the mist of a board off (`engine.setPlace(null)`). `ground` is the colour under the foot, when the one that the tool finds there is not right (a rug in the middle of a floor) |
 | `pip(canvas)` | `{ renderer, scene, camera }`: Pip alone, as he waits |
 
 2. `npm run map -- <game checkout>`, in the engine. It writes one WebP for each place, `pip.webp` and `places.css` into the folder, and fails when together they pass 300 KB. Look at the pictures. Run it again when a place or Pip changes, and commit what it made. A place seen from straight above has no horizon to lie as a hill: the game's `place()` then sets a lower camera for the picture.
@@ -308,6 +308,9 @@ The stretches of the map wear the game's own places, one picture each without it
 | `walk-pip` | an element with a size; its picture stands on its floor |
 
 The game takes its own hills, plants and grass of the map out, keeps the header's room when the field reaches the edges, and may set `--walk-lift` (how far a place reaches into the one above it) and `--walk-room` (the sky over the last one). A screen of one place is one `walk-place` in a `walk-way`: it gets the same sky and hills.
+
+A game with rooms instead of land takes the pictures and Pip, and stacks them itself: Wind-Ups shows a house cut open, a storey for each room, with a toy track instead of a path (its `ui/home/house.css`). Of `walk.css` it uses `walk-pip` only. An element that hides what hangs out of it still scrolls when a stop in it is brought into view: let nothing hang out.
+
 4. The pictures are kept offline: add `webp` to `globPatterns` of the service worker.
 
 ## A game puts buttons over its board

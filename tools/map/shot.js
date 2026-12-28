@@ -72,5 +72,5 @@ export async function shot({ scenes, name, wide, quality, fade }) {
     to.fillStyle = foot;
     to.fillRect(0, out.height - band, out.width, band);
   }
-  return { data: out.toDataURL('image/webp', quality), width: out.width, height: out.height, ground, sky: made.sky ?? ground, behind: made.behind ?? made.sky ?? ground };
+  return { data: out.toDataURL('image/webp', quality), width: out.width, height: out.height, ground: made.ground ?? ground, sky: made.sky ?? ground, behind: made.behind ?? made.sky ?? ground };
 }
