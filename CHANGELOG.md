@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## Next
+
+No look changes, and nothing in `src/`: a game need not take it.
+
+- `npm run map`: loose things on a map (`map.things`, `thing()`), a map without Pip's picture, a budget of its own ([`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places").
+
 ## 0.19.0
 
 No look changes: what the games build with it is the same, byte for byte (B1 and B2, [`docs/progress/B1.md`](docs/progress/B1.md), [`B2.md`](docs/progress/B2.md), [`docs/how-to.md`](docs/how-to.md), "A game takes what its places are made with"). A game that takes this version and changes nothing looks the same.

@@ -12,7 +12,14 @@
  *                                              trunks and peaks (both '#rrggbb')
  *                                              `ground?`: under its foot, where the colour that
  *                                              most of the picture has there is not the one
+ *                                              `foot: false`: it does not fade into that colour
  *   export async function pip(canvas)          -> { renderer, scene, camera }
+ * and if the map shows loose things as well, or has a Pip of its own:
+ *   map.things = { island: 340, … }            how wide each of them is
+ *   export async function thing(name, canvas)  -> { renderer, scene, camera }
+ *                                              `edge: { colour, wide }`: a line round its outline
+ *   map.pip = false                            no picture of Pip
+ *   map.budget = 400                           KB, where so many pictures need more than 300
  * with only what belongs in the picture visible. The canvas is 1024x768 CSS px.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -24,7 +31,7 @@ import { shot } from './shot.js';
 
 /** A place picture is this wide unless the game says less, Pip this wide at most; seven places stay near 250 KB. */
 const WIDE = { place: 1152, pip: 240 };
-const QUALITY = { place: 0.72, pip: 0.85 };
+const QUALITY = { place: 0.72, thing: 0.72, pip: 0.85 };
 /** The share of a place picture that fades into its ground colour. */
 const FADE = 0.08;
 const BUDGET_KB = 300;
@@ -57,15 +64,14 @@ const url = `${server.resolvedUrls.local[0]}__map.html`;
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 
 /** One thing of the map, in a page of its own. */
-async function take(name, narrow) {
+async function take(name, kind, narrow) {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
   try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(url);
-    const kind = name === 'pip' ? 'pip' : 'place';
-    const made = await page.evaluate(shot, { scenes: SCENES, name, wide: (kind === 'place' && narrow) || WIDE[kind], quality: QUALITY[kind], fade: FADE });
+    const made = await page.evaluate(shot, { scenes: SCENES, name, kind, wide: narrow || WIDE[kind], quality: QUALITY[kind], fade: FADE });
     if (errors.length) throw new Error(`${name}: ${errors.join('; ')}`);
     return { name, ...made };
   } finally {
@@ -90,18 +96,26 @@ try {
   const folder = join(dir, map.folder);
   mkdirSync(folder, { recursive: true });
   const places = [];
+  const things = [];
   let total = 0;
-  for (const name of [...map.places, 'pip']) {
-    const made = await take(name, map.wide);
-    const bytes = Buffer.from(made.data.split(',')[1], 'base64');
+  const wanted = [
+    ...map.places.map((name) => [name, 'place', map.wide]),
+    ...Object.entries(map.things ?? {}).map(([name, wide]) => [name, 'thing', wide]),
+    ...(map.pip === false ? [] : [['pip', 'pip']]),
+  ];
+  for (const [name, kind, wide] of wanted) {
+    const picture = await take(name, kind, wide);
+    const bytes = Buffer.from(picture.data.split(',')[1], 'base64');
     writeFileSync(join(folder, `${name}.webp`), bytes);
     total += bytes.length;
-    console.log(`${name}: ${made.width}x${made.height}, ${Math.round(bytes.length / 1024)} KB${made.ground ? `, ground ${made.ground}` : ''}`);
-    if (name !== 'pip') places.push(made);
+    console.log(`${name}: ${picture.width}x${picture.height}, ${Math.round(bytes.length / 1024)} KB${picture.ground ? `, ground ${picture.ground}` : ''}`);
+    if (kind === 'place') places.push(picture);
+    if (kind === 'thing') things.push(picture);
   }
-  writeFileSync(join(folder, 'places.css'), sheetOf(places));
+  writeFileSync(join(folder, 'places.css'), sheetOf(places, { things, pip: map.pip !== false }));
   console.log(`together ${Math.round(total / 1024)} KB in ${map.folder}`);
-  if (total > BUDGET_KB * 1024) throw new Error(`more than ${BUDGET_KB} KB: the map is loaded and kept offline as a whole`);
+  const budget = map.budget ?? BUDGET_KB;
+  if (total > budget * 1024) throw new Error(`more than ${budget} KB: the map is loaded and kept offline as a whole`);
 } finally {
   await browser.close();
   await server.close();
