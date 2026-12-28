@@ -205,7 +205,7 @@ Then: **players notice nothing.** `dist/manifest.webmanifest`, `sw.js`, `unsuppo
 The screens that every game has: start, map, settings and a level, on a small phone and a tablet (AX8, [`accessibility.md`](accessibility.md)). Buttons are found by their `data-key` (`map`, `settings`, `play`).
 
 1. `tools/screens.mjs` calls `screensCli({ root, playwright, vite, axe })` of `pips-engine/check/screens.mjs`, with its own `playwright` and `vite`, and `axe-core` as an exact development dependency. `package.json` gets `"screens": "npm run build && node tools/screens.mjs"`.
-2. `npm run screens`, and `npm run screens -- webkit` where WebKit is installed. A game whose screens open otherwise gives `screens`, a table from a name to the `data-key` that opens it (`null` for the start screen).
+2. `npm run screens`, and `npm run screens -- webkit` where WebKit is installed. A game whose screens open otherwise gives `screens`, a table from a name to the `data-key` that opens it (`null` for the start screen). A screen that takes a while to come, such as a park that is loaded first, is `{ open, until }`: `until` is a selector that is there once it has (`.home[hidden]`). Without it, a slow machine looks at the screen before.
 3. What it finds and cannot be mended yet goes, line for line as printed, into `tests/screens-known.json`. Nothing new gets past it. A mend that changes what a child sees goes to the owner first.
 4. `screens: true` in the call of the shared workflow.
 

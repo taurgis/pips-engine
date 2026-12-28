@@ -16,7 +16,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const SIZES = [{ width: 375, height: 667 }, { width: 1024, height: 768 }];
-/** Where each screen is, from the start screen: the `data-key` of what opens it. */
+/**
+ * Where each screen is, from the start screen: the `data-key` of what opens it, or
+ * `{ open, until }` for a screen that takes a while to come: `until` is a CSS
+ * selector that is there once it has, such as `.home[hidden]`.
+ */
 export const SCREENS = { start: null, map: 'map', settings: 'settings', play: 'play' };
 export const LETTER = 14;
 export const TARGET = 44;
@@ -56,7 +60,7 @@ async function axeFinds(page, axe) {
 }
 
 /** One screen on a fresh device: what went wrong, and with `axe` what is not good to use. */
-async function look(browser, url, { size, open, axe, wait }) {
+async function look(browser, url, { size, open, until, axe, wait }) {
   const context = await browser.newContext({ viewport: size, hasTouch: true, locale: 'en-GB' });
   const page = await context.newPage();
   const errors = [];
@@ -73,6 +77,7 @@ async function look(browser, url, { size, open, axe, wait }) {
     await page.goto(url);
     await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 60_000 });
     if (open) await page.click(`[data-key="${open}"]`, { timeout: 30_000 });
+    if (until) await page.waitForSelector(until, { state: 'attached', timeout: 60_000 });
     await page.waitForTimeout(wait);
     if (!axe) return errors;
     return [...errors, ...await axeFinds(page, axe), ...await page.evaluate(tooSmall, { letter: LETTER, target: TARGET })];
@@ -85,13 +90,15 @@ async function look(browser, url, { size, open, axe, wait }) {
 
 /**
  * Every line found, as `screen width: what`. `url` is the served game.
- * @param {{ browser: any, url: string, axe?: { source: string }, screens?: Record<string, string|null>, wait?: number }} how
+ * @typedef {string|null|{ open: string, until: string }} Screen
+ * @param {{ browser: any, url: string, axe?: { source: string }, screens?: Record<string, Screen>, wait?: number }} how
  */
 export async function lookAround({ browser, url, axe, screens = SCREENS, wait = 3000 }) {
   const found = new Set();
   for (const size of SIZES) {
-    for (const [screen, open] of Object.entries(screens)) {
-      for (const line of await look(browser, url, { size, open, axe, wait })) found.add(`${screen} ${size.width}: ${line}`);
+    for (const [screen, at] of Object.entries(screens)) {
+      const { open, until } = typeof at === 'string' ? { open: at, until: undefined } : at ?? {};
+      for (const line of await look(browser, url, { size, open, until, axe, wait })) found.add(`${screen} ${size.width}: ${line}`);
     }
   }
   return [...found].sort();
