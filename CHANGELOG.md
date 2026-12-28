@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.30.0
+
+No look changes: nothing a game has is different. The platform and app parts of the games are shared (D1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the platform and app parts", [`docs/progress/D1.md`](docs/progress/D1.md)). A game that takes this version and changes nothing stays as it is.
+
+- `platform/`: the back button, install, updates, crash reports, the play limits and whether the page is zoomed; `ui/base/zoom.js`.
+- `app/`: the frame loop, play time, crash reports, the guard, a lost WebGL context, a new size, the test hook, the start-up error, the button sound, the saved choices and the places made ahead.
+- `platform/shell.js`: what differs between web and app. A build with the export condition `app` gets a version that does nothing.
+- `today()` of `platform/play-time.js` takes what a day counts.
+
 ## 0.29.0
 
 No look changes: nothing a game has is different. New in `world/life/` (B3b of [`docs/sharing.md`](docs/sharing.md), part 1, [`docs/progress/B3b.md`](docs/progress/B3b.md)): butterflies, birds, dragonflies, an owl, a snail, falling leaves and buds, as Burrow draws them, each also ready made as `{ object, update(t, calm) }` for another game.

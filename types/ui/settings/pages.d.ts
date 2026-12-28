@@ -32,22 +32,22 @@ export namespace PAGES {
  */
 declare function installSteps(screen: {
     up(): void;
-}): (HTMLParagraphElement | HTMLButtonElement | HTMLOListElement)[];
+}): (HTMLButtonElement | HTMLOListElement | HTMLParagraphElement)[];
 /** @param {{ exportSave(): string }} screen */
 declare function backup_1(screen: {
     exportSave(): string;
-}): (HTMLParagraphElement | HTMLButtonElement)[];
+}): (HTMLButtonElement | HTMLParagraphElement)[];
 /** @param {{ importSave(text: string): string, done(note: string): void }} screen */
 declare function restore_1(screen: {
     importSave(text: string): string;
     done(note: string): void;
-}): (HTMLParagraphElement | HTMLButtonElement)[];
+}): (HTMLButtonElement | HTMLParagraphElement)[];
 /** @param {{ reset(): void, up(): void, done(note: string): void }} screen */
 declare function reset_1(screen: {
     reset(): void;
     up(): void;
     done(note: string): void;
-}): (HTMLParagraphElement | HTMLButtonElement)[];
+}): (HTMLButtonElement | HTMLParagraphElement)[];
 /** The full texts ship with the game and are cached with it: no link leads out. */
 declare function licenses_1(): HTMLPreElement[];
 export {};

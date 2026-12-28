@@ -5,5 +5,5 @@
 export function accessPart(screen: Parameters<typeof childSwitches>[0] & {
     extraClear?: boolean;
     moreSwitches?(): import("./switches.js").Switch[];
-}): (HTMLParagraphElement | HTMLButtonElement)[];
+}): (HTMLButtonElement | HTMLParagraphElement)[];
 import { childSwitches } from './switches.js';

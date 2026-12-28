@@ -8,4 +8,4 @@ export function aboutPart(screen: {
     crashAvailable(): boolean;
     privacyPage(): string;
     open(view: string): void;
-}): (HTMLParagraphElement | HTMLAnchorElement | HTMLButtonElement)[];
+}): (HTMLAnchorElement | HTMLButtonElement | HTMLParagraphElement)[];
