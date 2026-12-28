@@ -244,6 +244,8 @@ Every line also says: what the calm version does, what "Extra clear" hides, how 
 
 ### FO1, Pocket Forts takes the loose parts
 
+**Done** (2026-12-28, [`progress/FO1.md`](progress/FO1.md)): all but the turn screen, which looks different. What follows is the plan as it was.
+
 Forts pins 0.8.0. Its `number-words.js`, `locale-list.js` and `slid-taps.js` are the engine's to the letter; `ghost-taps.js` and `back-navigation.js` but for comments (the last one comes with D1); `turn.js` and `parental-gate.js` differ in 15 and 19 lines.
 1. Raise the engine first, alone. Forts uses the music and Pip's voice: `npm run compare:sound` on 0.8.0 and the new version must be the same, or say what changed since.
 2. Then the files that are the same. The gate and the turn screen only if `compare:screens` can show no difference; else leave them.
