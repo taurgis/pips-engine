@@ -124,6 +124,8 @@ async function check(name, urls) {
     for (const said of drawn.refused) wrong.push(`a shader is refused: ${said}`);
     if (drawn.glError) wrong.push(`WebGL error ${drawn.glError}`);
     wrong.push(...drawn.problems);
+    // A few pixels may fall on the very edge of a stroke.
+    if (!(drawn.faceTwin <= 20)) wrong.push(`face-flat.js paints ${drawn.faceTwin} pixels of his face otherwise than face-paint.js`);
     const { programs, late } = drawn.compiled;
     if (!programs || late) wrong.push(`engine.compile() made ${programs} programs and the first picture ${late} more`);
     if (update) {
