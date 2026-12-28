@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.27.0
+
+No look changes, and nothing in `src/`.
+
+- `check/screens.mjs`: a screen can say when it is there, `{ open, until }`. A slow machine looked at the start screen while a park was still loading.
+
 ## 0.26.0
 
 No look changes, and nothing in `src/`. The test kit and the parts that build a game's page are shared (T2 and W1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the test kit" and "A game takes the page and the pictures"). A game that takes this version and changes nothing stays as it is.

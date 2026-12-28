@@ -16,12 +16,12 @@ const RIGHT = page('<button data-key="play" style="width:48px;height:48px;font-s
 const WRONG = page(`<p style="font-size:12px">small print</p><button data-key="play" style="width:30px;height:30px"></button>
 <p hidden style="font-size:8px">not seen</p><script>console.error('broken')</script>`);
 
-async function finds(html) {
+async function finds(html, screens = { start: null }) {
   const server = createServer((request, response) => response.end(request.url === '/' ? html : ''));
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   const browser = await playwright.chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
   try {
-    return await lookAround({ browser, url: `http://127.0.0.1:${server.address().port}/`, axe, screens: { start: null }, wait: 100 });
+    return await lookAround({ browser, url: `http://127.0.0.1:${server.address().port}/`, axe, screens, wait: 100 });
   } finally {
     await browser.close();
     server.close();
@@ -38,4 +38,14 @@ test('a small letter, a small button, a button without a name and an error are f
     assert.match(found, said);
   }
   assert.doesNotMatch(found, /not seen|8 px/);
+});
+
+// The park of a game may take seconds to come, and the start screen stays up meanwhile.
+const SLOW = page(`<div id="home"><p style="font-size:12px">small print</p><button data-key="play" style="width:48px;height:48px;font-size:16px"
+ onclick="setTimeout(() => { document.getElementById('home').hidden = true; }, 800)">Go</button></div>`);
+
+test('a screen that takes a while is looked at once it is there', async () => {
+  const early = await finds(SLOW, { play: 'play' });
+  assert.match(early.join('\n'), /play 375: letter under 14 px: p/);
+  assert.deepEqual(await finds(SLOW, { play: { open: 'play', until: '#home[hidden]' } }), []);
 });
