@@ -6,8 +6,12 @@ export function turnAt(t: any, offset: any, period: any): {
 /**
  * @template P
  * @param {(marks: ReturnType<typeof sheet>) => P} make adds the pieces
+ * @param {object} [how]
+ * @param {number} [how.opacity] below 1: the drawing lets what is behind it through
  */
-export function drawing<P>(make: (marks: ReturnType<typeof sheet>) => P): {
+export function drawing<P>(make: (marks: ReturnType<typeof sheet>) => P, { opacity }?: {
+    opacity?: number;
+}): {
     parts: P;
     mesh: any;
     array: Float32Array;
@@ -15,6 +19,13 @@ export function drawing<P>(make: (marks: ReturnType<typeof sheet>) => P): {
     done(recoloured?: boolean): void;
     dispose(): void;
 };
+/**
+ * A drawing whose whole picture follows from the time.
+ * @param {ReturnType<typeof drawing>} drawn
+ * @param {(t: number, calm: boolean) => void} paint draws it at `t` seconds, at rest in calm motion
+ * @returns {LifeThing}
+ */
+export function moving(drawn: ReturnType<typeof drawing>, paint: (t: number, calm: boolean) => void): LifeThing;
 export function chance(seed: any, i: any, n?: number): number;
 export type LifeThing = {
     /**

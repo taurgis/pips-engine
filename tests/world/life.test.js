@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { balloons } from '../../src/world/life/balloons.js';
 import { birds } from '../../src/world/life/birds.js';
 import { buds } from '../../src/world/life/buds.js';
 import { butterflies } from '../../src/world/life/butterflies.js';
 import { dragonflies } from '../../src/world/life/dragonflies.js';
+import { fish } from '../../src/world/life/fish.js';
+import { glints } from '../../src/world/life/glints.js';
 import { leaves } from '../../src/world/life/leaves.js';
 import { owl } from '../../src/world/life/owls.js';
+import { reeds } from '../../src/world/life/reeds.js';
 import { snail } from '../../src/world/life/snails.js';
 
 const SPOTS = /** @type {[number, number][]} */ ([[0, 0], [1.5, 0.4], [3, -0.2], [0.6, 1.4], [2.2, 1.1], [1, -0.8]]);
@@ -20,6 +24,10 @@ const THINGS = {
   snail: [() => snail(), 190],
   leaves: [() => leaves({ from: [0, 3], to: [2, 3], drop: 3 }), 210],
   buds: [() => buds({ spots: [[0, 0], [1, 0]] }), 160],
+  glints: [() => glints({ spots: Array.from({ length: 16 }, (_, i) => [i, 0]) }), 390],
+  reeds: [() => reeds({ clumps: [[0, 0], [2, 0, 1.2]] }), 80],
+  balloons: [() => balloons({ bunches: [[0, 0]] }), 180],
+  fish: [() => fish({ from: [-2, 0], to: [2, 0.5] }), 100],
 };
 
 const corners = (thing) => [...thing.object.geometry.getAttribute('position').array];
