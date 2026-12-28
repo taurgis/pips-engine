@@ -6,7 +6,7 @@
  * Run: npm run map -- <game checkout>
  *
  * The game says what to draw in `tools/map-scenes.js`:
- *   export const map = { folder: 'src/…', places: ['meadow', …] };
+ *   export const map = { folder: 'src/…', places: ['meadow', …] };   `wide?`: narrower for many places
  *   export async function place(name, canvas)  -> { renderer, scene, camera, sky, behind }
  *                                              sky: over the last hills; behind: low down, between
  *                                              trunks and peaks (both '#rrggbb')
@@ -20,7 +20,7 @@ import { createServer } from 'vite';
 import { sheetOf } from './css.mjs';
 import { shot } from './shot.js';
 
-/** A place picture is this wide, Pip this wide at most; seven places stay near 250 KB. */
+/** A place picture is this wide unless the game says less, Pip this wide at most; seven places stay near 250 KB. */
 const WIDE = { place: 1152, pip: 240 };
 const QUALITY = { place: 0.72, pip: 0.85 };
 /** The share of a place picture that fades into its ground colour. */
@@ -55,7 +55,7 @@ const url = `${server.resolvedUrls.local[0]}__map.html`;
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 
 /** One thing of the map, in a page of its own. */
-async function take(name) {
+async function take(name, narrow) {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
   try {
     const page = await context.newPage();
@@ -63,7 +63,7 @@ async function take(name) {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(url);
     const kind = name === 'pip' ? 'pip' : 'place';
-    const made = await page.evaluate(shot, { scenes: SCENES, name, wide: WIDE[kind], quality: QUALITY[kind], fade: FADE });
+    const made = await page.evaluate(shot, { scenes: SCENES, name, wide: (kind === 'place' && narrow) || WIDE[kind], quality: QUALITY[kind], fade: FADE });
     if (errors.length) throw new Error(`${name}: ${errors.join('; ')}`);
     return { name, ...made };
   } finally {
@@ -90,7 +90,7 @@ try {
   const places = [];
   let total = 0;
   for (const name of [...map.places, 'pip']) {
-    const made = await take(name);
+    const made = await take(name, map.wide);
     const bytes = Buffer.from(made.data.split(',')[1], 'base64');
     writeFileSync(join(folder, `${name}.webp`), bytes);
     total += bytes.length;
