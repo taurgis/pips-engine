@@ -7,7 +7,7 @@ import { express, tensionAt } from '../../src/audio/music/express.js';
 import { createReverb } from '../../src/audio/music/reverb.js';
 import { MusicEngine } from '../../src/audio/music/engine.js';
 import { midiToFrequency } from '../../src/audio/music/theory.js';
-import { FakeContext } from '../helpers/fake-audio.js';
+import { FakeContext } from '../../testing/fake-audio.js';
 import { THEMES } from './fixture.js';
 
 const rms = (data, from, length) => Math.sqrt(data.subarray(from, from + length).reduce((sum, v) => sum + v * v, 0) / length);

@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.26.0
+
+No look changes, and nothing in `src/`. The test kit and the parts that build a game's page are shared (T2 and W1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the test kit" and "A game takes the page and the pictures"). A game that takes this version and changes nothing stays as it is.
+
+- `testing/`: the helpers and fakes, the harnesses of the settings and the start screen, the rules for sound, code and pages, and the browser tests.
+- `page/plugin.mjs`, `page/install.mjs`: the script for old browsers, the manifest and the service worker's lists.
+- `brand/`, `sound/`: the icons and launch images, the pictures of the game, how loud it sounds, and the sound board.
+- `check/compat.mjs` no longer asks for `public/unsupported.js`: it checks the one in the build, and the game's own when there is one.
+
 ## 0.25.0
 
 No look changes. The settings take what only Sunfair has as arguments (SF4b of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the shared screens"). All are optional; a game that gives none stays as it is.

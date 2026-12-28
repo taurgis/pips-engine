@@ -1,7 +1,7 @@
 /**
  * Browser floor of a game: Safari/iOS 15 (also Chrome/Edge 111, Firefox 114).
  * Checks sources and, after `npm run build`, the bundle:
- *  - public/unsupported.js parses as ES5;
+ *  - unsupported.js, the game's own or the engine's in the build, parses as ES5;
  *  - no APIs or CSS newer than Safari 15, and CSS without nesting;
  *  - index.html keeps the unsupported fallback before the module script;
  *  - the bundle parses as ES2021 without top-level await, and dist/ is complete.
@@ -34,7 +34,8 @@ function checkSources(root, acorn, fail) {
   const src = join(root, 'src');
   for (const file of walk(src, '.js')) checkJs(relative(root, file), stripComments(read(file)), fail);
   for (const file of walk(src, '.css')) checkCss(relative(root, file), read(file), fail);
-  checkEs5(acorn, 'public/unsupported.js', read(join(root, 'public/unsupported.js')), fail);
+  // A game that takes the script from the engine (tools/page/plugin.mjs) has no file of its own; the build's is checked below.
+  if (existsSync(join(root, 'public/unsupported.js'))) checkEs5(acorn, 'public/unsupported.js', read(join(root, 'public/unsupported.js')), fail);
 
   const html = read(join(root, 'index.html'));
   checkShell('index.html', html, fail);

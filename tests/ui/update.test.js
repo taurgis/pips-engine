@@ -7,7 +7,7 @@ import { LOCALE_IDS, setLocale } from '../../src/i18n/index.js';
 import { updateBanner } from '../../src/ui/update/index.js';
 import messages from '../../src/ui/update/messages.js';
 import { root } from '../helpers/files.mjs';
-import { installDom } from './fake-page.js';
+import { installDom } from '../../testing/fake-dom.js';
 
 function setUp() {
   installDom();

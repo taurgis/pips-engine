@@ -6,7 +6,7 @@ import { createBank, notesFor } from '../../src/audio/music/bank.js';
 import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
 import { bodyGain, thump } from '../../src/audio/music/partials.js';
 import { phraseAt, phraseOf, ROLES } from '../../src/audio/music/lines.js';
-import { FakeContext } from '../helpers/fake-audio.js';
+import { FakeContext } from '../../testing/fake-audio.js';
 import { theme, THEMES } from './fixture.js';
 
 const HIGH = theme('high', { tune: THEMES.menu.song.tune.map(([at, midi, dur]) => [at, midi + 12, dur]) });
