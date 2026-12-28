@@ -8,10 +8,13 @@ import { butterflies } from '../../src/world/life/butterflies.js';
 import { dragonflies } from '../../src/world/life/dragonflies.js';
 import { fish } from '../../src/world/life/fish.js';
 import { glints } from '../../src/world/life/glints.js';
+import { jellyfish } from '../../src/world/life/jellyfish.js';
 import { leaves } from '../../src/world/life/leaves.js';
 import { owl } from '../../src/world/life/owls.js';
 import { reeds } from '../../src/world/life/reeds.js';
 import { snail } from '../../src/world/life/snails.js';
+import { swimmer } from '../../src/world/life/swimmer.js';
+import { turtle } from '../../src/world/life/turtle.js';
 import { whale } from '../../src/world/life/whale.js';
 
 const SPOTS = /** @type {[number, number][]} */ ([[0, 0], [1.5, 0.4], [3, -0.2], [0.6, 1.4], [2.2, 1.1], [1, -0.8]]);
@@ -74,6 +77,30 @@ test('the whale passes, waits out of the picture and hangs still in calm motion'
   assert.ok(triangles <= 2000, `${triangles} triangles`);
   thing.dispose();
 });
+
+for (const [name, kind] of Object.entries({ turtle, jellyfish })) {
+  test(`${name}: passes, waits out of the picture and hangs still in calm motion`, () => {
+    const thing = swimmer(kind, { from: [-3, 0], to: [3, 0], speed: 0.5, quiet: 5, colour: '#3a6fc0', opacity: 0.7 });
+    const holder = thing.object.children[0];
+    const mesh = /** @type {import('three').SkinnedMesh} */ (thing.object.getObjectByName('animal'));
+    const bones = () => mesh.skeleton.bones.flatMap((bone) => [...bone.position.toArray(), ...bone.quaternion.toArray()]);
+    thing.update(6);
+    assert.equal(holder.position.x, 0);
+    const swimming = bones();
+    thing.update(9.3);
+    assert.notDeepEqual(bones(), swimming);
+    thing.update(6);
+    assert.deepEqual(bones(), swimming);
+    thing.update(14);
+    assert.ok(!holder.visible);
+    thing.update(0, true);
+    const still = bones();
+    assert.equal(thing.update(20, true), false);
+    assert.deepEqual(bones(), still);
+    assert.ok(mesh.geometry.getIndex().count / 3 <= 9000, `${mesh.geometry.getIndex().count / 3} triangles`);
+    thing.dispose();
+  });
+}
 
 test('a bud opens at a tap and closes again', () => {
   const thing = buds({ spots: [[0, 0]] });
