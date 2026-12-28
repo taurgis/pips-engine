@@ -35,7 +35,7 @@ sitting up like a person, the others on four legs. It also still carries the fig
 (`Fox.js`, `pipModel.js`), reached only from its tests: check before removing.
 (Corrected in P3, 2026-12-27: by then Burrow had the newer legs, shoulder blade, steps and cheer already. It differed in the white belly, the scarf,
 the coarser Pip on Battery saver and how he pointed. `Fox.js` and `pipModel.js` are gone.)
-Forts has a flat drawing of Pip. Sunfair bakes him to pixels from its own copy (`art/models/pip/`, 70 to 97% alike).
+Forts had a flat drawing of Pip (since 2026-12-28 it shows the fox of the engine, see section 5). Sunfair bakes him to pixels from its own copy (`art/models/pip/`, 70 to 97% alike).
 
 **Other animals.** Burrow and Penguins `guests/rig.js` and Starfish `animals/rig.js` are three versions of one idea: parts glued into one skinned
 mesh, an ink line, bones placed from the moment alone. Different for a reason: Burrow backs out of its hole, Penguins has `where()`, Starfish has chains, the porthole `fit` and
@@ -139,7 +139,9 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 
 P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and S1 may run beside them. In one game repository only one engine package at a time.
 
-**Forts** takes S1, then the parts of U1 and D1 that are the same (FO1 in [`sharing.md`](sharing.md)). Its troops and flat Pip stay.
+**Forts** takes S1, then the parts of U1 and D1 that are the same (FO1 in [`sharing.md`](sharing.md)). Its troops stay its own. Its flat Pip was to stay too; since 2026-12-28 it shows
+the fox of the engine as well: alive where the battle stands still, and as pictures drawn ahead from the same fox during a battle (`npm run pip` in Forts, after a
+version that changes Pip).
 **Sunfair** moves over too, in steps of its own: section 5a.
 **A new game** starts from the engine instead of from a copy of the last game.
 
