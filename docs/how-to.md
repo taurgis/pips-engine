@@ -258,7 +258,7 @@ The stretches of the map wear the game's own places, one picture each without it
 | `pip(canvas)` | `{ renderer, scene, camera }`: Pip alone, as he waits |
 
 2. `npm run map -- <game checkout>`, in the engine. It writes one WebP for each place, `pip.webp` and `places.css` into the folder, and fails when together they pass 300 KB. Look at the pictures. Run it again when a place or Pip changes, and commit what it made.
-3. The map imports `pips-engine/ui/walk/walk.css`, then the game's `places.css`, then its own style sheet, and says which element is which:
+3. The map imports `pips-engine/ui/walk/walk.css` (the game's import rules allow `pips-engine/ui/walk/` in `ui/`), then the game's `places.css`, then its own style sheet, and says which element is which:
 
 | Class | Element |
 | --- | --- |
