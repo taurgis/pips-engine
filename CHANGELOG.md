@@ -2,6 +2,10 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.32.0
+
+No look changes: nothing a game has is different. New in `world/life/` (B3b, part 3, [`docs/progress/B3b.md`](docs/progress/B3b.md)): the turtle and the jellyfish with their rig, as Starfish has them, the humpback's shape, as Penguins has it, `swimmer()` for one that passes and `whale()` for a whale that swims by far off. No game takes them yet.
+
 ## 0.31.0
 
 No look changes: nothing a game has is different. The platform and app parts of the games are shared (D1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the platform and app parts", [`docs/progress/D1.md`](docs/progress/D1.md)). A game that takes this version and changes nothing stays as it is.
