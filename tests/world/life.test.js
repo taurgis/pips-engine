@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { birds } from '../../src/world/life/birds.js';
+import { buds } from '../../src/world/life/buds.js';
+import { butterflies } from '../../src/world/life/butterflies.js';
+import { dragonflies } from '../../src/world/life/dragonflies.js';
+import { leaves } from '../../src/world/life/leaves.js';
+import { owl } from '../../src/world/life/owls.js';
+import { snail } from '../../src/world/life/snails.js';
+
+const SPOTS = /** @type {[number, number][]} */ ([[0, 0], [1.5, 0.4], [3, -0.2], [0.6, 1.4], [2.2, 1.1], [1, -0.8]]);
+
+/** Every thing there is, and the most triangles it may be. */
+const THINGS = {
+  butterflies: [() => butterflies({ spots: SPOTS }), 210],
+  birds: [() => birds({ perches: [{ at: [0, 0], kind: 'robin', facing: 1 }, { at: [1, 0], kind: 'dunnock', facing: -1 }] }), 200],
+  dragonflies: [() => dragonflies({ spots: SPOTS }), 120],
+  owl: [() => owl(), 190],
+  snail: [() => snail(), 190],
+  leaves: [() => leaves({ from: [0, 3], to: [2, 3], drop: 3 }), 210],
+  buds: [() => buds({ spots: [[0, 0], [1, 0]] }), 160],
+};
+
+const corners = (thing) => [...thing.object.geometry.getAttribute('position').array];
+
+for (const [name, [make, most]] of Object.entries(THINGS)) {
+  test(`${name}: the same picture at the same time, whatever came before`, () => {
+    const [a, b] = [make(), make()];
+    for (let t = 0; t < 40; t += 0.37) a.update(t);
+    a.update(12.3);
+    b.update(12.3);
+    assert.deepEqual(corners(a), corners(b));
+    assert.ok(corners(a).every(Number.isFinite));
+  });
+
+  test(`${name}: nothing moves in calm motion`, () => {
+    const thing = make();
+    thing.update(0, true);
+    const before = corners(thing);
+    for (let t = 1; t < 60; t += 1.7) assert.equal(thing.update(t, true), false);
+    assert.deepEqual(corners(thing), before);
+  });
+
+  test(`${name}: stays light`, () => {
+    const triangles = make().object.geometry.getIndex().count / 3;
+    assert.ok(triangles <= most, `${triangles} triangles`);
+  });
+}
+
+test('a bud opens at a tap and closes again', () => {
+  const thing = buds({ spots: [[0, 0]] });
+  thing.update(0);
+  const shut = corners(thing);
+  thing.tap(0, 1);
+  thing.update(4);
+  assert.notDeepEqual(corners(thing), shut);
+  thing.update(30);
+  assert.deepEqual(corners(thing), shut);
+});
+
+test('no thing of a background leaves anything to chance', () => {
+  const folder = new URL('../../src/world/life/', import.meta.url);
+  for (const file of readdirSync(folder)) {
+    assert.doesNotMatch(readFileSync(new URL(file, folder), 'utf8'), /Math\.random|Date\.now|performance\.now/, file);
+  }
+});

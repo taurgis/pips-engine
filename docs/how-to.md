@@ -9,6 +9,7 @@
 | Animals of one mesh: the rig, movement, legs, shapes | `src/creatures/` | `tests/creatures/`; the creature cell of `npm run draw`, the guests in `compare` |
 | Whole animals to pick from, and what they wear | `src/creatures/animals.js`, `animals/`, `extras/` | `tests/creatures/animals.test.js`; the hedgehog cells of `npm run draw`; the gallery |
 | The land far off and its things, and what a kit of places is made with | `src/world/` | `tests/world/`; the far-land cell of `npm run draw`; `compare` in a game |
+| What lives in a background: butterflies, birds, dragonflies, an owl, a snail, leaves, buds | `src/world/life/` | `tests/world/life.test.js` |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
