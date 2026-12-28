@@ -1,0 +1,61 @@
+/**
+ * What is made ahead: the level that Next will open, and nothing that would push
+ * it out again (the board holds one set of pieces ahead).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPlaceAhead } from '../../src/app/place-ahead.js';
+import { installBrowser, settle } from '../../testing/fake-browser.js';
+
+/** Fifty levels, twenty in each place. */
+const placeOf = (id) => ['floe', 'slide', 'bay'][Math.floor((id - 1) / 20)];
+const LEVELS = Array.from({ length: 50 }, (_, i) => /** @type {any} */ ({ id: i + 1, place: placeOf(i + 1) }));
+
+function setUp() {
+  const made = [];
+  const ahead = createPlaceAhead({
+    board: /** @type {any} */ ({ ahead: (place, level) => { made.push([place.name, level?.id ?? null]); return []; } }),
+    levels: LEVELS,
+    placeFor: (name) => /** @type {any} */ ({ name }),
+    run: (plan) => { for (const step of plan()) step(); },
+  });
+  return { ahead, made };
+}
+
+test('the next level is made ahead, with the place it lies in', () => {
+  const { ahead, made } = setUp();
+  ahead.ready(LEVELS[11], 13);
+  // Level 20 is the last on the sunny floe, level 21 the first on the slide.
+  ahead.ready(LEVELS[19], 21);
+  assert.deepEqual(made, [['floe', 13], ['slide', 21]]);
+});
+
+test('the level on the screen is not made again', () => {
+  const { ahead, made } = setUp();
+  ahead.ready(LEVELS[4], 5);
+  assert.deepEqual(made, []);
+});
+
+test('for the map only the other places are made', () => {
+  const { ahead, made } = setUp();
+  ahead.map('floe', [1, 11, 21, 31]);
+  assert.deepEqual(made, [['slide', null]]);
+});
+
+test('what was asked before is dropped: it has passed', async () => {
+  const browser = installBrowser();
+  const made = [];
+  const ahead = createPlaceAhead({
+    board: { ahead: (place) => [() => made.push(place.name)] },
+    levels: LEVELS,
+    placeFor: (name) => ({ name }),
+  });
+  ahead.map('floe', [21]);
+  ahead.map('floe', [41]);
+  for (let i = 0; i < 20; i++) {
+    browser.frame();
+    browser.advance(100);
+    await settle();
+  }
+  assert.deepEqual(made, ['bay']);
+});

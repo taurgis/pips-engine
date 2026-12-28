@@ -16,6 +16,11 @@
     "./sound/*.mjs": "./tools/sound/*.mjs",
     "./sound/board.js": "./tools/sound/board.js",
     "./testing/*": "./testing/*",
+    "./platform/shell.js": {
+      "types": "./types/platform/shell.web.d.ts",
+      "app": "./src/platform/shell.app.js",
+      "default": "./src/platform/shell.web.js"
+    },
     "./*.js": {
       "types": "./types/*.d.ts",
       "default": "./src/*.js"

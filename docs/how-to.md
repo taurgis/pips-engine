@@ -17,7 +17,9 @@
 | The map as a walk through the places: the way, the stops, the levels behind them, and its pictures | `src/ui/walk/`, `tools/map/` | `tests/ui/walk/`, `tests/tooling/map.test.js`; `npm run compare:screens -- ... map` in a game |
 | How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
-| Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/`, `src/platform/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
+| Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
+| What a game asks of the browser: back, install, updates, crash reports, play limits, zoom; what differs in an app | `src/platform/` | `tests/platform/` |
+| What a game's `main.js` wires up: the frame loop, play time, a lost context, the button sound, the saved choices | `src/app/` | `tests/app/`; the game's browser tests |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
 | The test kit of a game: helpers, fakes, rules and browser tests | `testing/` | `tests/testing/`; `npm run verify` and `npm run e2e` in a game |
@@ -304,6 +306,44 @@ The bar that says a new version waits floats over the screen, so nothing moves w
 4. Look at the screen at 320x568, 375x667, 768x1024 and 1024x768: the bar may lie over the drawing or the name, not over a button.
 
 A game with its own words (Pip's Pocket Forts names itself) keeps its own markup with the classes `update-banner` and `update-button`, and takes only the style sheet. It can set `--update-bg`, `--update-button`, `--update-size` and `--update-z`.
+
+## A game takes the platform and app parts
+Steps 1 to 3 of "A game takes the engine". Nothing here reads or writes the save.
+
+**In the game stay three small files,** because Vite only fills in `import.meta.env` and `virtual:pwa-register` in a game's own code, and Sentry is a package of the game:
+
+```js
+// platform/crash-reports.js
+import { createCrashReports } from 'pips-engine/platform/shell.js';
+
+const reports = createCrashReports({
+  dsn: import.meta.env?.VITE_SENTRY_DSN || '',
+  release: import.meta.env?.VITE_RELEASE || undefined,
+  environment: import.meta.env?.MODE || 'production',
+  loadSdk: import.meta.env?.VITE_SENTRY_DSN ? () => import('./crash-sdk.js') : undefined,
+});
+export const crashReportsAvailable = () => reports.available();
+export const setCrashReports = (on) => reports.set(on);
+export const watchForCrashes = (options) => reports.watch(options);
+```
+
+`crash-sdk.js` stays as it is, and `pwa.js` takes `startUpdates` from `platform/shell.js`. Without `loadSdk` nothing is available.
+
+| The game's file | What it becomes |
+| --- | --- |
+| `platform/back-navigation.js`, `install.js`, `pwa-core.js`, `play-limits.js` | gone; `back-navigation.js` of the engine, `createInstall` of `platform/shell.js`, `levelLimits` or `createPlayLimits({ counts })` |
+| `app/loop.js`, `on-new-size.js`, `test-hook.js`, `recovery.js`, `guard.js` | gone; the engine's. A game that judges a slow device itself gives the loop `drawn` and `paused` |
+| `app/play-time.js` | gone; `createPlayTime(state)`, and `levelDone()` is now `done()` |
+| `app/crash.js` | hands the engine's `connectCrashReports` its own `{ set, watch }` |
+| `app/startup-error.js` | calls `showStartupError(error, 'the game’s name')` of the engine |
+| `app/button-sound.js` | calls `watchButtons(page, press, { own })`, with `settles: true` where buttons wait a moment when they appear |
+| `app/preferences.js` | gone; the engine's. `{ about }` for a game whose page says in each language what it is |
+| `app/place-ahead.js` | gone where it is the engine's |
+| `ui/base/zoom.js`, `shared/zoom.js` | gone; `guardZoom` of `ui/base/zoom.js`, `isZoomed` of `platform/zoom.js` |
+
+The tests of what left leave too; the engine has them in `tests/platform/` and `tests/app/`. A game keeps what is about its own: that a build without a DSN carries no Sentry (`crash-reports-build.test.js`), that nothing leaves before an adult's yes with the Sentry it has, and that `registerPwa` answers where there is no service worker.
+
+**An app** is built with `resolve: { conditions: ['app', ...defaultClientConditions] }`, `VitePWA({ disable: true, ... })` and no `VITE_SENTRY_DSN`. `platform/shell.js` is then `shell.app.js`: no reports, installed already, no new version, no link out. Leaving out `defaultClientConditions` breaks other packages.
 
 ## A game takes its board from the engine
 What is a game's own stays in the game and goes in as arguments. Its `render/engine/` files become a few lines each.

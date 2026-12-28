@@ -34,10 +34,10 @@ test('fox/ and look/ use no DOM, no storage and no Math.random()', () => {
   assert.deepEqual(wrong, []);
 });
 
-test('audio/, ui/, i18n/ and platform/ import no three, also not through another file', () => {
+test('audio/, ui/, i18n/, platform/ and app/ import no three, also not through another file', () => {
   // An app loads these before any picture, and a tool may load them without one.
   const wrong = [];
-  for (const start of files().filter((file) => /^src\/(audio|ui|i18n|platform)\//.test(file))) {
+  for (const start of files().filter((file) => /^src\/(audio|ui|i18n|platform|app)\//.test(file))) {
     const seen = new Set([start]);
     for (const file of seen) {
       for (const specifier of importsOf(source(file))) {

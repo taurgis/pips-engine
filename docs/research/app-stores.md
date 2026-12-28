@@ -152,7 +152,7 @@ Pip's Penguins still showed its loading picture after 16 seconds; in the longer 
 ## Order of work
 
 1. The engine work goes on as planned; nothing waits for the app.
-2. After the platform package (D1): one shared shell for each system, what a game adds to it, and a workflow that builds both. First result: an APK of one game to try on a phone.
+2. After the platform package (D1, built: `platform/shell.js`, export condition `app`, [`../how-to.md`](../how-to.md)): one shared shell for each system, what a game adds to it, and a workflow that builds both. First result: an APK of one game to try on a phone.
 3. The owner chooses which game goes first and opens the Google account. Closed test with 12 people.
 4. The Apple account, TestFlight on a real iPhone and an old iPad, then the App Store.
 5. The other games, one after the other.
