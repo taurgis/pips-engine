@@ -1,0 +1,43 @@
+/* "New version": the floating bar of Pip's Pocket Forts. A game may set
+ * --update-bg, --update-button, --update-size and --update-z. */
+
+/* One class more than a game's rule for every child of a screen, which would put it back in the flow. */
+body .update-banner { position: fixed; }
+.update-banner {
+  z-index: var(--update-z, 5);
+  left: 50%;
+  bottom: max(16px, var(--safe-bottom, 0px));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(520px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  color: var(--ink);
+  background: var(--update-bg, #fff8e6);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ink);
+  font-weight: 800;
+  font-size: var(--update-size, 16px);
+}
+.update-banner[hidden] { display: none; }
+.update-banner > :is(.icon, .update-icon) { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--coral, #fd6d5c); }
+.update-banner > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.update-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  color: #fff;
+  background: var(--update-button, #076f83);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font-weight: 900;
+  font-size: var(--update-size, 16px);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Chinese and Japanese break at a space or a mark. */
+:root:lang(ja) .update-banner > span,
+:root:lang(zh-Hans) .update-banner > span { word-break: keep-all; }

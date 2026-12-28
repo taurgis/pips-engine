@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.22.0
+
+**Looks, only the "new version" message of a game that takes it:** it floats at the bottom of the screen, as in Pip's Pocket Forts, and no longer takes a place between the buttons ([`docs/how-to.md`](docs/how-to.md), "A game takes the update bar"). Nothing else changes.
+
+- `ui/update/index.js`, `update.css`: the bar, with its words in 16 languages.
+
 ## 0.21.0
 
 No look changes. The map of the games is shared ([`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places", [`docs/progress/R6.md`](docs/progress/R6.md)). A game that takes this version and changes nothing stays as it is.
