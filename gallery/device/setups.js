@@ -9,7 +9,7 @@ import { FOUR_PLACES } from '../../src/look/shadow.js';
 /**
  * `show`: what stands in the picture. `quality`: the games' picture quality.
  * `scale`: that part of its sharpness. `shadow`: how the shadow is read.
- * @type {ReadonlyArray<{ id: string, show: 'empty'|'ground'|'pip'|'busy'|'water'|'mirror',
+ * @type {ReadonlyArray<{ id: string, show: 'empty'|'ground'|'pip'|'busy'|'water'|'mirror'|'stacked'|'skinned',
  *   quality?: 'high'|'saver', scale?: number, shadow?: 'four'|'one'|'off', precision?: 'mediump' }>}
  */
 export const SETUPS = Object.freeze([
@@ -28,6 +28,9 @@ export const SETUPS = Object.freeze([
   { id: 'mediump', show: 'busy', precision: 'mediump' },
   { id: 'water', show: 'water' },
   { id: 'mirror', show: 'mirror' },
+  // Four animals close up, stacked from shapes and of one piece (docs/animals.md, AN2).
+  { id: 'stacked', show: 'stacked' },
+  { id: 'skinned', show: 'skinned' },
 ]);
 
 /** Four fixed places in the shadow map (docs/improvements.md, IM3): the engine's since 0.6.0. */

@@ -4,7 +4,7 @@
  */
 
 /** What these numbers were made from. @internal */
-export const STAMP = '4003057a7f6475a0';
+export const STAMP = 'fed5044b82084463';
 export const STEP = 0.00005;
 
 export const SIZES = Object.freeze({

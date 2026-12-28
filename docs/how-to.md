@@ -146,6 +146,19 @@ The gallery shows every one, with its poses, its triangles and the lines to copy
 
 **A new animal** is a file in `creatures/animals/` with a kind (the top of `animals.js` says what that is), one with its numbers without Three.js, and a line in `tests/creatures/animals.test.js`. It comes from a finished game.
 
+## A game draws an animal of one piece
+After "A game takes the creatures". One kind at a time; the joints, poses, gaits and balls stay the game's.
+
+1. A tool in the game writes the skin: `writeFileSync('rabbit-skin.js', skinText(makeSkin(rabbit)))` with `skin/make.js`. Run it again after a change of the animal's shapes. `tools/skins.mjs` here does it for the hedgehog (`npm run skins`).
+2. Draw `skinned(rabbit, rabbitSkin)` (`creatures/skin.js`) in place of `rabbit`. The hedgehog's skin comes with the engine: `creatures/animals/hedgehog-skin.js`.
+3. A test per kind: `stampOf(rabbit) === rabbitSkin.of`, so that no changed shape keeps an old skin.
+4. **Wings and whatever else moves on its own** must not run into the rest: `{ ...shelduck, apart: /^wing/ }`. Feet with toes or claws stay sharp with `apart: /^paw/`.
+   **Look at every kind at Balanced,** where phones and tablets start: one whose legs or marks are lost keeps its stack. On Battery saver every animal stays stacked by itself.
+5. **Ears and tails sway on** when the pose says `loose` (0 to 1, less under a roof). Balls that measure the animal take `loosened(numbers, loose)` of `creatures/loose.js` as well.
+6. **Measure, then raise the balls, never the limits.** A skin runs a little past the shapes it was made from, and blends where a leg meets the body. A test of every drawn vertex against the balls finds where.
+
+The look changes, so the owner sees old beside new first.
+
 ## A game takes the sound
 Steps 1 to 4 above, and then:
 

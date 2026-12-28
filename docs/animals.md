@@ -85,6 +85,7 @@ The trial paints the eyes in the material, in the style of Pip's first trial. Th
 - **To mend from the trial:** a faint disc round eyes that are shut or glad; cream of the hedgehog's belly on its spines; the mouse looks grumpy with half-shut eyes; the claws of the mole became too soft to dig with.
 - `npm run clip` goes on measuring the balls. Joining puts the skin a little outside them (between two balls at most a quarter of the join, 0.011 for a body), so measure the skin once and raise the balls by that much, never the limits.
 - Fireflies' hedgehog (A4) is then the better one by itself. Asleep and awake from above is the test there; these eyes help with that.
+- **Built in 0.15.0** ([`progress/R7.md`](progress/R7.md), how-to "A game draws an animal of one piece"). A game asks kind by kind with `skinned(kind, data)`; nothing changes for one that does not. The eyes are Pip's: a white dome, the bead it had as the pupil, the light spot, and a stroke when shut. The joints kept rigid are the eyes, nose, ears, lids and whatever a kind names in `apart` (the shelduck's wings). A skin adds no triangles: it takes the room the balls had. On Battery saver the animals stay stacked, and a game may keep a kind stacked. The balls of a game had to grow by a few millimetres in places.
 - **Done when:** no seam or loose leg in any pose, in a row of pictures of every gait; who is who in grey at the size of a phone, at least as well as before; `npm run clip` green, limits untouched; the device page has a line with four animals.
 
 ### AN3 Loose parts follow
@@ -93,6 +94,7 @@ In the trial the rabbit's ears go to +0.30, back to −0.13, and rest.
 - **Exact steps.** A damped spring has a closed formula, so a step is right at any length and cannot blow up. With steps of 1/60 a leap is the same at 30 and 60 pictures. This replaces the way IM6 wanted to do it, and IM6 (Pip's springs, one set of sums) goes along here. _IM6 went first, on its own (0.12.0): for Pip the difference came from what ran once a picture, not from the springs, so he takes fixed steps ([`progress/IM6.md`](progress/IM6.md)). The formula is for the loose parts of AN3._
 - Every part has a most, and `npm run clip` measures with the parts at their most. In a tunnel or a row the most is smaller. That is an argument of the pose.
 - Calm mode: off, and at rest at once. A pose that is set (`dt` 0) keeps the swing; it does not start it again.
+- **Built in 0.15.0** (`creatures/loose.js`): the pose says how much, `pose.loose`, 0 to 1, and nothing swings without it. The springs run on the exact formula. Ears flop back far and barely stand up further, side to side only a little, the body squashes only a hair: the balls of Burrow left no more room. The tails got a touch more damping than first tried, to be still within 0.7 s.
 - **Done when:** ears, tail and belly of all animals pass their rest once and are still within 0.7 s; a leap differs less than 0.02 between 30 and 240 pictures (from IM6); `npm run clip` green with limits untouched.
 
 ### AN4 Alive, and they notice you

@@ -273,6 +273,8 @@ const place3 = (x, y, z) => ((Math.round(x * GRID) + 65536) * 131072 + Math.roun
  * average, as long as the line stays as wide on each of those faces.
  */
 function addInkNormal(geometry) {
+  // A skin of one piece brings its own (creatures/skin.js).
+  if (geometry.userData.inked) return geometry;
   const at = geometry.attributes.position.array;
   const normal = geometry.attributes.normal.array;
   const places = new Map();
