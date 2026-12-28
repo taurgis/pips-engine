@@ -1,5 +1,7 @@
-// Project-specific lint rules for Pip's engine (oxlint JS plugin, ESLint-style API).
+// The lint rules of the games and the engine (oxlint JS plugin, ESLint-style API).
 // Each rule is small on purpose: read `create(context)` top-down to see what it reports.
+// A game with a rule of its own makes a plugin of these and its own:
+//   export default { meta: shared.meta, rules: { ...shared.rules, 'my-rule': myRule } };
 
 // Safari/iOS 15 does not ship these. Use a helper from src/polyfills.js or an older idiom.
 const TOO_NEW_GLOBALS = new Set(['structuredClone']);
@@ -35,25 +37,32 @@ const noModernApis = {
   },
 };
 
+const STORE = /(^|[\\/])src[\\/]platform[\\/]store\.js$/;
+const ownedBy = (path) => new RegExp(`(^|[\\\\/])${path.replace(/\./g, '\\.').replaceAll('/', '[\\\\/]')}$`);
+
 const storageOnlyInStore = {
   meta: {
     type: 'problem',
     docs: { description: 'Browser storage may only be touched in src/platform/store.js (corruption-safe save layer).' },
-    schema: [],
+    // `{ indexedDB: 'src/platform/pictures.js' }` gives one kind of storage a file of its own.
+    schema: [{ type: 'object', additionalProperties: { type: 'string' } }],
   },
   create(context) {
-    const isStore = /(^|[\\/])src[\\/]platform[\\/]store\.js$/.test(context.filename ?? context.getFilename?.() ?? '');
-    if (isStore) return {};
-    const banned = new Set(['localStorage', 'sessionStorage', 'indexedDB']);
+    const file = context.filename ?? context.getFilename?.() ?? '';
+    const given = context.options?.[0] ?? {};
+    const banned = ['localStorage', 'sessionStorage', 'indexedDB'];
+    const owners = new Map(banned.map((name) => [name, given[name] ? ownedBy(given[name]) : STORE]));
     return {
       Identifier(node) {
-        if (!banned.has(node.name)) return;
+        const owner = owners.get(node.name);
+        if (!owner || owner.test(file)) return;
         const parent = node.parent;
         // Ignore `obj.localStorage` property names and `{ localStorage: x }` keys.
         const isOwnerGlobal = parent && parent.type === 'MemberExpression' && parent.object && ['window', 'globalThis', 'self'].includes(parent.object.name);
         if (parent && parent.type === 'MemberExpression' && parent.property === node && !parent.computed && !isOwnerGlobal) return;
         if (parent && parent.type === 'Property' && parent.key === node && !parent.computed) return;
-        context.report({ node, message: `Do not use ${node.name} here. Go through src/platform/store.js so saves stay validated and recoverable.` });
+        const where = given[node.name] ?? 'src/platform/store.js';
+        context.report({ node, message: `Do not use ${node.name} here. Go through ${where} so saves stay validated and recoverable.` });
       },
     };
   },

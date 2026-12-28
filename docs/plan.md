@@ -129,7 +129,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
 | **U1** | **Done 2026-12-28** ([`progress/U1.md`](progress/U1.md)). Base, settings, prompts, languages | engine, 5 games | S1 | no |
-| **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one | engine, 5 games | U1 | no |
+| **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one. **Engine part in 0.22.0** ([`progress/T1.md`](progress/T1.md)); the games take it next | engine, 5 games | U1 | no |
 | **D1** | Platform and the app shell, with the web/app seam. Saves last and alone: every key and every byte of an old save stays valid, tested with a save of each game | engine, 5 games | T1 | no |
 
 P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and S1 may run beside them. In one game repository only one engine package at a time.
