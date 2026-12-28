@@ -95,6 +95,8 @@ declare namespace _default {
         let calmHelp: string;
         let readAloudHelp: string;
         let leftHandHelp: string;
+        let extraClear: string;
+        let extraClearHelp: string;
     }
     namespace tr {
         let title_1: string;
@@ -282,6 +284,10 @@ declare namespace _default {
         export { readAloudHelp_1 as readAloudHelp };
         let leftHandHelp_1: string;
         export { leftHandHelp_1 as leftHandHelp };
+        let extraClear_1: string;
+        export { extraClear_1 as extraClear };
+        let extraClearHelp_1: string;
+        export { extraClearHelp_1 as extraClearHelp };
     }
     namespace id {
         let title_2: string;
@@ -464,6 +470,10 @@ declare namespace _default {
         export { readAloudHelp_2 as readAloudHelp };
         let leftHandHelp_2: string;
         export { leftHandHelp_2 as leftHandHelp };
+        let extraClear_2: string;
+        export { extraClear_2 as extraClear };
+        let extraClearHelp_2: string;
+        export { extraClearHelp_2 as extraClearHelp };
     }
     namespace ru {
         let title_3: string;
@@ -655,6 +665,10 @@ declare namespace _default {
         export { readAloudHelp_3 as readAloudHelp };
         let leftHandHelp_3: string;
         export { leftHandHelp_3 as leftHandHelp };
+        let extraClear_3: string;
+        export { extraClear_3 as extraClear };
+        let extraClearHelp_3: string;
+        export { extraClearHelp_3 as extraClearHelp };
     }
     namespace ar {
         let title_4: string;
@@ -861,6 +875,10 @@ declare namespace _default {
         export { readAloudHelp_4 as readAloudHelp };
         let leftHandHelp_4: string;
         export { leftHandHelp_4 as leftHandHelp };
+        let extraClear_4: string;
+        export { extraClear_4 as extraClear };
+        let extraClearHelp_4: string;
+        export { extraClearHelp_4 as extraClearHelp };
     }
 }
 export default _default;

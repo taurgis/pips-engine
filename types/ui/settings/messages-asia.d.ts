@@ -93,6 +93,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     'zh-Hans': {
         title: string;
@@ -185,6 +187,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     ja: {
         title: string;
@@ -277,6 +281,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
     ko: {
         title: string;
@@ -369,6 +375,8 @@ declare const _default: {
         calmHelp: string;
         readAloudHelp: string;
         leftHandHelp: string;
+        extraClear: string;
+        extraClearHelp: string;
     };
 };
 export default _default;

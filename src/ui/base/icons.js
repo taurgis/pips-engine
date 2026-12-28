@@ -14,6 +14,8 @@ const PATHS = {
   // What a button does.
   undo: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3',
   restart: 'M19 12a7 7 0 1 1-2.5-5.4M17 2.5V7h-4.5',
+  // Two arrows round: begin anew. Not the one arrow back of `undo`, which it looked too much like.
+  again: 'M5 9a7.5 7.5 0 0 1 13.2-2.5M18.5 2.5V7H14M19 15a7.5 7.5 0 0 1-13.2 2.5M5.5 21.5V17H10',
   soundOn: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   soundOff: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16 9.5l5 5M21 9.5l-5 5',
   // The gear of Pip's Pocket Forts, so that both games look the same here.
@@ -25,6 +27,7 @@ const PATHS = {
   calm: 'M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8',
   read: 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',
   leftHand: 'M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1c-2 0-3.5-1-4.5-2.5L4 14.5a1.6 1.6 0 0 1 2.5-2L9 15v-4',
+  extraClear: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM8.5 12a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0',
   tick: 'M5 12.5l4.5 4.5L19 7.5',
   // The parts of the grown-ups corner, drawn as in Pip's Pocket Forts.
   clock: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',

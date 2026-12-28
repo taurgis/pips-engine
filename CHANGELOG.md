@@ -2,7 +2,7 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.15.0
+## 0.18.0
 
 **Looks, only for a game that asks:** an animal of one piece (stacked as before on Battery saver), with eyes like Pip's, and ears and tails that sway on (AN2, AN3, [`docs/progress/R7.md`](docs/progress/R7.md), [`docs/how-to.md`](docs/how-to.md), "A game draws an animal of one piece"). A game that takes this version and changes nothing looks the same.
 
@@ -10,6 +10,14 @@ Versions that change a look say so on top, with "looks".
 - `creatures/loose.js`: springs for ears, tail, head and belly; `Pose` has `loose`; the balls of `quadBalls` take it into account.
 - The device page measures four animals close up, stacked and of one piece.
 - `tools/pip-fox/field.mjs` and `simplify.mjs` are now `src/skin/field.js` and `simplify.js`; Pip's numbers are the same.
+
+## 0.16.0
+
+**Looks, only where a game asks for it.** The engine part of one family of games (R8, [`docs/progress/R8.md`](docs/progress/R8.md), [`docs/how-to.md`](docs/how-to.md), "A game offers Extra clear"). 0.15.0 is the map as a walk.
+
+- "Extra clear" (CL4), a setting that is off by default: `setExtraClear(on)` of an engine thickens the line round the figures (on Battery saver too), widens the light edge on dark floors and sends the surroundings further back, on the place that is set.
+- `createSettings(root, callbacks, { extraClear: true })` adds its switch to Accessibility, in sixteen languages. `ui/base/contrast.js` turns it on by itself when the device asks for more contrast.
+- `ui/base/icons.js`: `again`, two arrows round, for the button that starts a level anew. `restart`, one arrow round, looked like Step back.
 
 ## 0.14.1
 

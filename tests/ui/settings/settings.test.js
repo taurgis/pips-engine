@@ -300,3 +300,29 @@ test('installed: no steps, only that it plays without internet once it does', ()
   assert.match(ui.text(), /App on this device .*Ready to play offline/);
   assert.equal(ui.find('install'), null);
 });
+
+test('Extra clear is offered only by a game that has it, and only past the sum', () => {
+  assert.equal(accessPage().find('extraClear'), null);
+  const ui = accessPage({ look: { extraClear: true } });
+  assert.equal(ui.find('extraClear').getAttribute('aria-checked'), 'false');
+  ui.press('extraClear');
+  assert.deepEqual(ui.app.changes.at(-1), { extraClear: true });
+  assert.equal(ui.find('extraClear').getAttribute('aria-checked'), 'true');
+  const first = setUp({ look: { extraClear: true } });
+  first.settings.open('settings');
+  assert.equal(first.find('extraClear'), null);
+});
+
+test('when the device asks for more contrast, Extra clear is on and stands still', () => {
+  const ui = accessPage({ look: { extraClear: true }, dom: { moreContrast: true } });
+  assert.equal(ui.find('extraClear').getAttribute('aria-checked'), 'true');
+  assert.ok(ui.find('extraClear').disabled);
+});
+
+/** Into the accessibility part of the grown-ups corner, past the sum. */
+function accessPage(options) {
+  const ui = setUp(options);
+  ui.settings.open('settings');
+  ui.enterCorner('access');
+  return ui;
+}

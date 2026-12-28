@@ -121,3 +121,33 @@ test('withMist keeps what a material did to its shader, and keeps its programs a
   assert.ok(bare.fragmentShader.trim().endsWith('}'));
   assert.match(bare.fragmentShader, /mistOut =/);
 });
+
+test('Extra clear thickens the line or the edge and sends the surroundings further back, on the place that is set', () => {
+  const { renderer, scene, camera, ink, places, mist, drawn, draw } = setup();
+  places.set({ floor: 'light', mist: { strength: 0.3, grey: 0.15 } });
+  const line = widthOf(ink.actor);
+  places.setExtraClear(true);
+  assert.ok(widthOf(ink.actor) > line * 1.2);
+  renderer.render(scene, camera);
+  assert.deepEqual([mist.at(-1).strength, mist.at(-1).grey], [0.7, 0.8]);
+  places.set({ floor: 'light', mist: { color: '#000000', strength: 0.3 }, extraMist: { strength: 0.9, soft: 10 } });
+  renderer.render(scene, camera);
+  assert.equal(mist.at(-1).strength, 0.9);
+  places.set({ floor: 'dark' });
+  assert.equal(widthOf(ink.actor), 0.022);
+  drawn.length = 0;
+  draw(ink.actor);
+  assert.ok(Math.abs(widthOf(drawn[0]) - 0.085) < 0.001);
+  places.setExtraClear(false);
+  drawn.length = 0;
+  draw(ink.actor);
+  assert.equal(widthOf(drawn[0]), 0.05);
+});
+
+test('Extra clear leaves a screen that is no place as it was', () => {
+  const { ink, places } = setup();
+  places.setExtraClear(true);
+  assert.equal(widthOf(ink.actor), 0.022);
+  places.set(null);
+  assert.equal(widthOf(ink.actor), 0.022);
+});

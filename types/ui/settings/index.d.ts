@@ -1,9 +1,11 @@
 /**
  * What a game does differently around the dialog: a class on its overlay, work
  * that runs while it is open (`opened` returns what stops it), and work after a
- * part of the grown-ups corner was chosen.
+ * part of the grown-ups corner was chosen. `extraClear`: the game has that
+ * setting (its save keeps `extraClear`, and its board obeys it).
  *
  * @typedef {{
+ *   extraClear?: boolean,
  *   overlayClass?: string,
  *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
  *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
@@ -49,9 +51,11 @@ export function createSettings(_root?: HTMLElement, callbacks?: SettingsCallback
 /**
  * What a game does differently around the dialog: a class on its overlay, work
  * that runs while it is open (`opened` returns what stops it), and work after a
- * part of the grown-ups corner was chosen.
+ * part of the grown-ups corner was chosen. `extraClear`: the game has that
+ * setting (its save keeps `extraClear`, and its board obeys it).
  */
 export type SettingsLook = {
+    extraClear?: boolean;
     overlayClass?: string;
     opened?: (card: HTMLElement, body: HTMLElement) => () => void;
     partShown?: (card: HTMLElement, body: HTMLElement) => void;

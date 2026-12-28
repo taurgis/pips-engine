@@ -63,6 +63,8 @@ export default {
     dangerHelp: 'Vorsicht: Das lässt sich nicht rückgängig machen.', soundHelp: 'Musik, Effekte und Pips Piepsen.',
     calmHelp: 'Kein Hüpfen, Konfetti oder Schaukeln.', readAloudHelp: 'Zeigt oder versteckt die „Vorlesen“-Tasten.',
     leftHandHelp: 'Legt die Knöpfe auf die andere Seite des Bildschirms.',
+    extraClear: 'Extra deutlich',
+    extraClearHelp: 'Ruhigerer Hintergrund und dickere Umrisse, damit alles besser auffällt.',
   },
   fr: {
     title: 'Réglages', back: 'Retour', language: 'Langue', chosen: 'Choisie',
@@ -129,6 +131,8 @@ export default {
     calmHelp: 'Ni sauts, ni confettis, ni balancements.',
     readAloudHelp: 'Affiche ou masque les boutons « Lis-moi ».',
     leftHandHelp: 'Place les boutons de l’autre côté de l’écran.',
+    extraClear: 'Plus lisible',
+    extraClearHelp: 'Un fond plus calme et des contours plus épais, pour que tout ressorte mieux.',
   },
   es: {
     title: 'Ajustes', back: 'Atrás', language: 'Idioma', chosen: 'Elegido',
@@ -193,6 +197,8 @@ export default {
     dangerHelp: 'Cuidado: esto no se puede deshacer.', soundHelp: 'La música, los efectos y los ruiditos de Pip.',
     calmHelp: 'Sin saltitos, confeti ni balanceos.', readAloudHelp: 'Muestra u oculta los botones “Léemelo”.',
     leftHandHelp: 'Pone los botones al otro lado de la pantalla.',
+    extraClear: 'Más nítido',
+    extraClearHelp: 'Fondo más tranquilo y contornos más gruesos, para que todo destaque.',
   },
   pt: {
     title: 'Ajustes', back: 'Voltar', language: 'Idioma', chosen: 'Escolhido',
@@ -257,6 +263,8 @@ export default {
     dangerHelp: 'Cuidado: isto não pode ser desfeito.', soundHelp: 'A música, os efeitos e os barulhinhos do Pip.',
     calmHelp: 'Sem pulinhos, confete nem balanço.', readAloudHelp: 'Mostra ou esconde os botões “Ler para mim”.',
     leftHandHelp: 'Muda os botões para o outro lado da tela.',
+    extraClear: 'Mais nítido',
+    extraClearHelp: 'Fundo mais calmo e contornos mais grossos, para tudo se destacar.',
   },
   it: {
     title: 'Impostazioni', back: 'Indietro', language: 'Lingua', chosen: 'Scelta',
@@ -322,5 +330,7 @@ export default {
     calmHelp: 'Niente saltelli, coriandoli o dondolii.',
     readAloudHelp: 'Mostra o nasconde i pulsanti «Leggimelo».',
     leftHandHelp: 'Sposta i pulsanti dall’altro lato dello schermo.',
+    extraClear: 'Più nitido',
+    extraClearHelp: 'Sfondo più tranquillo e contorni più spessi, così tutto risalta.',
   },
 };

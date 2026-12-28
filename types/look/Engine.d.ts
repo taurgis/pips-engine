@@ -62,6 +62,12 @@ export function createEngine(canvas: HTMLCanvasElement, { quality, pace, table, 
      * @param {import('./place.js').Place|null} [place] none: as without
      */
     setPlace(place?: import("./place.js").Place | null): void;
+    /**
+     * "Extra clear", the setting a grown-up may turn on: a thicker line round the figures (on Battery saver too)
+     * and surroundings that step far back. Takes hold at once, on the place that is set.
+     * @param {boolean} on
+     */
+    setExtraClear(on: boolean): void;
     /** @param {import('three').ColorRepresentation} color */
     setBackground(color: any): void;
     /**

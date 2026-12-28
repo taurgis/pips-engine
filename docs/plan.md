@@ -128,7 +128,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **EN4** | Scenery that stands still is drawn once and kept. **Not now:** on the old iPad it gave no more than IM3 alone ([`research/technique.md`](research/technique.md)) | engine, Burrow | a trial there | no |
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
-| **U1** | **Done but for Burrow** ([`progress/U1.md`](progress/U1.md)). Base, settings, prompts, languages | engine, 5 games | S1 | no |
+| **U1** | **Done 2026-12-28** ([`progress/U1.md`](progress/U1.md)). Base, settings, prompts, languages | engine, 5 games | S1 | no |
 | **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one | engine, 5 games | U1 | no |
 | **D1** | Platform and the app shell, with the web/app seam. Saves last and alone: every key and every byte of an old save stays valid, tested with a save of each game | engine, 5 games | T1 | no |
 
@@ -300,7 +300,7 @@ This puts them in one order. The reports say why and how; **where they differ, t
 | **R8** | One family: buttons, titles, start screens; "Extra clear" as a choice | LK7 with CL5, CL4 instead of AX6 | engine, 5 games | R3, U1 | see CL4 |
 | **R9** | Rounder and richer scenery, a sharper picture where a device can | LK5, LK6; GF6 in Forts at any time. EN4 only if a trial of Burrow on the old iPad gives 3 ms or more on top of IM3 | engine, 5 games | B2 | LK5 under 1 ms on the old iPad; LK6 never there |
 
-**R7, the engine's part, is in 0.15.0** ([`progress/R7.md`](progress/R7.md)): the skin and the loose parts (AN2, AN3). Burrow takes it; AN5 (the penguins) is still to do.
+**R7, the engine's part, is in 0.18.0** ([`progress/R7.md`](progress/R7.md)): the skin and the loose parts (AN2, AN3). Burrow takes it; AN5 (the penguins) is still to do.
 
 BD1 and BD2 (light tunnels, larger animals in Burrow) are being built already and belong at the top of this list. IM8 keeps its place after B2. CL7, the clarity sums, comes with R3 and guards everything after it.
 
