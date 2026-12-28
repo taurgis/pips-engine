@@ -12,6 +12,7 @@ import { leaves } from '../../src/world/life/leaves.js';
 import { owl } from '../../src/world/life/owls.js';
 import { reeds } from '../../src/world/life/reeds.js';
 import { snail } from '../../src/world/life/snails.js';
+import { whale } from '../../src/world/life/whale.js';
 
 const SPOTS = /** @type {[number, number][]} */ ([[0, 0], [1.5, 0.4], [3, -0.2], [0.6, 1.4], [2.2, 1.1], [1, -0.8]]);
 
@@ -55,6 +56,24 @@ for (const [name, [make, most]] of Object.entries(THINGS)) {
     assert.ok(triangles <= most, `${triangles} triangles`);
   });
 }
+
+test('the whale passes, waits out of the picture and hangs still in calm motion', () => {
+  const thing = whale({ from: [-10, 0, -8], to: [10, 1, -8], long: 40, quiet: 10 });
+  const [body, joint, flipper] = thing.object.children[0].children;
+  thing.update(10);
+  assert.ok(thing.object.visible);
+  assert.equal(thing.object.position.x, -5);
+  assert.notEqual(joint.rotation.z, 0);
+  thing.update(45);
+  assert.ok(!thing.object.visible);
+  thing.update(0, true);
+  assert.equal(thing.object.position.x, 0);
+  assert.equal(joint.rotation.z, 0);
+  assert.equal(thing.update(33, true), false);
+  const triangles = [body, joint.children[0], flipper, flipper].reduce((sum, mesh) => sum + /** @type {import('three').Mesh} */ (mesh).geometry.getIndex().count / 3, 0);
+  assert.ok(triangles <= 2000, `${triangles} triangles`);
+  thing.dispose();
+});
 
 test('a bud opens at a tap and closes again', () => {
   const thing = buds({ spots: [[0, 0]] });
