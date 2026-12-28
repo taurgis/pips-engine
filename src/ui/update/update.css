@@ -30,7 +30,9 @@ body .update-banner { position: fixed; }
   .update-banner--screen { top: calc(max(16px, var(--safe-top, 0px)) + 72px); bottom: auto; }
 }
 .update-banner > :is(.icon, .update-icon) { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--coral, #fd6d5c); }
-.update-banner > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.update-banner > span { flex: 1; }
+/* The bar of the builder: a long word wraps inside it. */
+.update-banner--screen > span { min-width: 0; overflow-wrap: break-word; }
 .update-button {
   flex: none;
   min-height: 44px;
@@ -45,5 +47,5 @@ body .update-banner { position: fixed; }
   touch-action: manipulation;
 }
 /* Chinese and Japanese break at a space or a mark. */
-:root:lang(ja) .update-banner > span,
-:root:lang(zh-Hans) .update-banner > span { word-break: keep-all; }
+:root:lang(ja) .update-banner--screen > span,
+:root:lang(zh-Hans) .update-banner--screen > span { word-break: keep-all; }
