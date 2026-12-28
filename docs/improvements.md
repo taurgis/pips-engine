@@ -191,8 +191,7 @@ Judge two seconds of lively pictures, by their mean and by the slowest 5%. A pic
 | Found | Do |
 | --- | --- |
 | It holds | nothing |
-| At 60, mean up to 1.3 beats (22 ms) | ×0.89, then ×0.79: that is just enough to get there |
-| At 60, mean over 1.3 beats, or still not holding at ×0.79 | **full sharpness again, and a steady 30**: every second beat |
+| At 60, not holding | **a steady 30 at full sharpness**: every second beat (until 0.18.2: ×0.89 and ×0.79 first when the mean was up to 1.3 beats) |
 | At a steady 30 (or a beat of 30), mean over 36 ms | ×0.89, ×0.79, ×0.63, and only then "saver" |
 
 - So the old iPad goes straight to a steady 30 with everything on: 27 ms now, about 23 after IM3. It does not get softer, and has some 6 ms for R1 to R8 ([`research/technique.md`](research/technique.md), section 1).
@@ -202,6 +201,7 @@ Judge two seconds of lively pictures, by their mean and by the slowest 5%. A pic
 - **The owner feels it first**, on the old iPad: the game as it is beside a steady 30, also while dragging in Penguins and Fireflies. It changes how the game moves there.
 - Done when: the present tests of the watch still hold where the behaviour is the same, with new ones for a beat of 30, 50, 60 and 120, for the table above, and for no flipping to and fro.
 - _Built in 0.7.0, asked for with `createEngine({ pace })`: `look/steady.js` judges, `look/pace.js` holds the beat ([`how-to.md`](how-to.md), "A game holds a steady pace"). The table needs only the mean, so the slowest 5% is not looked at. The ticker of the games was not used for the beat: its second picture after a pause comes early. No game has `'auto'` yet: the owner tries a steady 30 on the old iPad first._
+- _Changed in 0.18.2: the owner saw a softer picture on the old iPad. A level lighter than the test scene takes 18 to 22 ms a picture there, so it got ×0.89 or ×0.79 of the pixels to stay at 60, taken on when the next level loads. Now nothing is made softer for the sake of 60, which is what the owner had tried and liked: a steady 30, as sharp as before. Also, the slowest 5% of the pictures (at least two) are left out of the mean, because one long hitch in two seconds cost a step too. This takes the place of "the slowest 5% is not looked at" above. Reproduced with a clock driven in the built Starfish; not measured on the iPad._
 
 ### IM5 Sturdier
 - **The picture taken away and given back** (`webglcontextlost`): tried in all five games. All come back by themselves; if not, after 4 s there is a notice with a button. Nothing to do, keep the test.

@@ -1,8 +1,9 @@
 /**
  * @file A pace a slow device can keep (IM4). Where the screen's own pace is out of
  * reach, 30 even pictures a second at full sharpness look calmer than an uneven 37,
- * so that comes first. Only a device that cannot keep 30 either gets softer, and
- * only after that loses its shadows. No DOM and no Three.js, so tests can call it.
+ * so that comes first: a picture is never made softer for the sake of 60. Only a
+ * device that cannot keep 30 either gets softer, and only after that loses its
+ * shadows. No DOM and no Three.js, so tests can call it.
  */
 
 /** Ms from one picture to the next at a steady 30. */
@@ -11,8 +12,11 @@ export const STEADY_MS = 1000 / 30;
 export const FULL_MS = 1000 / 60;
 /** Factors on the pixels of the screen, from sharp to soft. */
 export const SHARPNESS = Object.freeze([1, 0.89, 0.79, 0.63]);
-/** At 60 a mild shortfall is met by at most this step (0.79). */
-const MILD_STEPS = 2;
+/**
+ * The slowest pictures of a window are left out of its mean: a single hitch (rubbish
+ * being collected, a new shape going to the graphics chip) says nothing about the pace.
+ */
+const HITCHES = 0.05;
 /** A picture holds 30 while the mean stays under this. */
 const STEADY_LIMIT_MS = 36;
 /** The paces a screen can have. */
@@ -53,10 +57,12 @@ export function createSteady({ steady: atOnce = false, window = 2000, goodRun = 
 
   /** @returns {'softer'|'steady'|'drop'|'back'|null} what a window of pictures asks for */
   function judge() {
-    const mean = total / times.length;
+    const sorted = [...times].sort((a, b) => a - b);
+    const kept = sorted.slice(0, sorted.length - Math.max(2, Math.floor(sorted.length * HITCHES)));
+    const mean = kept.reduce((sum, ms) => sum + ms, 0) / kept.length;
     // Only pictures that nothing holds back tell the screen's own pace.
     if (!steady) {
-      const quick = [...times].sort((a, b) => a - b)[Math.floor(times.length / 10)];
+      const quick = sorted[Math.floor(sorted.length / 10)];
       const pace = nearest(quick);
       screen = measured ? Math.min(screen, pace) : pace;
       measured = true;
@@ -78,10 +84,6 @@ export function createSteady({ steady: atOnce = false, window = 2000, goodRun = 
     }
     if (beat > FULL_MS + 8) {
       if (step >= SHARPNESS.length - 1) return 'drop';
-      step += 1;
-      return 'softer';
-    }
-    if (mean <= beat * 1.3 && step < MILD_STEPS) {
       step += 1;
       return 'softer';
     }

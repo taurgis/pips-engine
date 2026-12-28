@@ -2,6 +2,10 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.18.2
+
+**Looks, only on a device that is a little too slow:** no softer picture for the sake of 60 (`look/steady.js`). It goes straight to a steady 30 at full sharpness, and only one that cannot hold 30 gets softer. Before, it first drew with ×0.89 and ×0.79 of the pixels, which showed on an old iPad from the second level on. The slowest few pictures of the two seconds that are judged are left out, so that a single hitch costs no sharpness. A game takes it with the new version; nothing else changes for it.
+
 ## 0.18.1
 
 No look changes.
