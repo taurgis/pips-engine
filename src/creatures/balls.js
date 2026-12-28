@@ -9,6 +9,7 @@
  * stands on the floor is moved back first and ends up where it stands.
  */
 
+import { loosened } from './loose.js';
 import { clamp } from './motion.js';
 import {
   FEET, neutralOf, pawFloor, pawPitch,
@@ -157,7 +158,7 @@ export function thinned(balls, slack = 0.015) {
   return out;
 }
 
-/** @typedef {(how: string, k: number, more?: { far?: number, twist?: number, calm?: boolean }) => Balls} BallsOfPose */
+/** @typedef {(how: string, k: number, more?: { far?: number, twist?: number, calm?: boolean, loose?: number }) => Balls} BallsOfPose */
 
 /** How many answers are kept: the gap test asks for the same one again and again. */
 const KEPT = 2000;
@@ -172,7 +173,7 @@ export function kept(make) {
   /** @type {Map<string, Balls>} */
   const made = new Map();
   return (how, k, more = {}) => {
-    const key = `${how} ${k} ${more.far ?? 0} ${more.twist ?? 0} ${Boolean(more.calm)}`;
+    const key = `${how} ${k} ${more.far ?? 0} ${more.twist ?? 0} ${Boolean(more.calm)} ${more.loose ?? 0}`;
     let balls = made.get(key);
     if (!balls) {
       balls = make(how, k, more);
@@ -190,7 +191,9 @@ export function kept(make) {
  */
 export function quadBalls(gait, posed, spec) {
   const rest = neutralOf(posed.plan);
-  return kept((how, k, { far = 0, twist = 0, calm = false } = {}) => {
+  return kept((how, k, {
+    far = 0, twist = 0, calm = false, loose = 0,
+  } = {}) => {
     const s = { ...rest };
     const pose = {
       x: 0, y: 0, z: 0, turn: 0, how, k: clamp(k), far, twist,
@@ -200,6 +203,11 @@ export function quadBalls(gait, posed, spec) {
     });
     s.pivot = gait.pivot;
     const balls = ballsFor(posed.plan, spec, s);
+    const add = (/** @type {Balls} */ more) => {
+      for (const ball of more) if (!balls.some((other) => within(ball, other))) balls.push(ball);
+    };
+    // Its ears and tail as far out as they may swing. In calm motion nothing does.
+    if (loose > 0 && !calm) for (const out of loosened(s, loose)) add(ballsFor(posed.plan, spec, out));
     // Standing, it also turns its head and ears, and looks at the one outside.
     if (how !== 'stand' && how !== 'peek') return balls;
     for (const look of spec.looks ?? []) {
@@ -207,9 +215,7 @@ export function quadBalls(gait, posed, spec) {
       // Peeking it only looks; the rest it does while it stands and waits.
       const does = how === 'peek' ? { headYaw: look.headYaw ?? 0 } : look;
       for (const [key, by] of Object.entries(does)) also[key] += by;
-      for (const ball of ballsFor(posed.plan, spec, also, true)) {
-        if (!balls.some((other) => within(ball, other))) balls.push(ball);
-      }
+      add(ballsFor(posed.plan, spec, also, true));
     }
     return balls;
   });

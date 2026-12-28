@@ -48,6 +48,8 @@ export const NAMES = Object.freeze({
   mediump: 'mediump',
   water: 'water',
   mirror: 'water met spiegel',
+  stacked: '4 egels, losse bollen',
+  skinned: '4 egels uit 1 stuk',
   bare: 'leeg, geen schaduw',
   held: 'schaduw bewaard',
   dense: '4x driehoeken',

@@ -23,9 +23,10 @@
  * Where an animal is and how it holds itself. `y` is the floor under it, `turn`
  * about y (0: towards +z). `how` names what it does, `k` how far into it, `far`
  * the ground covered in 'go', `twist` a turn in a leap, `tilt` `[x, z]` of the
- * floor it stands on, `look` a place its head turns to.
+ * floor it stands on, `look` a place its head turns to. `loose`: how much room
+ * its ears and tail have to swing, none when not said (loose.js).
  * @typedef {{ x: number, y: number, z: number, turn: number, how: string, k?: number, far?: number,
- *             twist?: number, tilt?: [number, number], look?: [number, number, number] }} Pose
+ *             twist?: number, tilt?: [number, number], look?: [number, number, number], loose?: number }} Pose
  */
 
 /** @typedef {[number, number, number]} Triple */

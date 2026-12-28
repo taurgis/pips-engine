@@ -1,6 +1,6 @@
 /** @file His muzzle, longer and sloping as a fox's, in the space of his head. */
 
-import { cone, egg, join } from './field.mjs';
+import { cone, egg, join } from '../../src/skin/field.js';
 import { blend, COLOURS, ramp } from './shapes.mjs';
 
 export const muzzle = join([

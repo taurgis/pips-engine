@@ -70,4 +70,5 @@ export type BallsOfPose = (how: string, k: number, more?: {
     far?: number;
     twist?: number;
     calm?: boolean;
+    loose?: number;
 }) => Balls;

@@ -2,6 +2,8 @@
  * Everybody of a level. `entries[id]` is who `set(id, pose)` moves; an empty one
  * (a game's own figure) keeps its number free. Nobody is seen before it has a
  * place.
+ * In a pose with `loose` above 0, ears, tails, heads and bellies follow on
+ * springs (loose.js), by that share of the most each may swing.
  * @param {readonly (Entry|null|undefined)[]} entries
  * @param {{ preset?: Preset }} [options]
  */

@@ -18,10 +18,12 @@ import {
 } from 'three';
 import { createAnimals } from '../../src/creatures/animals.js';
 import { hedgehog } from '../../src/creatures/animals/hedgehog.js';
+import hedgehogSkin from '../../src/creatures/animals/hedgehog-skin.js';
 import { bedtimeFace } from '../../src/creatures/extras/bedtime-face.js';
 import { nightcap } from '../../src/creatures/extras/nightcap.js';
 import { createRigged, shaping } from '../../src/creatures/rig.js';
 import { eye, limb } from '../../src/creatures/shapes.js';
+import { skinned } from '../../src/creatures/skin.js';
 import { createBurst } from '../../src/feel/burst.js';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
@@ -132,6 +134,15 @@ function animal(quality, how) {
   return [animals.object];
 }
 
+/** The same animal of one piece: awake, and asleep with its eyes drawn shut. */
+const oneSkin = skinned(hedgehog, hedgehogSkin);
+function onePiece(quality, how) {
+  const animals = createAnimals([{ kind: oneSkin }], { preset: quality });
+  animals.set(0, { x: 0, y: 0.2, z: 0, turn: 0.7, how, k: 1 });
+  animals.object.scale.setScalar(1.8);
+  return [animals.object];
+}
+
 /** Lacquered tin and polished brass, as a game asks for them: the toon light with a define. */
 const finished = (define) => Object.assign(toon(), { defines: { STANDARD: '', [define]: '' } });
 let tin;
@@ -225,6 +236,7 @@ export function cells() {
       for (const [what, build] of Object.entries(MATERIALS)) add(what, () => build(quality));
       for (const pose of quality === 'balanced' ? POSES : ['idle', 'cheer']) add(`pip ${pose}`, () => pip(quality, pose));
       for (const how of quality === 'balanced' ? ['stand', 'sleep', 'wake'] : ['stand']) add(`hedgehog ${how}`, () => animal(quality, how));
+      for (const how of quality === 'balanced' ? ['stand', 'nest'] : ['stand']) add(`hedgehog of one piece ${how}`, () => onePiece(quality, how));
       // At rest, glad and yawning: open eyes, the arches and the shut strokes.
       if (!shadow) for (const pose of ['idle', 'wave', 'tired']) add(`face ${pose}`, () => face(quality, pose));
     }
