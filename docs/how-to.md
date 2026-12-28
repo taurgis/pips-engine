@@ -296,6 +296,16 @@ The stretches of the map wear the game's own places, one picture each without it
 | `place(name, canvas)` | `{ renderer, scene, camera, sky, behind, ground? }`: a level of that place as it stands on a tablet, with only the land left visible. `sky` is the colour over the last hills, `behind` the one low down, which is seen between trunks and peaks. Draw the level once with everything before hiding, so that its light is set, and take the mist of a board off (`engine.setPlace(null)`). `ground` is the colour under the foot, when the one that the tool finds there is not right (a rug in the middle of a floor) |
 | `pip(canvas)` | `{ renderer, scene, camera }`: Pip alone, as he waits |
 
+And if it needs them:
+
+| Export | What it gives |
+| --- | --- |
+| `map.things` | `{ <name>: <width> }`: loose things on the map, such as an island. Each becomes a picture cut to its outline, with a class `walk-is--<name>` |
+| `thing(name, canvas)` | `{ renderer, scene, camera, edge? }`: that thing alone. `edge: { colour, wide }` lays a line round it, where it would melt into the land behind it |
+| `map.pip = false` | no picture of Pip, for a game that draws him itself |
+| `map.budget` | KB, where so many pictures need more than 300 |
+| `foot: false`, from `place()` | the picture does not fade into its ground colour at the bottom |
+
 2. `npm run map -- <game checkout>`, in the engine. It writes one WebP for each place, `pip.webp` and `places.css` into the folder, and fails when together they pass 300 KB. Look at the pictures. Run it again when a place or Pip changes, and commit what it made. A place seen from straight above has no horizon to lie as a hill: the game's `place()` then sets a lower camera for the picture.
 3. The map imports `pips-engine/ui/walk/walk.css` (the game's import rules allow `pips-engine/ui/walk/` in `ui/`), then the game's `places.css`, then its own style sheet, and says which element is which:
 
@@ -310,6 +320,8 @@ The stretches of the map wear the game's own places, one picture each without it
 The game takes its own hills, plants and grass of the map out, keeps the header's room when the field reaches the edges, and may set `--walk-lift` (how far a place reaches into the one above it) and `--walk-room` (the sky over the last one). A screen of one place is one `walk-place` in a `walk-way`: it gets the same sky and hills.
 
 A game with rooms instead of land takes the pictures and Pip, and stacks them itself: Wind-Ups shows a house cut open, a storey for each room, with a toy track instead of a path (its `ui/home/house.css`). Of `walk.css` it uses `walk-pip` only. An element that hides what hangs out of it still scrolls when a stop in it is brought into view: let nothing hang out.
+
+A game that goes over the sea does the same with islands: Pocket Forts shows twenty of its own, seen from above, with a bridge from one to the next (its `ui/map/`). It uses nothing of `walk.css`.
 
 4. The pictures are kept offline: add `webp` to `globPatterns` of the service worker.
 
