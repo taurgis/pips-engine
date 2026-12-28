@@ -23,6 +23,12 @@ body .update-banner { position: fixed; }
   font-size: var(--update-size, 16px);
 }
 .update-banner[hidden] { display: none; }
+/* On a small screen the last buttons stand at the bottom, where the bar would cover them. There it hangs
+ * under the top row of a start screen, over the name of the game. A game whose own markup takes only the
+ * style (Pip's Pocket Forts) stays at the bottom: the builder adds this class. */
+@media (max-width: 599px), (max-height: 719px), (orientation: portrait) and (max-height: 999px) {
+  .update-banner--screen { top: calc(max(16px, var(--safe-top, 0px)) + 72px); bottom: auto; }
+}
 .update-banner > :is(.icon, .update-icon) { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--coral, #fd6d5c); }
 .update-banner > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .update-button {

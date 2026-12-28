@@ -157,26 +157,27 @@ function findMatchingNoticeSection(pkgId, sections) {
   return sections.find((section) => patterns.some((re) => re.test(section.header))) || null;
 }
 
-export function checkNoticesAndDist({ rootDir, distDir, lockfileOnly = false }) {
+export function checkNoticesAndDist({ rootDir, distDir, lockfileOnly = false, notices = 'public', build = 'npm run build' }) {
   const failures = [];
   const warnings = [];
-  const publicNoticesPath = join(rootDir, 'gallery', 'public', 'THIRD_PARTY_NOTICES.txt');
+  const publicNoticesPath = join(rootDir, notices, 'THIRD_PARTY_NOTICES.txt');
+  const named = `${notices}/THIRD_PARTY_NOTICES.txt`;
   let publicNoticesText = '';
 
   if (!existsSync(publicNoticesPath)) {
-    failures.push('notices: gallery/public/THIRD_PARTY_NOTICES.txt is missing');
+    failures.push(`notices: ${named} is missing`);
     return { failures, warnings, bundledCount: 0, sectionCount: 0 };
   }
 
   publicNoticesText = readFileSync(publicNoticesPath, 'utf8');
   if (!publicNoticesText.trim()) {
-    failures.push('notices: gallery/public/THIRD_PARTY_NOTICES.txt is empty');
+    failures.push(`notices: ${named} is empty`);
     return { failures, warnings, bundledCount: 0, sectionCount: 0 };
   }
 
   const sections = parseNoticeSections(publicNoticesText);
   if (!sections.length) {
-    failures.push('notices: gallery/public/THIRD_PARTY_NOTICES.txt contains no formatted license sections');
+    failures.push(`notices: ${named} contains no formatted license sections`);
   }
 
   if (lockfileOnly) {
@@ -184,20 +185,26 @@ export function checkNoticesAndDist({ rootDir, distDir, lockfileOnly = false }) 
   }
 
   if (!existsSync(distDir)) {
-    failures.push(`dist: build directory not found (${distDir}) — run "npm run pages" first or pass --lockfile-only`);
+    failures.push(`dist: build directory not found (${distDir}) — run "${build}" first or pass --lockfile-only`);
     return { failures, warnings, bundledCount: 0, sectionCount: sections.length };
   }
 
   const distNoticesPath = join(distDir, 'THIRD_PARTY_NOTICES.txt');
   if (!existsSync(distNoticesPath)) {
-    failures.push('dist: dist/THIRD_PARTY_NOTICES.txt is missing (gallery/public/THIRD_PARTY_NOTICES.txt was not copied to dist/)');
+    failures.push(`dist: dist/THIRD_PARTY_NOTICES.txt is missing (${named} was not copied to dist/)`);
   } else {
     const distNoticesText = readFileSync(distNoticesPath, 'utf8');
     if (!distNoticesText.trim()) {
       failures.push('dist: dist/THIRD_PARTY_NOTICES.txt is empty');
     } else if (distNoticesText.replace(/\r\n/g, '\n') !== publicNoticesText.replace(/\r\n/g, '\n')) {
-      failures.push('dist: dist/THIRD_PARTY_NOTICES.txt does not match gallery/public/THIRD_PARTY_NOTICES.txt');
+      failures.push(`dist: dist/THIRD_PARTY_NOTICES.txt does not match ${named}`);
     }
+  }
+
+  // A game plays offline, and so do its notices: they are in the list of its service worker.
+  const distSwPath = join(distDir, 'sw.js');
+  if (existsSync(distSwPath) && !readFileSync(distSwPath, 'utf8').includes('THIRD_PARTY_NOTICES.txt')) {
+    failures.push('dist: dist/sw.js does not precache THIRD_PARTY_NOTICES.txt');
   }
 
   const bundled = detectBundledPackages(distDir);
@@ -205,9 +212,9 @@ export function checkNoticesAndDist({ rootDir, distDir, lockfileOnly = false }) 
     const sampleFiles = [...fileSet].sort().slice(0, 3).join(', ');
     const section = findMatchingNoticeSection(pkgId, sections);
     if (!section) {
-      failures.push(`notices: bundled package "${pkgId}" (from ${sampleFiles}) is missing from gallery/public/THIRD_PARTY_NOTICES.txt`);
+      failures.push(`notices: bundled package "${pkgId}" (from ${sampleFiles}) is missing from ${named}`);
     } else if (!hasSubstantialLicenseText(section.body)) {
-      failures.push(`notices: bundled package "${pkgId}" (from ${sampleFiles}) is listed in gallery/public/THIRD_PARTY_NOTICES.txt without license text`);
+      failures.push(`notices: bundled package "${pkgId}" (from ${sampleFiles}) is listed in ${named} without license text`);
     }
   }
 

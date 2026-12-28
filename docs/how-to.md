@@ -18,6 +18,8 @@
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/`, `src/platform/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
+| The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
+| The workflow that the games run on GitHub | `.github/workflows/game.yml` | a pull request of a game |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
 | The test page for real devices | `gallery/device/`, published at `/device/` | `tests/device/`; run it once in a browser |
@@ -107,7 +109,7 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 
 1. In the pull request: raise `version` in `package.json` when `src/` or the types change (`v0.x.0` when a game has to do something or a look changes, `v0.x.y` when not), add it to `CHANGELOG.md`, run `npm install` so the lock file says the same.
 2. Merge when green. The version's commit is the one on `main` after the merge. Write it beside the version in `CHANGELOG.md`, with the next change.
-3. `npm run roll-out`: a branch per game that takes the engine, pinned to the newest commit on `main`, checked. Name a commit to roll out another one. Add `--push` to push the branches, then open one pull request per game. A game that must wait stays on its commit. A game with `"pullRequests": false` in `tools/games.json` is pushed straight to the `branch` named there. A game with `"onlyNamed": true` there takes a version only when it is named (`npm run roll-out -- <commit> <game>`). A game with `"bake"` there (Sunfair, which draws Pip as baked pictures) has those pictures made anew and committed along: look at them before `--push`, as a change of Pip changes its look.
+3. `npm run roll-out`: a branch per game that takes the engine, pinned to the newest commit on `main`, checked. A game that calls the shared workflow gets that of the same commit. Name a commit to roll out another one. Add `--push` to push the branches, then open one pull request per game. A game that must wait stays on its commit. A game with `"pullRequests": false` in `tools/games.json` is pushed straight to the `branch` named there. A game with `"onlyNamed": true` there takes a version only when it is named (`npm run roll-out -- <commit> <game>`). A game with `"bake"` there (Sunfair, which draws Pip as baked pictures) has those pictures made anew and committed along: look at them before `--push`, as a change of Pip changes its look.
 
 ## A game takes the engine
 1. `package.json`, in `dependencies`: `"pips-engine": "github:taurgis/pips-engine#<full commit>"`, the commit of a version in `CHANGELOG.md`. Vite builds it into the game.
@@ -120,6 +122,49 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 8. Pip's face is painted by a second material: `skin.material` is a list of two. A game that swaps, clones or counts it has to know. A tool that reads his geometry and not his materials gets no brows, mouth or blush: `faceVertex` and `paintFace` of `fox/face-flat.js` paint them without a shader. `poke(on)` answers a finger on him (call what the tap does at once, as before), and `hush(true)` while the child holds a piece.
 9. The flat Pip on a button: `pipFace({ className, extras })` from `pips-engine/ui/pip-face/pip-face.js`; a script that bakes an icon or writes a `<symbol>` takes `pipFaceMarkup(extras)` and `PIP_BOX`. What only one game draws on him goes in as `extras`. The game's own drawing and its test then go.
 8. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
+
+## A game takes the checks
+Steps 1 to 3 of "A game takes the engine", and then these files of the game become a few lines each, at the paths they had. The game hands in its own `acorn` and `typescript`, so their versions stay its own.
+
+| The game's file | What it becomes |
+| --- | --- |
+| `tools/check-licenses.mjs` (and `tools/license/` goes) | `licenseCli({ root })` of `pips-engine/check/licenses.mjs`, with `root` as `new URL('..', import.meta.url)` |
+| `tools/compat-lint.mjs` | `compatCli({ root, acorn })` of `pips-engine/check/compat.mjs` |
+| `tools/typecheck.mjs` | `typecheckCli({ root, ts })` of `pips-engine/check/typecheck.mjs`; `contracts: [...]` for more than `contracts.js` |
+| `tools/lint-rules/pip-rules.mjs` | `export { default } from 'pips-engine/check/lint-rules.mjs';`. A game with a rule of its own puts the shared rules and its own in one plugin |
+| `tools/privacy/plugin.mjs` | `privacyPage` and `privacy` around `privacyPageIn(HERE, dsn)` and `privacyPlugin(HERE)` of `pips-engine/check/privacy.mjs`, with `HERE` as `new URL('./', import.meta.url)`. The HTML files stay |
+
+`rules.pip/storage-only-in-store` of the game's `.oxlintrc.json` may give one kind of storage a file of its own: `["error", { "indexedDB": "src/platform/pictures.js" }]`.
+
+Then: **the check is as strict as before.** Give each one something it must refuse (a `structuredClone` in `src/`, a `localStorage` in `app/`, a wrong type in a file that names the contracts, a licence that is not on the list), see it fail, and take it out again. The bytes of `dist/privacy.html`, with and without a Sentry address, are the same as before.
+
+`.oxlintrc.json` itself stays in each game: a config that `extends` one in a package loses `env`, `ignorePatterns` and the set of plugins.
+
+## A game takes the shared workflow
+The game's `.github/workflows/deploy.yml` keeps its name and its `on:` (which branch, which paths, a run by hand), and its jobs become one call, pinned to a commit of the engine:
+
+```yaml
+permissions:
+  contents: read
+
+jobs:
+  game:
+    uses: taurgis/pips-engine/.github/workflows/game.yml@<full commit>
+    permissions:
+      contents: read
+      deployments: read
+      pages: write
+      id-token: write
+    with:
+      sentry-dsn: ${{ vars.VITE_SENTRY_DSN }}
+      e2e-parts: '[1, 2, 3, 4]'
+      e2e: npm run build && node --import ./tests/helpers/register.mjs --test --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
+```
+
+- The permissions of the call are the most that a job of the shared workflow can have; each job there takes only what it needs.
+- A game that measures who passes through whom adds `clip`, `clip-parts` and `clip-minutes`.
+- Everything that ran before runs after: compare the list of jobs of a pull request with one from before.
+- What a game's workflow has that no other has stays in the game's own file.
 
 ## A game takes the creatures
 Steps 1 to 4 of "A game takes the engine", and then:
@@ -204,12 +249,12 @@ Steps 1 to 4 of "A game takes the engine", and then the files of `src/i18n/`, `s
 6. `npm run compare:screens -- <main> <branch> <game>`: 0 screens differ.
 
 ## A game takes the update bar
-The bar that says a new version waits floats over the bottom of the screen, so nothing moves when it comes. It has its own words, in 16 languages.
+The bar that says a new version waits floats over the screen, so nothing moves when it comes. It stands at the bottom; on a screen where the last buttons are there (a phone, a tablet upright in a browser) under the top row of the start screen. It has its own words, in 16 languages.
 
 1. On the screen that may offer the update: `if (updateReady) node.append(updateBanner({ onUpdate }))`, from `ui/update/index.js`. Put it last in the screen, not among the buttons: it takes no room there either way, but the rules for the last row of buttons then stay true.
 2. One style sheet of the game imports `ui/update/update.css`.
 3. The game's own button, its style and its `update` text go.
-4. Look at the screen at 320x568, 375x667 and 1024x768: the bar may lie over the drawing, not over a button that a child needs.
+4. Look at the screen at 320x568, 375x667, 768x954 and 1024x768: the bar may lie over the drawing or the name, not over a button.
 
 A game with its own words (Pip's Pocket Forts names itself) keeps its own markup with the classes `update-banner` and `update-button`, and takes only the style sheet. It can set `--update-bg`, `--update-button`, `--update-size` and `--update-z`.
 

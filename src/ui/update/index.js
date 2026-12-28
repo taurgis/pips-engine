@@ -1,7 +1,7 @@
 /**
  * @file The bar that says a new version waits, with the button that takes it. It
- * floats over the bottom of the screen, so nothing under it moves. A game imports
- * `update.css` itself.
+ * floats over the screen, so nothing under it moves. A game imports `update.css`
+ * itself.
  */
 
 import { registerMessages, t } from '../../i18n/index.js';
@@ -17,7 +17,7 @@ registerMessages('update', messages);
  */
 export function updateBanner({ onUpdate }) {
   const button = el('button', { class: 'update-button', 'data-key': 'update', text: t('update.reload') });
-  const bar = el('div', { class: 'update-banner', role: 'status' }, [
+  const bar = el('div', { class: 'update-banner update-banner--screen', role: 'status' }, [
     icon('spark', 'update'),
     el('span', { text: t('update.available') }),
     button,
