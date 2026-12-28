@@ -38,8 +38,9 @@ export function createSteady({ steady: atOnce, window, goodRun }?: {
 /**
  * @file A pace a slow device can keep (IM4). Where the screen's own pace is out of
  * reach, 30 even pictures a second at full sharpness look calmer than an uneven 37,
- * so that comes first. Only a device that cannot keep 30 either gets softer, and
- * only after that loses its shadows. No DOM and no Three.js, so tests can call it.
+ * so that comes first: a picture is never made softer for the sake of 60. Only a
+ * device that cannot keep 30 either gets softer, and only after that loses its
+ * shadows. No DOM and no Three.js, so tests can call it.
  */
 /** Ms from one picture to the next at a steady 30. */
 export const STEADY_MS: number;

@@ -44,15 +44,26 @@ test('the old iPad goes straight to a steady 30, with everything on and as sharp
   assert.equal(auto.beat, STEADY_MS, 'not tried at 60 again');
 });
 
-test('a device a little short of 60 gets softer by at most two steps, then a steady 30', () => {
-  const steady = createSteady();
-  const play = player(steady.frame);
-  assert.deepEqual(play(2.2, at60, at60, 24), ['softer']);
-  assert.equal(steady.sharpness, 0.89);
-  assert.deepEqual(play(2.2, at60, at60, 24), ['softer']);
-  assert.equal(steady.sharpness, 0.79);
-  assert.deepEqual(play(2.2, at60, at60, 24), ['steady']);
-  assert.deepEqual([steady.sharpness, steady.beat], [1, STEADY_MS]);
+test('a device a little short of 60 gets a steady 30, never a softer picture', () => {
+  // About 20 ms a picture, as an old iPad on a light level: one picture in five takes two beats.
+  const auto = createAutoQuality(IPAD, 'auto', QUALITY, { pace: 'auto' });
+  const play = player(auto.frame);
+  const sharp = auto.pixelRatio(2, 768, 1024);
+  assert.deepEqual(play(2.2, at60, at60, at60, at60, at60 * 2), ['rest']);
+  assert.equal(auto.beat, STEADY_MS);
+  assert.equal(auto.pixelRatio(2, 768, 1024), sharp);
+});
+
+test('a long picture now and then costs nothing', () => {
+  // Every second or so one of a fifth of a second: rubbish being collected, a shape being sent.
+  const often = (/** @type {number} */ pace) => [...Array.from({ length: 59 }, () => pace), 200];
+  const quick = createSteady();
+  assert.deepEqual(player(quick.frame)(30, ...often(at60)), []);
+  assert.deepEqual([quick.beat, quick.sharpness], [0, 1]);
+
+  const held = createSteady({ steady: true });
+  assert.deepEqual(player(held.frame)(30, ...often(STEADY_MS)), []);
+  assert.equal(held.sharpness, 1);
 });
 
 test('a device that cannot keep 30 gets softer, and only then loses its shadows', () => {
