@@ -262,11 +262,11 @@ The stretches of the map wear the game's own places, one picture each without it
 
 | Export | What it gives |
 | --- | --- |
-| `map` | `{ folder, places }`: where the pictures go, under `src/`, and the names of the places |
+| `map` | `{ folder, places, wide? }`: where the pictures go, under `src/`, the names of the places, and how wide a picture is when 1152 is too much for that many |
 | `place(name, canvas)` | `{ renderer, scene, camera, sky, behind }`: a level of that place as it stands on a tablet, with only the land left visible. `sky` is the colour over the last hills, `behind` the one low down, which is seen between trunks and peaks. Draw the level once with everything before hiding, so that its light is set, and take the mist of a board off (`engine.setPlace(null)`) |
 | `pip(canvas)` | `{ renderer, scene, camera }`: Pip alone, as he waits |
 
-2. `npm run map -- <game checkout>`, in the engine. It writes one WebP for each place, `pip.webp` and `places.css` into the folder, and fails when together they pass 300 KB. Look at the pictures. Run it again when a place or Pip changes, and commit what it made.
+2. `npm run map -- <game checkout>`, in the engine. It writes one WebP for each place, `pip.webp` and `places.css` into the folder, and fails when together they pass 300 KB. Look at the pictures. Run it again when a place or Pip changes, and commit what it made. A place seen from straight above has no horizon to lie as a hill: the game's `place()` then sets a lower camera for the picture.
 3. The map imports `pips-engine/ui/walk/walk.css` (the game's import rules allow `pips-engine/ui/walk/` in `ui/`), then the game's `places.css`, then its own style sheet, and says which element is which:
 
 | Class | Element |

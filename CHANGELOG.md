@@ -9,6 +9,8 @@ No look changes: nothing is different in a game until it takes the walk. The map
 - `ui/walk/walk.css`: each stretch of a game's map wears the picture of its place, as a hill before the next, full width, with sky over the last one.
 - `npm run map`: takes those pictures and one of Pip with the game's own code (`tools/map-scenes.js`), and writes the style sheet that goes with them.
 
+Commit `7b36f641dcd5f0f52acba11081c65b6a5d786b78`.
+
 ## 0.16.0
 
 **Looks, only where a game asks for it.** The engine part of one family of games (R8, [`docs/progress/R8.md`](docs/progress/R8.md), [`docs/how-to.md`](docs/how-to.md), "A game offers Extra clear").
