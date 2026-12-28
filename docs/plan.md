@@ -78,7 +78,7 @@ pips-engine/
   src/fox/        Pip: figure, poses, moods, moves, steps, springs, swim, travel
   src/creatures/  rig (skin, bones, ink line, going over), four-legs, motion sums (ease, arch, blink, breathe), shapes (eyes, limb, spine)
   src/creatures/animals/  whole animals to pick from (5b), and extras/ such as a nightcap
-  src/world/      paint (far land), shapes, place (steps, free, light, sway), timeline, guard, waiting, prepare; later clouds, birds, butterflies, fish
+  src/world/      paint and things (far land), shapes, random, place (steps, free, light), timeline, guard, waiting, prepare; later clouds, birds, butterflies, fish
   src/audio/      music engine, mixer, Pip's voice, reading aloud, speech bus
   src/ui/         base, settings, prompts          src/i18n/
   src/platform/   saves, install, updates, crash reports, back button, play limits        src/app/ loop, play time, recovery
@@ -123,8 +123,8 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **A3** | **Engine part done 2026-12-27** ([`progress/A3.md`](progress/A3.md)); Burrow took the hedgehog the same day. Whole animals to pick from, the hedgehog first and alone, as the owner chose (5b). `createAnimals`, the hedgehog, its nightcap and bedtime face, a gallery section. **P** | engine, Burrow | A1 | no |
 | **A4** | **Done 2026-12-27.** Fireflies' sleeping hedgehog becomes the hedgehog of the engine, with nightcap; the nest stays in Fireflies (5b). **P** | engine, Fireflies | A3 | **yes, chosen by the owner on 2026-12-26** |
 | **L1** | **Engine part done 2026-12-26** ([`progress/L1.md`](progress/L1.md)); the games take it next. Engine, lights, tone, quality, warm, shader watch, `close()`, `sceneryMaterial`. Wind-Ups keeps its own tone curve and floor through arguments. With EN2 and EN3. **P** | engine, 5 games | P1, EN1 | no |
-| **B1** | `world/paint`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
-| **B2** | `world/place`: steps, freeing, light of a place, sway, contact shadow, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. **P** | engine, 5 games | B1 | no |
+| **B1** | **Done 2026-12-28** ([`progress/B1.md`](progress/B1.md)). `world/paint` and `world/things`: far land, its things (tree, reed, fir, house, coral, ...) as one table. Fireflies, Starfish, Wind-Ups. **P** | engine, 3 games | L1 | no |
+| **B2** | **Done 2026-12-28** ([`progress/B2.md`](progress/B2.md)). `world/place`: steps, freeing, light of a place, random; timeline, guard, waiting, prepare. The kits become shorter, the recipes stay. Sway and contact shadow stay in the one game that has each. **P** | engine, 5 games | B1 | no |
 | **EN4** | Scenery that stands still is drawn once and kept. **Not now:** on the old iPad it gave no more than IM3 alone ([`research/technique.md`](research/technique.md)) | engine, Burrow | a trial there | no |
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures; the owner chooses what may go to another game | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |

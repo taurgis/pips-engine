@@ -14,7 +14,7 @@
  */
 import {
   Bone, Color, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Skeleton, SkinnedMesh,
-  Float32BufferAttribute, Group, PerspectiveCamera, Uint16BufferAttribute, Vector3,
+  Float32BufferAttribute, Group, MeshBasicMaterial, PerspectiveCamera, Uint16BufferAttribute, Vector3,
 } from 'three';
 import { createAnimals } from '../../src/creatures/animals.js';
 import { hedgehog } from '../../src/creatures/animals/hedgehog.js';
@@ -28,6 +28,8 @@ import { createBurst } from '../../src/feel/burst.js';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
 import { actorInk, plainMaterial, sceneInk, sceneryMaterial, soft as toon, tintedMaterial } from '../../src/look/materials.js';
+import { rise, soup } from '../../src/world/paint.js';
+import { fir, house, sunTree, tree } from '../../src/world/things.js';
 
 export const QUALITIES = ['high', 'balanced', 'saver'];
 /** Every pose at Balanced, which is what the old iPad plays; two at the others. */
@@ -157,6 +159,17 @@ function burst() {
   return [made.mesh];
 }
 
+/** Far land with what stands on it, its light painted in: no lamp shines on it. */
+function farLand() {
+  const made = soup();
+  rise(made, { z: 0, deep: 0.3, crest: (x) => 0.45 + Math.sin(x * 2) * 0.1, colours: ['#286a4c', '#2f7456'], haze: 0.1, wide: 1.2, step: 0.2 }, 0, 1);
+  tree(made, [-0.6, 0.45, 0], 0.7, '#1b5540', 0);
+  fir(made, [-0.05, 0.4, 0.05], 0.8, '#325c62', 0);
+  house(made, [0.35, 0.4, 0.1], 0.45, '#a0705a', 0);
+  sunTree(made, [0.75, 0.4, 0], 0.5, ['#5cb04a', '#479a48', '#74c152'], 0);
+  return [new Mesh(made.build(), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }))];
+}
+
 const MATERIALS = {
   plain: (q) => inked(toy(q), plainMaterial),
   scenery: (q) => inked(toy(q), plainMaterial, sceneInk),
@@ -241,5 +254,6 @@ export function cells() {
       if (!shadow) for (const pose of ['idle', 'wave', 'tired']) add(`face ${pose}`, () => face(quality, pose));
     }
   }
+  out.push({ name: 'balanced far land', quality: 'balanced', shadow: false, build: farLand });
   return [...out, ...placed()];
 }
