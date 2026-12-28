@@ -11,6 +11,11 @@
   "exports": {
     "./package.json": "./package.json",
     "./check/*.mjs": "./tools/check/*.mjs",
+    "./page/*.mjs": "./tools/page/*.mjs",
+    "./brand/*.mjs": "./tools/brand/*.mjs",
+    "./sound/*.mjs": "./tools/sound/*.mjs",
+    "./sound/board.js": "./tools/sound/board.js",
+    "./testing/*": "./testing/*",
     "./*.js": {
       "types": "./types/*.d.ts",
       "default": "./src/*.js"
@@ -19,7 +24,11 @@
   },
   "files": [
     "src",
+    "testing",
+    "tools/brand",
     "tools/check",
+    "tools/page",
+    "tools/sound",
     "types"
   ],
   "sideEffects": [

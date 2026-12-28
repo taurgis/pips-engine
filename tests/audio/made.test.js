@@ -9,7 +9,7 @@ import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
 import { SCALES } from '../../src/audio/music/theory.js';
 import { createEffects } from '../../src/audio/effects.js';
 import { note } from '../../src/audio/steps.js';
-import { FakeContext } from '../helpers/fake-audio.js';
+import { FakeContext } from '../../testing/fake-audio.js';
 import { setup, THEMES, SOUNDS } from './fixture.js';
 
 const MEADOW = {

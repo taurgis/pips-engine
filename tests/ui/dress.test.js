@@ -6,7 +6,7 @@ import { dressDialogs, openDialog } from '../../src/ui/base/dialog.js';
 import { addIcons, iconMarkup } from '../../src/ui/base/icons.js';
 import { showNotice } from '../../src/ui/base/notice.js';
 import { createSettings } from '../../src/ui/settings/index.js';
-import { installDom } from './fake-page.js';
+import { installDom } from '../../testing/fake-dom.js';
 import { setUp, solveSum, typeSum } from './settings/harness.js';
 
 test('every dialog gets what the game adds to it, and gives it back when it closes', (context) => {

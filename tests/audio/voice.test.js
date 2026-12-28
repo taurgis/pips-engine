@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { planPipLine, pipMoodFor, PipVoiceGate, playPipPlan, MAX_SYLLABLES, MIN_GAP_S, contourSemitones } from '../../src/audio/pip-voice.js';
 import { createReader, pickVoice, watchdogDelayMs, READ_RATE } from '../../src/audio/read-aloud.js';
 import { speechBus } from '../../src/audio/speech-bus.js';
-import { FakeContext } from '../helpers/fake-audio.js';
+import { FakeContext } from '../../testing/fake-audio.js';
 
 test('the contour: a question rises, a cheer bounces, a statement falls', () => {
   assert.ok(contourSemitones('ask', 1) > contourSemitones('ask', 0.5) + 5);

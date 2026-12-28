@@ -37,7 +37,7 @@
   },
   "overrides": [
     {
-      "files": ["tests/**", "tools/**", "vite.config.js"],
+      "files": ["tests/**", "testing/**", "tools/**", "vite.config.js"],
       "env": { "node": true },
       "rules": {
         "no-console": "off",
@@ -50,5 +50,5 @@
     }
   ],
   // types/ is generated (npm run types); docs/ holds research and trials.
-  "ignorePatterns": ["dist/**", "node_modules/**", "docs/**", "types/**", "gallery/public/**"]
+  "ignorePatterns": ["dist/**", "node_modules/**", "docs/**", "types/**", "gallery/public/**", "tools/page/unsupported.template.js"]
 }

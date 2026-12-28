@@ -1,7 +1,7 @@
 /** A game of two themes and a few sounds, for the tests of the engine's sound. */
 import { createSound } from '../../src/audio/sound.js';
 import { note, noise, whoosh } from '../../src/audio/steps.js';
-import { fakeWindow } from '../helpers/fake-audio.js';
+import { fakeWindow } from '../../testing/fake-audio.js';
 
 /** Eight bars of notes `[step in the bar, midi]`, each as long as until the next. */
 const tuneOf = (bars, steps) => bars.flatMap((bar, i) => bar.map(([step, midi], j) => [i * steps + step, midi, (bar[j + 1]?.[0] ?? steps) - step]));

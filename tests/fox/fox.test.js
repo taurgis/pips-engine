@@ -14,7 +14,7 @@ import { dice } from '../../src/fox/springs.js';
 import { FELT_S } from '../../src/fox/touch.js';
 import { NAMES, pipGeometry } from '../../src/fox/shape.js';
 import { stamp } from '../../tools/pip-fox/build.mjs';
-import { assertStill, holding } from '../helpers/still.js';
+import { assertStill, holding } from '../../testing/still.js';
 
 const run = (pip, seconds, each = () => {}, step = 1 / 60) => {
   for (let t = 0; t < seconds; t += step) {

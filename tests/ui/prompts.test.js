@@ -5,7 +5,7 @@ import { setLocale } from '../../src/i18n/index.js';
 import { createPrompts } from '../../src/ui/prompts/index.js';
 import { createSettings } from '../../src/ui/settings/index.js';
 import messages from '../../src/ui/prompts/messages.js';
-import { installDom } from './fake-page.js';
+import { installDom } from '../../testing/fake-dom.js';
 import { solveSum, typeSum } from './settings/harness.js';
 
 function setUp({ voice = true, privacy } = {}) {
