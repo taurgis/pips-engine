@@ -1,6 +1,6 @@
 {
   "name": "pips-engine",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "Shared engine of the Pip games",
   "type": "module",
   "license": "MIT",
@@ -60,6 +60,7 @@
   "devDependencies": {
     "@types/node": "22",
     "acorn": "8.19.2",
+    "axe-core": "4.14.1",
     "fallow": "3.59.0",
     "oxlint": "1.98.0",
     "playwright": "1.63.0",
