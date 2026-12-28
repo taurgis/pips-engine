@@ -9,6 +9,7 @@ import * as acorn from 'acorn';
 import { checkCompat } from 'pips-engine/check/compat.mjs';
 import { runLicenseCheck } from 'pips-engine/check/licenses.mjs';
 import { privacyPageIn } from 'pips-engine/check/privacy.mjs';
+import { PORT } from 'pips-engine/check/screens.mjs';
 import { filesIn } from '../helpers/files.mjs';
 
 /** A folder holding `files` (path to text). */
@@ -81,4 +82,9 @@ test('the privacy page says only what the build does', () => {
 
 test('a game can import every check by its path', async () => {
   for (const file of filesIn('tools/check', ['.mjs'])) await import(`pips-engine/${file.slice('tools/'.length)}`);
+});
+
+test('the screen check serves a game on a port that a browser opens', () => {
+  // From the list of ports that browsers refuse (Fetch, "bad port"), those near where a preview runs.
+  assert.ok(![4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080].includes(PORT));
 });
