@@ -1,0 +1,78 @@
+/*
+ * The map as a walk through the real places: each stretch of the way wears the
+ * picture of its place and stands as a hill before the one after it, the first at
+ * the bottom. A game keeps its path, its stops and its own screen; it says which
+ * element is which and imports the sheet that `npm run map` made beside its
+ * pictures. Nothing here is drawn anew while the map is open.
+ *
+ *   walk-field    what scrolls
+ *   walk-way      the stretches, a column from the bottom up
+ *   walk-place    one stretch, with walk-at--<place>; its rows lie above all pictures
+ *   walk-over     on a row: above the pictures
+ *   walk-pip      Pip, as he is
+ *   walk-inside   a screen of one place, its horizon on top
+ *
+ * A picture is wider than a phone, or a strip of plain colour shows between two places.
+ */
+
+.walk-field { --walk-wide: max(860px, 100% + 160px); --walk-lift: max(56px, 7vw); --walk-room: calc(var(--walk-lift) + 40px); --walk-haze: max(380px, 44vw); max-width: none; border: 0; border-radius: 0; }
+.walk-way { position: relative; overflow: hidden; }
+.walk-place {
+  position: relative;
+  /* Seen between trunks and peaks: the colour of the sky low down, which turns into the ground. */
+  background: linear-gradient(var(--walk-behind), var(--walk-ground) var(--walk-haze));
+}
+.walk-place::before {
+  content: '';
+  position: absolute;
+  /* The treetops and the horizon reach into the place above. */
+  top: calc(-1 * var(--walk-lift));
+  left: calc((100% - var(--walk-wide)) / 2 + var(--walk-shift, 0px));
+  width: var(--walk-wide);
+  aspect-ratio: var(--walk-shape);
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+.walk-over { position: relative; z-index: 30; }
+
+/* The one below lies before the one above it, and no two hills stand alike. */
+.walk-place:nth-child(1)::before { --walk-shift: 40px; z-index: 20; }
+.walk-place:nth-child(2)::before { --walk-shift: -60px; z-index: 19; }
+.walk-place:nth-child(3)::before { --walk-shift: 20px; z-index: 18; }
+.walk-place:nth-child(4)::before { --walk-shift: -30px; z-index: 17; }
+.walk-place:nth-child(5)::before { --walk-shift: 60px; z-index: 16; }
+.walk-place:nth-child(6)::before { --walk-shift: -50px; z-index: 15; }
+.walk-place:nth-child(7)::before { --walk-shift: 10px; z-index: 14; }
+.walk-place:nth-child(8)::before { --walk-shift: -20px; z-index: 13; }
+.walk-place:nth-child(9)::before { --walk-shift: 50px; z-index: 12; }
+.walk-place:nth-child(10)::before { --walk-shift: -40px; z-index: 11; }
+
+/* That colour comes in softly from the place above, behind the picture. */
+.walk-place:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(-1.5 * var(--walk-lift));
+  right: 0;
+  left: 0;
+  height: calc(1.5 * var(--walk-lift));
+  z-index: 1;
+  background: linear-gradient(transparent, var(--walk-behind));
+  pointer-events: none;
+}
+
+/* Where the walk ends there is sky over the hills. */
+.walk-place:last-child {
+  padding-top: var(--walk-room);
+  background: linear-gradient(var(--walk-sky), var(--walk-behind) calc(var(--walk-room) + var(--walk-lift)), var(--walk-ground) var(--walk-haze));
+}
+.walk-place:last-child::before { top: calc(var(--walk-room) - var(--walk-lift)); }
+
+.walk-pip {
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
+  filter: drop-shadow(0 5px 3px rgba(10, 40, 40, 0.35));
+  pointer-events: none;
+}
