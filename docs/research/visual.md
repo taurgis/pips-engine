@@ -22,7 +22,7 @@ Ordered by what a child would notice.
 | --- | --- | --- | --- | --- |
 | 1 | The board is a stamp in a big empty sea | Penguins on a tablet | yes: 45% bigger | CL1 |
 | 2 | Lights that do not glow, dull lanterns, a garden as bright as the lights | Fireflies | yes | LK1 |
-| 3 | Maps are flat tiles with dots, a small panel between dull margins, signs in another style than the game | the five 3D games; Wind-Ups' rooms too | yes, in Burrow | LK2 |
+| 3 | Maps are flat tiles with dots, a small panel between dull margins, signs in another style than the game | the five 3D games; Wind-Ups' rooms too | yes, in Burrow | LK2. Fixed 2026-12-28 for the four maps with a path ([`../progress/R6.md`](../progress/R6.md)); the rooms of Wind-Ups are as they were |
 | 4 | One teal line round everything. On orange, pink and yellow it looks like dirt, most on small figures: hedgehog, hats, stars | all five | yes | LK3 |
 | 5 | The side in the shade turns grey instead of a deeper version of its own colour | all five | yes | LK3 |
 | 6 | Corners and edges of the picture ask as much attention as the board | Fireflies, Starfish, Burrow. Wind-Ups has a pool of light already (`rooms/light.js`) and is better for it | yes | LK4 |
