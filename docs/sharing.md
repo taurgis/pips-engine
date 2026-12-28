@@ -4,6 +4,9 @@ Written 2026-12-28, after everything of [`plan.md`](plan.md) up to 0.21.0. It sa
 do it. The order is in section 4. **A package here is meant to be built as it stands**, without a new design. Where the code turns out different from what is written here, the code is right: keep the rule
 "moving changes nothing that is seen or heard", and write in the report what you found.
 
+**Pip's Sunfair takes part in every package** (asked by the owner on 2026-12-28, after the first version of this page). What it takes of each, what stays its own and why is in section 6; what the engine needs for it is in each package, so that
+it is an argument from the start and not a second round.
+
 ## 1. What is still double
 
 Counted on the newest `main` of the six finished games and `develop` of Sunfair, without comments and empty lines. A line is double when it stands in a run of five or more that also stands
@@ -40,7 +43,8 @@ About 4,600 of the test lines test only code that is in the engine already.
 | `audio/sounds/game.js`, tunes and themes | The lists look alike, the values differ on purpose |
 | The pointer part of `src/input` | One finger drags, holds, taps or draws: that is how the game plays. Only the keyboard's ring and two guards are shared (H2) |
 | `index.html` | Read before anything else is there, with the game's own first picture. A shared test guards it (W1) |
-| The saves of Forts and Sunfair | Another version, an older key, a check of a newer save, pictures in IndexedDB. They work and have users |
+| The save of Forts | Another version and an older key. It works and has users |
+| What a save of Sunfair holds, its pictures in IndexedDB, its park and its painter | Section 6 |
 | `pwa-core.js` and the play limits of Forts | Another shape: it changes the save in place and knows islands |
 
 ## 3. How every package goes
@@ -68,9 +72,10 @@ About 4,600 of the test lines test only code that is in the engine already.
 | 7 | **G1** the picture of the start screen | one | H1 |
 | own | **B3a** a list with pictures of what lives in the backgrounds, for the owner to choose from; then **B3b** | none for B3a | now |
 | own | **FO1** Pocket Forts takes the loose parts that are the same | one | now |
-| Sunfair | **SF2**, **SF4b**, **SF5**, each after its package is live in the puzzle games | pushes to `develop` | T1, now, D1 |
+| Sunfair | rounds 1 to 6, as **SF6**, **SF5**, **SF7** to **SF10**, in that order (section 6) | pushes to `develop` | each round once it is live in the five puzzle games |
 
-Rounds 1 to 4 and 5 to 7 touch different files. Still one at a time in a game.
+Rounds 1 to 4 and 5 to 7 touch different files. Still one at a time in a game. Sunfair may do a round while the puzzle games are at the next one: it is another repository. "The engine part is done" includes the arguments for Sunfair, with a test, also
+when Sunfair itself comes weeks later.
 
 ## 5. The packages
 
@@ -84,9 +89,9 @@ Rounds 1 to 4 and 5 to 7 touch different files. Still one at a time in a game.
 | `testing/fake-audio.js`, `fake-browser.js`, `fake-dom.js` | `tests/audio`, `tests/app`, `tests/ui/settings`; the engine's own copies in `tests/helpers` go | none |
 | `testing/settings.js`, `home.js` | `harness.js` of `tests/ui/settings` and `tests/ui/home` | the game's callbacks |
 | `testing/sound-rules.js` | `song`, `instruments`, `turns`, `express`, `staying-alive` in `tests/audio` | the game's themes, sounds and mix. It exports functions that make the tests: `songRules({ themes })` |
-| `testing/code-rules.js` | `imports`, `modules`, `file-size`, `old-names`, `button-size`, `translation` in `tests/tooling`. T1 (0.22.0) took none of them | the folders and the exceptions of the game |
-| `testing/browser/game.mjs` | `serveGame()`, `onATablet`, `shot`, `key` and the list of problems in `tests/e2e/game.mjs`; `gate.mjs`, fingers and keys | save key, `exportSave`, extra options. How a level is played stays in the game |
-| `testing/browser/update.mjs`, `turn.mjs`, `refused.mjs`, `worker.mjs`, `programs.mjs`, `privacy.mjs` | the browser tests with those names | the game from `serveGame`, a level to open |
+| `testing/code-rules.js` | `imports`, `modules`, `file-size`, `old-names`, `button-size`, `translation` in `tests/tooling`. T1 (0.22.0) took none of them | the folders and the exceptions of the game. Sunfair's `imports` has its own table of who may use what: the table is the argument |
+| `testing/browser/game.mjs` | `serveGame()`, `onATablet`, `shot`, `key` and the list of problems in `tests/e2e/game.mjs`; `gate.mjs`, fingers and keys | save key, `exportSave`, extra options. How a level is played stays in the game. `ready`: what to wait for, and nothing about levels, so that Sunfair can use it (each of its 23 browser tests starts a server and a browser by hand now) |
+| `testing/browser/update.mjs`, `turn.mjs`, `refused.mjs`, `worker.mjs`, `programs.mjs`, `privacy.mjs` | the browser tests with those names | the game from `serveGame`, and `open(page)`, which opens a level, or in Sunfair a park |
 
 A game keeps files of a few lines: `updateTests(game)`. `node --test` does not look in `node_modules`, so what is not called is not run: a test in the engine checks that each kit file makes at least one test.
 
@@ -100,7 +105,7 @@ A game keeps files of a few lines: `updateTests(game)`. `node --test` does not l
 **In the engine**, in `tools/page/`, `tools/brand/` and `tools/sound/`, given to the games as T1 did with `tools/check/`: a line in `files` and in `exports` (`"./page/*.mjs": "./tools/page/*.mjs"`):
 - `tools/page/plugin.mjs`: a Vite plugin that puts `unsupported.js` in the build and serves it in `npm run dev`. The file is 94% the same in six games. Arguments: the name, and the words a game says differently. It stays plain old
   JavaScript that an old browser can read, without imports. A text for "update Android System WebView" goes in as the argument `app: true`.
-- `tools/page/install.mjs`: `manifest({ folder, name, shortName, description, colour, screenshots })` and `offline({ ... })`, which give the two objects for `VitePWA`. The game keeps the call.
+- `tools/page/install.mjs`: `manifest({ folder, name, shortName, description, colour, screenshots })` and `offline({ ... })`, which give the two objects for `VitePWA`. The game keeps the call. `offline` takes what only Sunfair has: more kinds of files, more to leave out, `runtimeCaching`, a larger file and `clientsClaim`. What a game does not give is not in the object.
 - `tools/brand/make-images.mjs` and the part of `screenshots.mjs` that opens a page and saves a picture. The drawings (`art.mjs`, `name.mjs`) and the list of scenes stay.
 - `tools/sound-levels.mjs` and `tools/sounds.html`. Argument: the game's sounds and themes.
 - `testing/page-rules.js`: what an `index.html` has to hold (`translate="no"`, the meta line for Google, the boot picture, the script for old browsers) and `unsupported.test.js`.
@@ -117,11 +122,12 @@ No save is read or written differently here: `store.js`, `state.js` and `merge-s
 | `platform/back-navigation.js` | the same in all seven games | none. `NAV_STATE_KEY` stays `__pipNav` |
 | `platform/install.js`, `platform/pwa-core.js` | the same in six | none |
 | `platform/crash-reports.js` | the same in six | only `scrubEvent`, `isGameCrash` and `createCrashReports({ dsn, release, environment, loadSdk })` |
-| `platform/play-limits.js` | the same in five | `finish(save, { counts: 'levels' })`; Sunfair counts `days` |
+| `platform/play-limits.js` | the same in five | `createPlayLimits({ counts: 'levels' })` with `add`, `finish` and `more`; Sunfair counts `days`. `today()` in `platform/play-time.js` needs the same word, for the day that starts at zero |
 | `app/loop.js` | the same in five | with the hooks `drawn(now, lively)` and `paused()`, so that Sunfair's own judge of a slow device fits |
-| `app/play-time.js`, `crash.js` | the same in five | what they import from the platform comes in as an argument |
+| `app/play-time.js`, `crash.js` | the same in five, and in Sunfair but for one name | what they import from the platform comes in as an argument. `levelDone` becomes `done`; Sunfair calls it `dayDone` |
 | `app/guard.js` | Sunfair's, which also gives back an answer | none; Wind-Ups has a shorter one |
-| `app/recovery.js`, `on-new-size.js`, `test-hook.js`, `startup-error.js` | the same | `startup-error`: the name of the game |
+| `app/recovery.js` | the same | what `showNotice` gets when a shader is refused: only Sunfair cannot close that notice |
+| `app/on-new-size.js`, `test-hook.js`, `startup-error.js` | the same | `startup-error`: the name of the game |
 | `app/button-sound.js` | the same but for a list | `own`: the `data-key`s that make a sound of their own |
 | `app/preferences.js` | Penguins, Starfish and Wind-Ups the same | Burrow and Fireflies differ in 2 lines: read why |
 | `app/place-ahead.js` | the same in Penguins, Starfish, Burrow | Fireflies is alike for 83%: take it along only if one argument is enough |
@@ -154,9 +160,12 @@ const reports = createCrashReports({
 **The rule: every byte of an old save stays valid, and a new save is byte for byte what the game writes now.** So a tab with the old version and one with the new can live side by side, and going back is always possible.
 
 The code is written and tried: [`reference/store/`](reference/store/).
-- `store.js`: `createStore({ key, game, version, sanitize, fresh, beforeEnvelopes, forCopy })` gives the eight functions that a game's `platform/store.js` exports today.
+- `store.js`: `createStore({ key, game, version, sanitize, fresh, beforeEnvelopes, forCopy })` gives the eight functions that a game's `platform/store.js` exports today. For Sunfair, all optional: `pack` and `unpack` (its photos are written small), `longest` and
+  `shorten` (at 290,000 characters the oldest photos go), `keepNewer` (a save of a later version is never written over), `remember` (the last three texts are not opened twice), and `newerSave()` and `readBoth()` in what it gives back.
 - `save-fields.js`: `createFields(...)` cleans the fields that every game has. **The order of the fields is part of the checksum**; the block from `muted` to `crashPromptDismissed` is the same everywhere, the rest is not.
 - `compare.mjs` does the same 20,000 things to a game's own store and to this one, with damaged texts and a full, half full or forbidden storage, and compares every answer and every byte. All five games: no difference. Seven faults put in on purpose were all found.
+  Sunfair, with parks, photos, too long a text and saves of a later version: 100,000 steps in four rows, no difference, and of eight faults put in on purpose all were found.
+  `puzzles.mjs` and `sunfair.mjs` hold what each game says and the saves it is tried with.
 
 | Game | What it says |
 | --- | --- |
@@ -164,6 +173,7 @@ The code is written and tried: [`reference/store/`](reference/store/).
 | Fireflies | `forCopy` leaves out `halfway`, whose lines are too long to copy |
 | Burrow | `hills`, emptied by starting again |
 | Penguins, Starfish | `halfway` stands last |
+| Sunfair | its own `save-shape.js` and `save-text.js`, `keepNewer`, `longest`, `shorten`, `remember`; not `createFields`: it keeps fields of a later version, and `calm` may be `null` (section 6) |
 
 Each game keeps `platform/store.js`: its key, its own `sanitize` with its own `halfPlayed`, and its description of a save. `src/platform/store.js` of the engine is the only file there that touches `localStorage`; the lint rule and the engine's rule 4 ("no `localStorage` outside a store") already say so.
 
@@ -174,16 +184,19 @@ Each game keeps `platform/store.js`: its key, its own `sanitize` with its own `h
 3. Penguins. Build the old version and the new one, open the old one, play, open the new one on the same storage: the same screen; and back again. Then live, and look at it with a save that was made before.
 4. The other four, one at a time, each with step 2 and 3.
 
-**Not in this package:** a new field, a higher `VERSION`, another key, the app's native copy (the argument `storage` is its place), Sunfair, Forts.
+**Not in this package:** a new field, a higher `VERSION`, another key, the app's native copy (the argument `storage` is its place), Forts. `keepNewer` for the puzzle games would be a good one afterwards, as a version of its own; it is off here.
 
 ### D3, what is around the save
 
-- `app/state.js` and `merge-saves.js`: `createState({ store, earn, merge, completed, crash, prefer, hooks })`. The same in four games. Wind-Ups differs by its sets, its mats and `kept`: those are arguments (`completed`, `merge`). `createMerge({ lists, own })`: `lists` are
-  the fields to which both tabs add (`solved`, `feats`, in Wind-Ups `kept`), `own` a function per field for the rest (Burrow's hills, Wind-Ups' mats, `help`).
+- `app/state.js` and `merge-saves.js`, **in three files**, written and tried in [`reference/state/`](reference/state/). `state.js`: the save as it is now, another tab, holding and storing, and nothing about levels: `createState({ store, merge, prefer, crash, onApplied, onTakenOver })`. `levels.js`:
+  `createLevels(state, { earn, completed })` lays `solved` and `keepHalfway` on top. `merge.js`: `createMerge({ counts, fields })`, where `fields` says per field how two tabs are laid together (`mergeNumbers`, `mergeList`, `mergeCounts`, or a game's own such as Burrow's hills, Wind-Ups' mats and Sunfair's islands).
+  Tried in copies of Penguins, Burrow and Sunfair: their own tests of the state, of two tabs and of the menus are green, and 8,000 random pairs of tabs give the same save as the game's own code. Wind-Ups lays `emptiedOwn` and `keepMat` on top and says `set` for `part`; Fireflies does not write a half-played level that is the same.
 - `shared/journey.js`: `createJourney({ size: 10, firstLessons: 4, rule })` with `partOf`, `levelAt`, `isOpen`, `nextLevel`, `otherLevel`, `completedPart`, `finishedParts`. Two rules, as two functions: `partByPart({ opensNext: 8, mayMiss: 2 })` (Penguins, Burrow) and `oneBehind()` (Fireflies, Starfish). The table of places
   and Wind-Ups' sets stay. Proof: for 3,000 rows of solved levels, the same answers as the game's own.
 - `app/menus.js`: `createMenus(...)` from Burrow, which holds the others: `prepare`, `mine`, a level that is on its way. The game gives its screens and its own `showPart`. Penguins has no guard of its own against a second tap on Play while the level opens: see whether its wave already stops
   that one, and if not, say in the changelog that it gets better. Wind-Ups (64% alike) takes it only if its two extra screens fit as arguments; otherwise it keeps its own.
+  Split it in two, because Sunfair shares only the first: `app/around.js`, `createAround(...)`, has what lies over any game (the cards, more play time behind the sum, opening the settings, the question after a crash, "tired", a copy kept and put back, starting again, a new version), and
+  `app/menus.js` lays the start screen, Play and the level that is on its way on top. Sunfair forgets its pictures **after** the save is replaced, the others before it: a hook before and one after (`onForget`, `onForgotten`), not another order.
 
 **Done when** the tests of two tabs pass in every game (they are the hardest part: reset in one tab, solve in the other), and `compare:screens` shows no difference.
 
@@ -191,14 +204,14 @@ Each game keeps `platform/store.js`: its key, its own `sanitize` with its own `h
 
 **Parts, not one big screen.** `src/ui/home/` in the engine:
 - `stage.js`, the one canvas that goes from screen to screen: `createStageHost(createView, onSettled)` with `mount(parent, setup, { quality, room, name })`, `leave`, `rest`, `none`, `at`, `act`. From Fireflies, which holds the others. Fireflies and Starfish call `act` `dance` in their own `StageView`: rename it there.
-- `parts.js`: `playButton({ sign, words, onClick })`, `placeButton(name, sign, words, onClick)`, `languageButton`, `soundButton` (which asks about sound until it is answered), `settingsButton`, `titleOf(wordmark)`. With these a game's `start.js` is about 40 lines: its light, its own third screen, what a tap on Pip does.
+- `parts.js`: `playButton({ sign, words, onClick, aside })` (`aside`: the picture of the island in Sunfair), `placeButton(name, sign, words, onClick)`, `languageButton`, `soundButton` (which asks about sound until it is answered), `settingsButton`, `titleOf(wordmark)`. With these a game's `start.js` is about 40 lines: its light, its own third screen, what a tap on Pip does.
 - `index.js`: `createHome(root, callbacks, { start, map, more })`; `more` is the game's third screen with its name (`colony`, `pool`, `hill`, `jars`), which is also its `data-key` and class. Starfish makes no click sound on the way to a screen and the others do: keep that as an argument.
 - `messages*.js`: the words that are the same in every language in at least four games (play, back, language, settings, sound, read aloud, list, level). A game lays its own over them with `mergeMessages`.
 - Wind-Ups takes `stage.js` and `parts.js`; its house and shelf stay.
 
 **Style sheets.** `settings.css`, `corner.css`, `base.css`, `variables.css` and `home.css` are 73 to 100% the same. The engine gets one of each with what is the same in all games that take it; the game keeps a file with the same name, loaded after it, with only what differs.
 **A rule moves only when every line about that selector and property can move, also those inside `@media`.** Otherwise a plain rule in the game's file, now later, wins over a rule for small screens that is now earlier. `compare:screens` in eight languages, at 375x667, 667x375 and 1024x768, must
-give no difference. Fireflies also takes `volume.css` of the engine.
+give no difference. Fireflies and Sunfair also take `volume.css` of the engine: theirs is the same but for a line.
 
 **H1b, a look, for the owner, afterwards:** the games differ in small ways nobody chose. In Starfish and Fireflies the title and Back of the settings stay in sight while the page scrolls, elsewhere not. "There is more below" is an arrow in Wind-Ups, a shadow in Starfish, another one in Burrow, and nothing in the rest (`settings/more.js`, `base/more-below.js`). Proposal: the title stays
 everywhere, the arrow of Wind-Ups everywhere, one `ui/base/more-below.js`. Pictures of all five beside each other first.
@@ -253,15 +266,39 @@ Forts pins 0.8.0. Its `number-words.js`, `locale-list.js` and `slid-taps.js` are
 2. Then the files that are the same. The gate and the turn screen only if `compare:screens` can show no difference; else leave them.
 3. Not: the store, the play limits, the updates, the settings, `ui.js`, `styles.css`.
 
-### SF2, SF4b, SF5, Sunfair
+## 6. Sunfair, package by package
 
-By the steps in [`plan.md`](plan.md) section 5a. Small pushes to `develop`; nothing new for the park.
-- **SF2** (after T1) as described there. Its own tests of engine code (672 lines) go with T2.
-- **SF4b** is built ([`progress/SF4b.md`](progress/SF4b.md), where it differs from this). What `createSettings` in the engine needs, all optional: `look.switches(save, change)` gives extra switches that stand after the others, on the first page and under accessibility (Sunfair: the balloons, with a drawing of its own, so a switch also takes an SVG element); `callbacks.newerSave()` with its own warning (`settings.newerSave`); `look.qualities`,
-  a list of `{ id, text }`, for Sunfair's `auto`, `high`, `middle`, `low`. Then Sunfair's `ui/settings` keeps its texts, `settings.css` and `corner.css`. The 25 texts that Penguins and Sunfair both changed from the engine's go into the engine only if every game then says the same as before.
-- **SF5** (after D1): the back button, install, `pwa-core`, crash reports, play limits (`counts: 'days'`), `loop` with its two hooks, `guard`, `recovery`, `crash`, `play-time`, `test-hook`, `startup-error`, `button-sound`. Not the save, `state.js`, `merge-saves.js` or `menus.js`.
+By the steps in [`plan.md`](plan.md) section 5a: small pushes to `develop`, the old path stays as one line, look first who is busy in the files, and never put the engine's version over newer work. **It is only about sharing: no new ride, park or package of its own plan.** Say after each step how many kB the first download grew.
 
-## 6. Traps found while measuring
+In this order, one at a time; SF6 stands before SF5 because it holds the tests that the rest leans on.
+
+| Step | Package | Sunfair takes | Stays its own, and why |
+| --- | --- | --- | --- |
+| **SF2** | T1, 0.24.0 | licences, compatibility, type check, lint rules, the check of the screens, the bar for a new version | `game.yml` only for the jobs that fit: it publishes from `develop`, shares its browser tests over three runners and has jobs for `clip` and `bake`. The rule about sums that differ between devices, `tools/quick.mjs` |
+| **SF4b** | 0.25.0 | the settings; built ([`progress/SF4b.md`](progress/SF4b.md)) | nine words and the look |
+| **SF6** | T2, W1 | the helpers, `fake-audio`, `fake-dom`, `fake-browser`, `serveGame` and `onATablet`, the rules for code, songs and pages, the browser tests for the new version, the worker and a phone on its side; `unsupported.js`, `manifest` and `offline`, `make-images`, `sound-levels`, `sounds.html`. Out go its tests of code that is in the engine already (672 lines). The privacy page and its test **when it goes live**, not before | `modules` and `old-names` are lists of its own files; `screenshots.mjs` for the scenes; everything that measures a park (`clip`, `days`, `budget`, `weeks`, `same-day`) |
+| **SF5** | D1 | all of the table under D1 but `place-ahead` and `on-new-size`; `shared/pace.js` becomes `look/pace.js`; the web/app seam (`platform/shell.js`) | `preferences.js` (it speaks to its painter, the others to a board), `warm-up.js`, `pictures.js` (IndexedDB), the way it keeps the page from zooming. `daysSince` in `shared/play-time.js` |
+| **SF7** | D2, alone | `createStore` with `pack`, `unpack`, `longest`, `shorten`, `keepNewer`, `remember` | `save-shape.js` and `save-text.js`: what a park, a photo and a field of a later version are. `photoIds()`, four lines on `readBoth()` |
+| **SF8** | D3 | `state.js`, `merge.js` with `counts: 'days'`, `around.js` | `island()` and how two islands are laid together; choosing an island and a beginning, a park that comes a moment later. Not `levels.js` and `journey.js`: it has no levels |
+| **SF9** | H1 | `parts.js` (language, sound with its question, settings, the title, Play), the common words, the common rules of `base.css`, `variables.css`, `settings.css`, `corner.css`, `volume.css` and the top row of `home.css` (about 45 of its 189 lines) | the island behind it, painted in pixels (`backdrop`, `paint`, `scenery`, `rides`, `faces`), its three islands and the free one. Not `stage.js`: there is no 3D canvas to carry along. `createHome` neither: one screen, no map |
+| **SF10** | H2 | the words that are the same in every language (home, undo, tired, a break), if H2 brings them as a file of words | the evening card, which has its own wait before it listens, and also asks where the finger came down; the coach; the dock. `ring.js` walks over a board of stops, Sunfair's keys walk over tiles, turn and zoom. No card for a level, no question about sound during play |
+
+**SF10 may turn out to be nothing.** Then write that down and stop; it is not a reason to change the park.
+
+**What Sunfair does not take, and why**
+- **G1, B3b as code, P2, P3, A1 to A4, L1, B1, B2.** They draw with Three.js, and nothing in Sunfair's `src/` may. Of what lives in a background only the sums, as numbers, if the owner chooses something for it.
+- **The shared map (0.21.0).** It has three islands on its start screen and no journey to walk.
+- **Its visitors** stand upright with a cap, are drawn to be read as pixels, and are baked. Another animal there would be another look.
+- **`audio/index.js`,** alike for 41%: the park round you and the budget of voices are its own ([`progress/S1.md`](progress/S1.md)). The building blocks under it are shared already.
+
+**One thing extra, with SF6:** `art/kit/animal-geo.js` (160 lines, `blob` and `tube`) is the older sister of `look/geo.js`. Tried on 2026-12-28: with twelve lines that call the engine's and take off its `tint`, `bake --check` finds all 287 models unchanged. `ring` is called `sides` there.
+
+**The saved game comes first.** SF7 is a push of its own, on a day that nobody else is in `src/platform` or `src/app`. Before it: `compare.mjs` against the engine as it really is, 100,000 steps; `tests/app/saves/first-parks.json` read and written back, the same text; Sunfair's own `store.test.js` and `save-kept.test.js` unchanged and green.
+Then the old and the new version on the same storage in turn, with parks and photos, in both directions. `VERSION`, the key and the order of the fields do not change. A field of a later version is still kept, and stands **in front of** the known ones.
+
+**Proof on the screen.** `compare:screens` does not know Sunfair (`tools/compare/screens.mjs`; SF4b used a changed copy). SF6 puts its steps in for good: the start screen with no park, with one and with the question about sound, the settings and every page behind them, the cards. The later steps use it.
+
+## 7. Traps found while measuring
 
 - `structuredClone` came with Safari 15.4: not on every iPad that the games run on.
 - In a game's own file `import.meta.env` is filled in, in `npm run dev` and in a build. The engine must not read it: under `node --test` it is not there, and the value would belong to whoever built the engine's copy.
