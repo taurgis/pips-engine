@@ -2,6 +2,10 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.32.0
+
+No look changes: nothing a game has is different. New in `world/life/` (B3b, part 3, [`docs/progress/B3b.md`](docs/progress/B3b.md)): the turtle and the jellyfish with their rig, as Starfish has them, the humpback's shape, as Penguins has it, `swimmer()` for one that passes and `whale()` for a whale that swims by far off. No game takes them yet.
+
 ## 0.30.0
 
 No look changes: nothing a game has is different. New in `world/life/` (B3b, part 2, [`docs/progress/B3b.md`](docs/progress/B3b.md)): light on water, reeds, bunches of balloons and a school of small fish, each ready made as `{ object, update(t, calm) }`. No game takes them yet.
