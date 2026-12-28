@@ -8,6 +8,7 @@
 | His skin as numbers | `tools/pip-fox/`, then `npm run pip` (writes `src/fox/data.js` and the types) | `tests/fox/fox.test.js` fails when `data.js` is older than the shapes |
 | Animals of one mesh: the rig, movement, legs, shapes | `src/creatures/` | `tests/creatures/`; the creature cell of `npm run draw`, the guests in `compare` |
 | Whole animals to pick from, and what they wear | `src/creatures/animals.js`, `animals/`, `extras/` | `tests/creatures/animals.test.js`; the hedgehog cells of `npm run draw`; the gallery |
+| The land far off and its things, and what a kit of places is made with | `src/world/` | `tests/world/`; the far-land cell of `npm run draw`; `compare` in a game |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
 | What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
@@ -220,6 +221,22 @@ What is a game's own stays in the game and goes in as arguments. Its `render/eng
 - **No program made during play:** let a step return `engine.compile()`. It makes the programs of everything in the scene, hidden things too, and the warm-up waits for it without holding up the page. Where the browser cannot compile beside the page (most of Android) it returns at once and the first draw waits, so keep it behind the start screen. The programs of the shadow map are made at a draw, with `engine.warm(part)` as before. Count `renderer.info.programs.length` in a browser test: it may not grow between the first move and the end card.
 - **The toon light** is installed when `look/Engine.js` is imported, so a game that takes the engine's board takes the engine's materials with it.
 - **Tests of what moved** leave the game too.
+
+## A game takes what its places are made with
+Steps 1 to 4 of "A game takes the engine", and then only the parts it has a copy of. The recipes of the places stay in the game.
+
+| The game has | From the engine | What stays with the game |
+| --- | --- | --- |
+| Land painted far off in triangles (`render/land/paint.js`) | `soup`, `lit`, `rise`, `dome`, `spike`, ... of `world/paint.js`; `tree`, `reed`, `house`, ... of `world/things.js` | which things stand where (its table of names to things), the colours, the haze |
+| A place made a step at a time | `inSteps(start)` of `world/place.js`: `start(preset)` gives `{ todo: [...] }` and whatever the steps make | the steps |
+| Giving a place back | `freeScenery(object, shared)`; without `shared` no material is freed | which materials are shared |
+| The light of a place | `lightScene(scene, { from, sun, sky, ground })` | what else follows the light |
+| Gluing shapes, chance that repeats | `glue` of `world/shapes.js`; `seeded`, `random`, `noise` of `world/random.js` | a seed of its own, made with `seeded` |
+| `render/scene/timeline.js`, `waiting.js`, `guard.js`, the programs made ahead | `world/timeline.js`, `waiting.js`, `guard.js`; `compiler` and `oneAStep` of `world/prepare.js` | what its guard does with an error: `createGuard(report)` |
+
+1. The game's import rules allow `pips-engine/world/` in `render/`.
+2. The names at the paths the game had may stay as a line of re-export, so that its other files and tests stay as they are.
+3. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
 
 ## A game lets its board stand out
 What a child plays with should be louder than what lies round it (R3, [`plan.md`](plan.md) 5c). A game asks for this; without it nothing changes. It changes the look: pictures to the owner first, and `clarity` before and after.
