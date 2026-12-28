@@ -49,6 +49,11 @@ export type Place = {
         soft?: number;
     };
     /**
+     * what "Extra clear" changes of that mist: corners that lie closer
+     * round the board, a colour that sets the pieces off better
+     */
+    extraMist?: Place["mist"];
+    /**
      * the light from below
      */
     below?: any;

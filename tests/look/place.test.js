@@ -130,6 +130,9 @@ test('Extra clear thickens the line or the edge and sends the surroundings furth
   assert.ok(widthOf(ink.actor) > line * 1.2);
   renderer.render(scene, camera);
   assert.deepEqual([mist.at(-1).strength, mist.at(-1).grey], [0.7, 0.8]);
+  places.set({ floor: 'light', mist: { color: '#000000', strength: 0.3 }, extraMist: { strength: 0.9, soft: 10 } });
+  renderer.render(scene, camera);
+  assert.equal(mist.at(-1).strength, 0.9);
   places.set({ floor: 'dark' });
   assert.equal(widthOf(ink.actor), 0.022);
   drawn.length = 0;

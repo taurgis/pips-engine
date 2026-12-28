@@ -232,7 +232,7 @@ A grown-up's setting for a child who does not see well (CL4, [`research/clarity.
 1. **The save** keeps `extraClear` (a boolean, false when it is missing).
 2. **The switch:** `createSettings(root, callbacks, { extraClear: true })`. It stands in Accessibility, above the line about the child's quick settings: it is not on the child's first page.
 3. **What applies** is `isExtraClear(save.extraClear)` of `ui/base/contrast.js`: the switch or the device's wish for more contrast (Safari 14.1 and later). Apply it again on `onSystemContrast`.
-4. **The board:** `engine.setExtraClear(on)`. It takes hold on the place that is set and on those after it.
+4. **The board:** `engine.setExtraClear(on)`. It takes hold on the place that is set and on those after it. A place may say with `extraMist` what changes of its mist then: the sea or wall right round the board steps back only when its corners lie close to it.
 5. **What only the game can take away:** loose things near the board, what lives in the background, confetti. Nothing a child plays with, and nothing that says something about the level.
 
 ## A game holds a steady pace

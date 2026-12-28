@@ -32,6 +32,8 @@ const SOFT = 140;
  *   the surroundings: what scenery goes towards (paler by day, darker by night), how far (0 to 1), how much of
  *   its colour it loses (0 to 1), the corners of the board in the world (outside them it mists) and over how
  *   many CSS px it comes up. Only materials `withMist` has seen take it.
+ * @property {Place['mist']} [extraMist] what "Extra clear" changes of that mist: corners that lie closer
+ *   round the board, a colour that sets the pieces off better
  * @property {import('three').ColorRepresentation} [below] the light from below
  */
 
@@ -156,7 +158,9 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
     setLine(place?.floor, place?.line ?? {}, extra && Boolean(place));
     mist = place?.mist ?? null;
     if (extra && mist) {
-      mist = { ...mist, strength: Math.max(mist.strength ?? 0, EXTRA.strength), grey: Math.max(mist.grey ?? 0, EXTRA.grey) };
+      mist = { ...mist, ...place.extraMist };
+      mist.strength = Math.max(mist.strength ?? 0, EXTRA.strength);
+      mist.grey = Math.max(mist.grey ?? 0, EXTRA.grey);
     }
     // Untouched unless a place names it: a game may colour its sky's light itself.
     if (ground && place?.below !== undefined) {
