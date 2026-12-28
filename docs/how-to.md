@@ -259,6 +259,16 @@ Steps 1 to 4 of "A game takes the engine", and then the files of `src/i18n/`, `s
 5. The tests of the game's screens stay: they see the game's own words and hooks. Tests that only saw the copies leave the game.
 6. `npm run compare:screens -- <main> <branch> <game>`: 0 screens differ.
 
+## A game takes the update bar
+The bar that says a new version waits floats over the screen, so nothing moves when it comes. On a wide screen it stands at the bottom; on a phone, an upright tablet and a low screen, where the last buttons stand there, under the top row of the start screen. It has its own words, in 16 languages.
+
+1. On the screen that may offer the update: `if (updateReady) node.append(updateBanner({ onUpdate }))`, from `ui/update/index.js`. Put it last in the screen, not among the buttons: it takes no room there either way, but the rules for the last row of buttons then stay true.
+2. One style sheet of the game imports `ui/update/update.css`.
+3. The game's own button, its style and its `update` text go.
+4. Look at the screen at 320x568, 375x667, 768x1024 and 1024x768: the bar may lie over the drawing or the name, not over a button.
+
+A game with its own words (Pip's Pocket Forts names itself) keeps its own markup with the classes `update-banner` and `update-button`, and takes only the style sheet. It can set `--update-bg`, `--update-button`, `--update-size` and `--update-z`.
+
 ## A game takes its board from the engine
 What is a game's own stays in the game and goes in as arguments. Its `render/engine/` files become a few lines each.
 

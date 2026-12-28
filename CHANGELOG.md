@@ -9,6 +9,14 @@ No look changes. The settings take what only Sunfair has as arguments (SF4b of [
 - `createSettings(root, callbacks, { switches, qualities, breaks })`: switches of the game after the others, on the first page and under accessibility; its own picture qualities; what a break can be counted to.
 - `callbacks.newerSave()`: the warning `settings.newerSave`, a word the game brings, when a save from a newer version of the game is in the way.
 
+## 0.24.0
+
+**Looks, only the "new version" message of a game that takes it:** it floats over the screen, as in Pip's Pocket Forts, and no longer takes a place between the buttons. On a tablet on its side and on a desktop it stands at the bottom, on a phone and an upright tablet under the top row, so that it covers no button ([`docs/how-to.md`](docs/how-to.md), "A game takes the update bar"). Nothing else changes.
+
+- `ui/update/index.js`, `update.css`: the bar, with its words in 16 languages.
+
+Commit `ac57726bce335eb2fd9e3d11f5d3877c4d9b0f40`.
+
 ## 0.23.0
 
 No look changes, and nothing in `src/`. A check of the screens for the games (T1 with AX8, [`docs/how-to.md`](docs/how-to.md), "A game looks at its screens"). A game that takes this version and changes nothing stays as it is.
@@ -16,6 +24,8 @@ No look changes, and nothing in `src/`. A check of the screens for the games (T1
 - `check/screens.mjs`: start, map, settings and a level on a phone and a tablet, without errors and requests elsewhere; with axe also what it refuses, letters under 14 px and buttons under 44 px. In Chromium and in WebKit.
 - The shared workflow runs it when a game asks with `screens: true`.
 - The licence check allows `axe-core` (MPL-2.0) as a development package.
+
+Commit `8cf4ba556046ba9fed5f7545ec87b02b0cb6a2df`.
 
 ## 0.22.0
 
