@@ -240,6 +240,8 @@ The smallest gain of all: about 150 lines a game. Do it last, or leave it out wh
 First candidates, because the same animal would be at home there: Burrow's butterflies and birds in Fireflies' garden and Wind-Ups' garden, falling leaves in Fireflies' forest, clouds in Burrow and Wind-Ups, Starfish's small fish under Penguins' ice and in the ponds. Look up how the real animal moves where a game does not have it yet.
 Every line also says: what the calm version does, what "Extra clear" hides, how many triangles and draw calls, and that nothing passes behind a piece in a way that makes it harder to see ([`research/clarity.md`](research/clarity.md)).
 
+**Chosen (2026-12-28):** every sketch on the page. The table of what goes where, with its costs and what to watch, is in [`progress/B3a.md`](progress/B3a.md).
+
 **B3b** builds what was chosen: `world/life/<name>.js`, each a function of time and a seed (`{ object, update(t, calm) }`), without `Math.random()`. The game it came from takes it first, with not one pixel changed; then the games that get it, one pull request each, with pictures as chosen. Not more than two living things in a place, within the budgets that are there.
 
 ### FO1, Pocket Forts takes the loose parts
