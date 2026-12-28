@@ -7,6 +7,7 @@ Versions that change a look say so on top, with "looks".
 No look changes.
 
 - `fox/face-flat.js`: Pip's face without a shader, `faceVertex` and `paintFace`, for a tool that draws him from his shapes (Sunfair's bake). The drawing test paints the same patch of his head with it and with `face-paint.js`, and every pixel has to agree.
+- `openDialog`'s `close()` takes its argument as optional, also for a type checker.
 
 ## 0.17.0
 
