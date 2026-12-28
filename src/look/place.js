@@ -18,6 +18,8 @@ const ON_LIGHT = { ink: '#12353b', dark: 0.03, width: 1.8 };
 const EDGE = { color: '#fff8e6', width: 0.05, back: 0.25 };
 /** What "Extra clear" makes of a place: factors on the line and the edge, and the least the mist takes away. */
 const EXTRA = { line: 1.26, edge: 1.7, strength: 0.7, grey: 0.8 };
+/** A box this far from every pixel. */
+const NOWHERE = -1e5;
 /** Over so many CSS px the mist comes up round the board: shorter, and its shape shows. */
 const SOFT = 140;
 
@@ -30,7 +32,7 @@ const SOFT = 140;
  *   figures overlap)
  * @property {{ color?: string, strength?: number, grey?: number, around?: number[][], soft?: number }} [mist]
  *   the surroundings: what scenery goes towards (paler by day, darker by night), how far (0 to 1), how much of
- *   its colour it loses (0 to 1), the corners of the board in the world (outside them it mists) and over how
+ *   its colour it loses (0 to 1), the corners of the board in the world (outside them it mists; an empty list: everywhere) and over how
  *   many CSS px it comes up. Only materials `withMist` has seen take it.
  * @property {Place['mist']} [extraMist] what "Extra clear" changes of that mist: corners that lie closer
  *   round the board, a colour that sets the pieces off better
@@ -120,7 +122,8 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
       return;
     }
     if (mist.around?.length) boxOf(mist.around);
-    else box.fill(0);
+    // Without corners everything goes: a box far off, or a clear spot shows in the corner of the screen.
+    else box.fill(NOWHERE);
     asked.color = mist.color ?? '#ffffff';
     asked.strength = mist.strength ?? 0;
     asked.grey = mist.grey ?? 0;

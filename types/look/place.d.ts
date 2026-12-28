@@ -38,7 +38,7 @@ export type Place = {
     };
     /**
      * the surroundings: what scenery goes towards (paler by day, darker by night), how far (0 to 1), how much of
-     * its colour it loses (0 to 1), the corners of the board in the world (outside them it mists) and over how
+     * its colour it loses (0 to 1), the corners of the board in the world (outside them it mists; an empty list: everywhere) and over how
      * many CSS px it comes up. Only materials `withMist` has seen take it.
      */
     mist?: {
