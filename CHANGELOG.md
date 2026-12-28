@@ -6,6 +6,10 @@ Versions that change a look say so on top, with "looks".
 
 **Looks, only on a device that has time to spare:** a sharper picture on Balanced (LK6, [`docs/progress/R9.md`](docs/progress/R9.md)). A game with a `pace` that draws on "auto", on a device that is not old and holds the pace of its screen, goes at a level load to `CRISP` (1.25) times the sharpness, on an iPad about one and a half times the pixels, before it tries High. It is given up first when pictures get slow, and never goes under what Balanced draws. An old iPad, a phone that already draws all it has and a chosen quality stay as they are. A game takes it with the new version; nothing else changes for it.
 
+Also in this version, and nothing in `src/`:
+
+- `npm run map`: loose things on a map (`map.things`, `thing()`), a map without Pip's picture, a budget of its own ([`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places").
+
 ## 0.19.0
 
 No look changes: what the games build with it is the same, byte for byte (B1 and B2, [`docs/progress/B1.md`](docs/progress/B1.md), [`B2.md`](docs/progress/B2.md), [`docs/how-to.md`](docs/how-to.md), "A game takes what its places are made with"). A game that takes this version and changes nothing looks the same.
