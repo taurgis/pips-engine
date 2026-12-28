@@ -2,7 +2,7 @@
   // Oxlint config. Run with `npm run lint` (or `npm run lint:fix`).
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["import", "jsdoc", "promise"],
-  "jsPlugins": ["./tools/lint-rules/pip-rules.mjs"],
+  "jsPlugins": ["./tools/check/lint-rules.mjs"],
   "env": { "browser": true, "es2021": true },
   "categories": {
     "correctness": "error",

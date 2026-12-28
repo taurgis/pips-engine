@@ -9,7 +9,7 @@
  *
  * Run: npm run roll-out -- [commit] [--push] [game ...]
  */
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,12 +51,17 @@ for (const game of named.length ? named : Object.keys(GAMES).filter((name) => !G
     const manifest = join(dir, 'package.json');
     writeFileSync(manifest, readFileSync(manifest, 'utf8')
       .replace(/("pips-engine":\s*")[^"]*"/, `$1github:taurgis/pips-engine#${commit}"`));
+    // A game that calls the shared workflow takes that of the same commit.
+    const workflow = '.github/workflows/deploy.yml';
+    const calls = /(uses: taurgis\/pips-engine\/\.github\/workflows\/game\.yml@)[0-9a-f]{40}/;
+    const shared = existsSync(join(dir, workflow)) && calls.test(readFileSync(join(dir, workflow), 'utf8'));
+    if (shared) writeFileSync(join(dir, workflow), readFileSync(join(dir, workflow), 'utf8').replace(calls, `$1${commit}`));
     run('npm', ['install', '--silent'], dir);
     // A game that bakes Pip makes his pictures anew: its checks refuse old ones.
     const { bake } = GAMES[game];
     if (bake) run('npm', ['run', 'bake', '--', ...bake], dir);
     run('npm', ['run', 'verify'], dir);
-    run('git', ['add', 'package.json', 'package-lock.json', ...(bake ? ['art/baked'] : [])], dir);
+    run('git', ['add', 'package.json', 'package-lock.json', ...(shared ? [workflow] : []), ...(bake ? ['art/baked'] : [])], dir);
     run('git', ['commit', '--quiet', '-m', `engine: ${version} (${commit.slice(0, 7)})`], dir);
     const direct = GAMES[game].pullRequests === false;
     if (push) run('git', ['push', '--quiet', 'origin', direct ? `HEAD:${branchOf(game)}` : branch], dir);

@@ -130,7 +130,7 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **B3** | What lives in a background: clouds, birds, butterflies, fish. First a list with pictures (B3a); the owner chooses what may go to another game (B3b). Worked out in [`sharing.md`](sharing.md) | engine | B2 | choice |
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
 | **U1** | **Done 2026-12-28** ([`progress/U1.md`](progress/U1.md)). Base, settings, prompts, languages | engine, 5 games | S1 | no |
-| **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one | engine, 5 games | U1 | no |
+| **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one. **Engine part in 0.22.0** ([`progress/T1.md`](progress/T1.md)); the games take it next | engine, 5 games | U1 | no |
 | **T2, W1** | The test kit; the page for old browsers, the install window and the pictures of a game. [`sharing.md`](sharing.md) | engine, 5 games | T1 | no |
 | **D1** | Platform and app parts, with the web/app seam (tried 2026-12-28). No save is touched. [`sharing.md`](sharing.md) | engine, 5 games | T2, W1 | no |
 | **D2** | The save, alone: every key and every byte of an old save stays valid, tested with a save of each game. Written and tried in [`reference/store/`](reference/store/) | engine, 5 games | D1 | no |

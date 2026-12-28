@@ -84,7 +84,7 @@ Rounds 1 to 4 and 5 to 7 touch different files. Still one at a time in a game.
 | `testing/fake-audio.js`, `fake-browser.js`, `fake-dom.js` | `tests/audio`, `tests/app`, `tests/ui/settings`; the engine's own copies in `tests/helpers` go | none |
 | `testing/settings.js`, `home.js` | `harness.js` of `tests/ui/settings` and `tests/ui/home` | the game's callbacks |
 | `testing/sound-rules.js` | `song`, `instruments`, `turns`, `express`, `staying-alive` in `tests/audio` | the game's themes, sounds and mix. It exports functions that make the tests: `songRules({ themes })` |
-| `testing/code-rules.js` | `imports`, `modules`, `file-size`, `old-names`, `button-size`, `translation` in `tests/tooling`, as far as T1 did not take them | the folders and the exceptions of the game |
+| `testing/code-rules.js` | `imports`, `modules`, `file-size`, `old-names`, `button-size`, `translation` in `tests/tooling`. T1 (0.22.0) took none of them | the folders and the exceptions of the game |
 | `testing/browser/game.mjs` | `serveGame()`, `onATablet`, `shot`, `key` and the list of problems in `tests/e2e/game.mjs`; `gate.mjs`, fingers and keys | save key, `exportSave`, extra options. How a level is played stays in the game |
 | `testing/browser/update.mjs`, `turn.mjs`, `refused.mjs`, `worker.mjs`, `programs.mjs`, `privacy.mjs` | the browser tests with those names | the game from `serveGame`, a level to open |
 
@@ -97,7 +97,7 @@ A game keeps files of a few lines: `updateTests(game)`. `node --test` does not l
 
 ### W1, the page and the pictures
 
-**In the engine**, next to the privacy page of T1 and used the same way:
+**In the engine**, in `tools/page/`, `tools/brand/` and `tools/sound/`, given to the games as T1 did with `tools/check/`: a line in `files` and in `exports` (`"./page/*.mjs": "./tools/page/*.mjs"`):
 - `tools/page/plugin.mjs`: a Vite plugin that puts `unsupported.js` in the build and serves it in `npm run dev`. The file is 94% the same in six games. Arguments: the name, and the words a game says differently. It stays plain old
   JavaScript that an old browser can read, without imports. A text for "update Android System WebView" goes in as the argument `app: true`.
 - `tools/page/install.mjs`: `manifest({ folder, name, shortName, description, colour, screenshots })` and `offline({ ... })`, which give the two objects for `VitePWA`. The game keeps the call.

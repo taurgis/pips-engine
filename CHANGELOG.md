@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.22.0
+
+No look changes, and nothing in `src/`. The checks of the games are shared (T1, [`docs/progress/T1.md`](docs/progress/T1.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the checks"). A game that takes this version and changes nothing stays as it is.
+
+- `check/licenses.mjs`, `compat.mjs`, `typecheck.mjs`, `lint-rules.mjs`, `privacy.mjs` (in `tools/check/`): what five games and Sunfair each had a copy of.
+- `.github/workflows/game.yml`: the checks, browser tests, measuring and publishing of a game, to be called from its own workflow ("A game takes the shared workflow").
+
 ## 0.21.0
 
 No look changes. The map of the games is shared ([`docs/how-to.md`](docs/how-to.md), "A game's map walks through its places", [`docs/progress/R6.md`](docs/progress/R6.md)). A game that takes this version and changes nothing stays as it is.
@@ -10,6 +17,8 @@ No look changes. The map of the games is shared ([`docs/how-to.md`](docs/how-to.
 - `ui/walk/progress.js`: which parts are reached and finished, and which level waits.
 - `ui/walk/pages.js`, `road.js`: its pieces, for a map of another kind.
 - `npm run compare:screens` looks at the map too, with four sizes at four points of the journey; `map` at the end for only that.
+
+Commit `ab765e993c5923931f67c14745d716e37bd6d5f5`.
 
 ## 0.20.0
 
