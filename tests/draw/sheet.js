@@ -14,6 +14,7 @@ import { createPlaces } from '../../src/look/place.js';
 import { installSoftShadow } from '../../src/look/shadow.js';
 import { watchShaders } from '../../src/look/watch-shaders.js';
 import { compileCheck } from './compile-check.js';
+import { faceTwin } from './face-twin.js';
 import { cells, freshCells } from './specimens.js';
 
 /** Pixels of a cell, and the blocks across it of the coarse picture that is compared (10 x 10 pixels each). */
@@ -211,7 +212,10 @@ function draw(broken) {
 async function main() {
   const broken = new URLSearchParams(window.location.search).get('break');
   const drawn = draw(broken);
-  if (!broken) drawn.compiled = await compileCheck();
+  if (!broken) {
+    drawn.compiled = await compileCheck();
+    drawn.faceTwin = faceTwin(new WebGLRenderer());
+  }
   window.drawn = drawn;
 }
 

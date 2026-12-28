@@ -30,7 +30,7 @@ export function openDialog({ label, closeLabel, overlayClass, cardClass, calm, c
     overlay: HTMLDivElement;
     card: HTMLElement;
     closeButton: Element;
-    close: (options: any) => void;
+    close: (options?: any) => void;
     focusInitial: () => void;
 };
 export function isDialogOpen(): boolean;

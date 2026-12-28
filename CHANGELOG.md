@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.18.1
+
+No look changes.
+
+- `fox/face-flat.js`: Pip's face without a shader, `faceVertex` and `paintFace`, for a tool that draws him from his shapes (Sunfair's bake). The drawing test paints the same patch of his head with it and with `face-paint.js`, and every pixel has to agree.
+- `openDialog`'s `close()` takes its argument as optional, also for a type checker.
+
 ## 0.18.0
 
 **Looks, only for a game that asks:** an animal of one piece (stacked as before on Battery saver), with eyes like Pip's, and ears and tails that sway on (AN2, AN3, [`docs/progress/R7.md`](docs/progress/R7.md), [`docs/how-to.md`](docs/how-to.md), "A game draws an animal of one piece"). A game that takes this version and changes nothing looks the same.
@@ -10,6 +17,8 @@ Versions that change a look say so on top, with "looks".
 - `creatures/loose.js`: springs for ears, tail, head and belly; `Pose` has `loose`; the balls of `quadBalls` take it into account.
 - The device page measures four animals close up, stacked and of one piece.
 - `tools/pip-fox/field.mjs` and `simplify.mjs` are now `src/skin/field.js` and `simplify.js`; Pip's numbers are the same.
+
+Commit `4ab737efb3f5ee048df6bcf2a008ab14c1407784`.
 
 ## 0.17.0
 

@@ -92,6 +92,9 @@ vec3 paintFace( vec3 base ) {
 	return col;
 }`;
 
+/** The sums of the shader, for the drawing test: `face-flat.js` does the same without one. */
+export const FACE_GLSL = Object.freeze({ lid, paint: glsl });
+
 /** Open less than this, his eyes are gone and the arc of a glad eye stands for them. */
 const GONE = 0.14;
 /** Shut further than this, the eyes are gone under the lid and a stroke stands for them. */

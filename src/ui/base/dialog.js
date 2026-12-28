@@ -94,6 +94,7 @@ export function openDialog({
     return /** @type {HTMLElement[]} */ ([...card.querySelectorAll(FOCUSABLE)]).filter(isVisibleFocusable);
   }
 
+  /** @param {any} [options] handed to `onClose` */
   function close(options) {
     if (closed) return;
     closed = true;
