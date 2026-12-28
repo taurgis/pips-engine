@@ -23,6 +23,8 @@ export const DEV_LICENSE_ALLOWLIST = new Set([
 export const DEV_SCOPED_EXCEPTIONS = [
   { license: 'MPL-2.0', packagePattern: /^lightningcss(?:-.+)?$/ },
   { license: 'CC-BY-4.0', packagePattern: /^caniuse-lite$/ },
+  // What the screen check looks with (screens.mjs). It runs in a test's browser and is never shipped.
+  { license: 'MPL-2.0', packagePattern: /^axe-core$/ },
 ];
 
 // --- 1. SPDX expression evaluation -------------------------------------------
