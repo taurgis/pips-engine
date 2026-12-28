@@ -68,7 +68,7 @@ class Node {
 }
 
 /** Puts a fresh `window` and `document` in place. */
-export function installDom({ reducedMotion = false } = {}) {
+export function installDom({ reducedMotion = false, moreContrast = false } = {}) {
   const document = new Node('#document');
   document.body = new Node('body');
   document.documentElement = new Node('html');
@@ -77,7 +77,7 @@ export function installDom({ reducedMotion = false } = {}) {
   document.createElementNS = (_space, tag) => new Node(tag);
   globalThis.document = document;
   globalThis.window = {
-    matchMedia: (query) => ({ matches: reducedMotion && query.includes('reduce') }),
+    matchMedia: (query) => ({ matches: (reducedMotion && query.includes('reduce')) || (moreContrast && query.includes('contrast')) }),
     navigator: {},
     fetch: async () => ({ ok: true, text: async () => 'The MIT License' }),
   };

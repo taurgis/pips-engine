@@ -66,6 +66,8 @@ export default {
     dangerHelp: 'Uwaga: tego nie da się cofnąć.', soundHelp: 'Muzyka, efekty i odgłosy Pipa.',
     calmHelp: 'Bez podskoków, konfetti i kołysania.', readAloudHelp: 'Pokazuje lub ukrywa przyciski „Przeczytaj”.',
     leftHandHelp: 'Przenosi przyciski na drugą stronę ekranu.',
+    extraClear: 'Wyraźniejszy obraz',
+    extraClearHelp: 'Spokojniejsze tło i grubsze obrysy, żeby wszystko było lepiej widać.',
   },
   tr: {
     title: 'Ayarlar', back: 'Geri', language: 'Dil', chosen: 'Seçili',
@@ -130,6 +132,8 @@ export default {
     dangerHelp: 'Dikkat: bu geri alınamaz.', soundHelp: 'Müzik, efektler ve Pip’in sesleri.',
     calmHelp: 'Zıplama, konfeti ve sallanma olmaz.', readAloudHelp: '“Bana oku” düğmelerini gösterir ya da gizler.',
     leftHandHelp: 'Düğmeleri ekranın öbür tarafına taşır.',
+    extraClear: 'Ekstra belirgin',
+    extraClearHelp: 'Daha sakin arka plan ve daha kalın çizgiler, her şey daha iyi seçilir.',
   },
   id: {
     title: 'Pengaturan', back: 'Kembali', language: 'Bahasa', chosen: 'Dipilih',
@@ -196,6 +200,8 @@ export default {
     calmHelp: 'Tanpa lompatan, konfeti, atau goyangan.',
     readAloudHelp: 'Menampilkan atau menyembunyikan tombol “Bacakan”.',
     leftHandHelp: 'Memindahkan tombol ke sisi lain layar.',
+    extraClear: 'Ekstra jelas',
+    extraClearHelp: 'Latar lebih tenang dan garis tepi lebih tebal, sehingga semuanya lebih menonjol.',
   },
   ru: {
     title: 'Настройки', back: 'Назад', language: 'Язык', chosen: 'Выбран',
@@ -264,6 +270,8 @@ export default {
     calmHelp: 'Без прыжков, конфетти и покачиваний.',
     readAloudHelp: 'Показывает или скрывает кнопки «Прочитай мне».',
     leftHandHelp: 'Переносит кнопки на другую сторону экрана.',
+    extraClear: 'Повышенная чёткость',
+    extraClearHelp: 'Спокойный фон и более толстые контуры, чтобы всё было лучше видно.',
   },
   ar: {
     title: 'الإعدادات', back: 'رجوع', language: 'اللغة', chosen: 'مختارة',
@@ -331,5 +339,7 @@ export default {
     danger: 'منطقة الخطر', dangerHelp: 'تنبيه: لا يمكن التراجع عن هذا.', soundHelp: 'الموسيقى والمؤثرات وأصوات بيب.',
     calmHelp: 'بلا قفزات أو قصاصات ملوّنة أو تمايل.', readAloudHelp: 'يُظهر أزرار «اقرأ لي» أو يخفيها.',
     leftHandHelp: 'ينقل الأزرار إلى الجهة الأخرى من الشاشة.',
+    extraClear: 'وضوح إضافي',
+    extraClearHelp: 'خلفية أهدأ وخطوط أسمك حتى يبرز كل شيء.',
   },
 };

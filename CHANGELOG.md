@@ -2,6 +2,14 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.16.0
+
+**Looks, only where a game asks for it.** The engine part of one family of games (R8, [`docs/progress/R8.md`](docs/progress/R8.md), [`docs/how-to.md`](docs/how-to.md), "A game offers Extra clear"). 0.15.0 is the map as a walk.
+
+- "Extra clear" (CL4), a setting that is off by default: `setExtraClear(on)` of an engine thickens the line round the figures (on Battery saver too), widens the light edge on dark floors and sends the surroundings further back, on the place that is set.
+- `createSettings(root, callbacks, { extraClear: true })` adds its switch to Accessibility, in sixteen languages. `ui/base/contrast.js` turns it on by itself when the device asks for more contrast.
+- `ui/base/icons.js`: `again`, two arrows round, for the button that starts a level anew. `restart`, one arrow round, looked like Step back.
+
 ## 0.14.1
 
 No look changes. **Take this and not 0.14.0 for the shared screens:** in a build, 0.14.0 lost what a game imports only for its effect, so the notices for a lost or refused picture showed their keys, the focus ring did not show and the heading face was not asked for early. A game's own test page without `toggleAttribute` can open the settings, and `npm run compare:screens` hides every drawn picture, not only the board's: a second canvas behind a dialog made screens differ on their own.

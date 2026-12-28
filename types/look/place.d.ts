@@ -16,8 +16,9 @@ export function createPlaces({ renderer, scene, camera, ink, fresh }: {
     };
     fresh?: boolean;
 }): {
-    /** @param {Place|null} [place] none: as before */
-    set(place?: Place | null): void;
+    set: (place?: Place | null) => void;
+    /** "Extra clear": applies to the place that is set now, and to those after it. @param {boolean} on */
+    setExtraClear(on: boolean): void;
 };
 export type Place = {
     /**

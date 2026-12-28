@@ -63,6 +63,8 @@ export default {
     dangerHelp: 'ध्यान दें: इसे वापस नहीं किया जा सकता।', soundHelp: 'संगीत, आवाज़ें और पिप की चहक।',
     calmHelp: 'न उछल-कूद, न रंगीन काग़ज़, न हिलना-डुलना।', readAloudHelp: '“पढ़कर सुनाओ” बटन दिखाता या छिपाता है।',
     leftHandHelp: 'बटन स्क्रीन की दूसरी तरफ़ चले जाते हैं।',
+    extraClear: 'ज़्यादा साफ़',
+    extraClearHelp: 'पीछे कम रंग और मोटी रेखाएँ, ताकि सब कुछ साफ़ दिखे।',
   },
   'zh-Hans': {
     title: '设置', back: '返回', language: '语言', chosen: '已选',
@@ -122,6 +124,8 @@ export default {
     access: '无障碍', accessHelp: '孩子也可以在快捷设置里修改这些。', danger: '危险操作', dangerHelp: '请小心：这一步无法撤销。',
     soundHelp: '音乐、音效和 Pip 的叫声。', calmHelp: '没有蹦跳、彩纸和摇晃。', readAloudHelp: '显示或隐藏“读给我听”按钮。',
     leftHandHelp: '把按钮移到屏幕另一边。',
+    extraClear: '更清晰',
+    extraClearHelp: '背景更素净，轮廓更粗，一切更醒目。',
   },
   ja: {
     title: 'せってい', back: 'もどる', language: 'ことば', chosen: 'えらんだ',
@@ -183,6 +187,8 @@ export default {
     access: 'アクセシビリティ', accessHelp: 'お子さまもクイック設定から変更できます。', danger: '注意が必要な操作', dangerHelp: 'ご注意ください：元に戻せません。',
     soundHelp: '音楽、効果音、ピップの声。', calmHelp: 'ジャンプ、紙ふぶき、ゆれをなくします。', readAloudHelp: '「よんで」ボタンの表示／非表示を切り替えます。',
     leftHandHelp: 'ボタンをがめんのはんたいがわにうごかすよ。',
+    extraClear: 'くっきり表示',
+    extraClearHelp: 'はいけいを おだやかに、ふちを 太くして、見やすくします。',
   },
   ko: {
     title: '설정', back: '뒤로', language: '언어', chosen: '선택됨',
@@ -244,5 +250,7 @@ export default {
     access: '접근성', accessHelp: '아이도 빠른 설정에서 바꿀 수 있습니다.', danger: '주의 구역', dangerHelp: '주의: 되돌릴 수 없습니다.',
     soundHelp: '음악, 효과음, Pip의 소리.', calmHelp: '폴짝거림, 색종이, 흔들림이 없어요.', readAloudHelp: '“읽어 주세요” 버튼을 보이거나 숨깁니다.',
     leftHandHelp: '버튼을 화면 반대쪽으로 옮겨요.',
+    extraClear: '더 또렷하게',
+    extraClearHelp: '배경은 차분하게, 테두리는 두껍게 해서 잘 보이게 해요.',
   },
 };
