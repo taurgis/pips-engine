@@ -2,7 +2,7 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.26.0
+## 0.27.0
 
 No look changes: nothing a game has is different. New in `world/life/` (B3b of [`docs/sharing.md`](docs/sharing.md), part 1, [`docs/progress/B3b.md`](docs/progress/B3b.md)): butterflies, birds, dragonflies, an owl, a snail, falling leaves and buds, as Burrow draws them, each also ready made as `{ object, update(t, calm) }` for another game.
 

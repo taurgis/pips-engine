@@ -1,6 +1,6 @@
 # B3b: the chosen living things
 
-Status: **part 1 of 3.** The drawn animals are in the engine (`world/life/`, 0.26.0); no game takes them yet. Part 2 is weather and water (snow, northern lights, clouds, light on water, reeds, balloons), part 3 the swimmers (small fish, turtle, jellyfish, whale). What was chosen: [`B3a.md`](B3a.md).
+Status: **part 1 of 3.** The drawn animals are in the engine (`world/life/`, 0.27.0); no game takes them yet. Part 2 is weather and water (snow, northern lights, clouds, light on water, reeds, balloons), part 3 the swimmers (small fish, turtle, jellyfish, whale). What was chosen: [`B3a.md`](B3a.md).
 
 ## What is in
 | File | The drawing, as Burrow has it | Ready made for another game |
