@@ -301,7 +301,7 @@ This puts them in one order. The reports say why and how; **where they differ, t
 | **R8** | One family: buttons, titles, start screens; "Extra clear" as a choice | LK7 with CL5, CL4 instead of AX6 | engine, 5 games | R3, U1 | see CL4 |
 | **R9** | Rounder and richer scenery, a sharper picture where a device can | LK5, LK6; GF6 in Forts at any time. EN4 only if a trial of Burrow on the old iPad gives 3 ms or more on top of IM3 | engine, 5 games | B2 | LK5 under 1 ms on the old iPad; LK6 never there |
 
-**R7, the engine's part, is in 0.18.0** ([`progress/R7.md`](progress/R7.md)): the skin and the loose parts (AN2, AN3). Burrow takes it; AN5 (the penguins) is still to do.
+**R7, the engine's part, is in 0.18.0** ([`progress/R7.md`](progress/R7.md)): the skin and the loose parts (AN2, AN3). Burrow takes it. AN5 (the penguins) is built in Penguins.
 
 BD1 and BD2 (light tunnels, larger animals in Burrow) are being built already and belong at the top of this list. IM8 keeps its place after B2. CL7, the clarity sums, comes with R3 and guards everything after it.
 

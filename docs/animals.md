@@ -19,7 +19,7 @@ Ordered by what a child would notice.
 | **AN5** | Friendly penguins from above | A1 | **yes, Penguins** | the pieces of the board stop frowning | estimated: nothing. Small |
 | **AN6** | The flat Pip on a button is the same Pip | AN1 | **yes, all games** | one character instead of two | none. Small |
 
-AN1 to AN4 were tried in a copy. The owner chose all six on 2026-12-26; the order is in section 5c of [`plan.md`](plan.md). Of AN5 and AN6 only the fault was seen; there is no trial.
+AN1 to AN4 were tried in a copy. The owner chose all six on 2026-12-26; the order is in section 5c of [`plan.md`](plan.md). Of AN5 and AN6 only the fault was seen; there is no trial. AN5 is built in Penguins (merged there as `f1c2e8c`).
 
 **A1 is built** ([`progress/A1.md`](progress/A1.md)), and of A3 the hedgehog ([`progress/A3.md`](progress/A3.md)). What the rig had to leave room for is in "What A1, A2 and A3 have to leave room for", with what of it is there now.
 
@@ -50,9 +50,9 @@ Ranked by how much a child sees of it.
 5. **Standing still is standing still.** In 2.4 seconds twelve pictures look the same. He breathes, but by 2%, which nobody sees.
 6. **Ears and tails stop dead.** Burrow's rabbit after a leap: the angle of the ears goes −1.13, −0.78, −0.28, 0.00 and stays 0.00. Real ears swing past and come back.
 7. **Nobody feels a tap.** A tap on Pip opens help in four games and he does not look up. In Wind-Ups he cheers, and Burrow's animals wave: that is the way.
-8. **Penguins look angry from above,** which is how one sees them during the whole game: the white patches make a frowning V over the eyes. Three guests have red or orange rings round the eyes and look stern.
+8. **Penguins look angry from above,** which is how one sees them during the whole game: the white patches make a frowning V over the eyes. Three guests have red or orange rings round the eyes and look stern. _Fixed in Penguins `2b0cb4a` (AN5)._
 9. **The Pip on the help button is somebody else:** square, dots for eyes, more a dog than a fox.
-10. **Pip covers a penguin** in the lower left corner of some Penguins levels, hat and all, on a tablet.
+10. **Pip covers a penguin** in the lower left corner of some Penguins levels, hat and all, on a tablet. _Fixed in Penguins `2b0cb4a` (AN5): where he holds a floe he stands further from the ice, and a test there lays both drawings on the screen._
 
 **Good, and to keep:** Pip's leap and play bow, his pointing, paws that stay where they stand; the dive, the slide on the belly and the leaning of the penguins; the gaits and leaps of Burrow; and the starfish and octopus of Starfish. Those two
 have large white eyes with a pupil and a light spot, a drawn smile and a round body. **They are the measure for everybody else.** Forts' troops are tiny on the screen and have a style of their own: leave them.
