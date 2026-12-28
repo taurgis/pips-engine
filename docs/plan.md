@@ -131,11 +131,11 @@ Each is one thread, small enough to review. **P** gives pictures before and afte
 | **S1** | Music engine, mixer, voice, reading aloud behind an interface, `close()`. Compare the rendered sound, not only the code. Forts too. What Sunfair adds to its music engine is taken as arguments from the start (5a) | engine, 6 games | E0 | no |
 | **U1** | **Done 2026-12-28** ([`progress/U1.md`](progress/U1.md)). Base, settings, prompts, languages | engine, 5 games | S1 | no |
 | **T1** | Licences, compat lint, lint rules, privacy plugin, type check; the workflow as a shared one. **Engine part in 0.22.0 and 0.23.0** ([`progress/T1.md`](progress/T1.md)); the games take it next | engine, 5 games | U1 | no |
-| **T2, W1** | The test kit; the page for old browsers, the install window and the pictures of a game. [`sharing.md`](sharing.md) | engine, 5 games | T1 | no |
-| **D1** | Platform and app parts, with the web/app seam (tried 2026-12-28). No save is touched. [`sharing.md`](sharing.md) | engine, 5 games | T2, W1 | no |
-| **D2** | The save, alone: every key and every byte of an old save stays valid, tested with a save of each game. Written and tried in [`reference/store/`](reference/store/) | engine, 5 games | D1 | no |
-| **D3** | What is around the save: state, two tabs, the journey, the menus. [`sharing.md`](sharing.md) | engine, 5 games | D2 | no |
-| **H1, H2, G1** | The start screen and the style sheets, the screen of a level, the picture behind Pip. [`sharing.md`](sharing.md) | engine, 5 games | T1 | no; H1b afterwards **yes** |
+| **T2, W1** | The test kit; the page for old browsers, the install window and the pictures of a game. [`sharing.md`](sharing.md) | engine, 5 games, then Sunfair | T1 | no |
+| **D1** | Platform and app parts, with the web/app seam (tried 2026-12-28). No save is touched. [`sharing.md`](sharing.md) | engine, 5 games, then Sunfair | T2, W1 | no |
+| **D2** | The save, alone: every key and every byte of an old save stays valid, tested with a save of each game. Written and tried in [`reference/store/`](reference/store/) | engine, 5 games, then Sunfair | D1 | no |
+| **D3** | What is around the save: state, two tabs, the journey, the menus. [`sharing.md`](sharing.md) | engine, 5 games, then Sunfair | D2 | no |
+| **H1, H2, G1** | The start screen and the style sheets, the screen of a level, the picture behind Pip. [`sharing.md`](sharing.md) | engine, 5 games, then Sunfair (not G1) | T1 | no; H1b afterwards **yes** |
 
 P1, P2, P3 come first, one after another: all touch `src/fox`. After P1, L1 and S1 may run beside them. In one game repository only one engine package at a time.
 
@@ -192,7 +192,8 @@ The owner chose an app for each game, so a shared start screen is not needed. Ea
 ## 5a. Sunfair, step by step
 
 Since 2026-12-26 the owner allows this, also as larger work. It holds for the engine only: no new attractions, parks or packages of Sunfair's own plan.
-State on 2026-12-28: SF1, SF3a, SF3b, SF4a and SF4b are in ([`progress/SF4b.md`](progress/SF4b.md)). SF2 can be built (T1 is in), SF5 waits for D1.
+**Since 2026-12-28 Sunfair takes part in everything that is shared through the engine**, also asked by the owner. What it takes of each package, and what stays its own and why: [`sharing.md`](sharing.md), section 6.
+State on 2026-12-28: SF1, SF3a, SF3b, SF4a and SF4b are in ([`progress/SF4b.md`](progress/SF4b.md)). SF2 can be built (T1 is in), SF5 to SF10 each wait for their package.
 Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `tools`, Pip's model) also stand in another Pip game. The park, the day, the rides, its shaders and its animals are its own.
 
 | Step | What | After | Look changes |
@@ -203,10 +204,15 @@ Compared with `develop` at fbed489: about 11,000 of its 78,000 lines (`src`, `to
 | **SF3b** | Music engine, bank, instruments, lines. S1 takes the feast (`dress`), more instruments (`instruments`), the voices of rides and the show tune (`levelOf`, `startBar`, `_sample` in a class on top) and a park arranged its own way (`arrange`, `ranges`). Not taken: a second tune to a theme, and the park round you; those are tried first and otherwise stay ([`progress/S1.md`](progress/S1.md)) | SF3a | no |
 | **SF4a** | `ui/base`, `ui/prompts`, `i18n` (92 to 100%) | U1 | no |
 | **SF4b** | `ui/settings` (89%); its own switches and lines become arguments | SF4a | no |
-| **SF5** | `pwa-core`, `install`, `back-navigation`, `crash-reports`, `play-limits`, `loop`, `recovery`. The save stays Sunfair's own: its shape and its pictures in IndexedDB differ | D1 | no |
+| **SF6** | The test kit, the page for old browsers, the install window | T2, W1 | no |
+| **SF5** | Platform and app parts: updates, install, back button, crash reports, play limits, `loop`, `guard`, `recovery`, `pace` | D1 | no |
+| **SF7** | The save, alone: the shared store with arguments of Sunfair's own. What a save holds stays Sunfair's, and every old save stays valid; tried, not a byte differs | D2 | no |
+| **SF8** | State, two tabs, what lies over a game (`around`) | D3 | no |
+| **SF9** | The top row, the common words and style rules of the start screen and the settings | H1 | no |
+| **SF10** | Words of the play screen, if there are any left to share | H2 | no |
 
-**Order.** SF1, SF3a, SF3b, SF4a, SF4b, SF2, SF5, each as soon as its engine package is done in the puzzle games: Sunfair is the last to take a package, never the first. One at a time.
-**Not for Sunfair:** P2, P3, A1 to A4, L1, B1, B2, and AX3 as it is. It draws baked pixels with its own WebGL2; its animals are models for the bake. Its poses may come to the engine if a second game wants them.
+**Order.** SF1, SF3a, SF3b, SF4a, SF4b, SF2, SF6, SF5, SF7, SF8, SF9, SF10, each as soon as its engine package is done in the puzzle games: Sunfair is the last to take a package, never the first. One at a time.
+**Not for Sunfair:** P2, P3, A1 to A4, L1, B1, B2, G1, the shared map, and AX3 as it is. It draws baked pixels with its own WebGL2; its animals are models for the bake. Its poses may come to the engine if a second game wants them.
 If B3 finds something for it (how a bird or a butterfly moves), only the sums, as numbers.
 
 **Tried 2026-12-26** in a throwaway copy, SF1 with the prototype package: the seven files of `art/models/pip/fox/` and `geo.js`, `materials.js` go; in come one file of some 10 lines and small changes in `pip.js` and `poses.js`.
