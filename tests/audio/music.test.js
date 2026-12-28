@@ -12,7 +12,7 @@ import { createSequencer, advanceSequencer, stepSecondsFor, VoiceBudget } from '
 import { createReverb, generateImpulse } from '../../src/audio/music/reverb.js';
 import { mode } from '../../src/audio/music/partials.js';
 import { buildGraph, busGains, mergeVolumes } from '../../src/audio/mixer.js';
-import { FakeContext } from '../helpers/fake-audio.js';
+import { FakeContext } from '../../testing/fake-audio.js';
 import { setup, theme, THEMES, VOLUMES } from './fixture.js';
 
 const BAR = 16;

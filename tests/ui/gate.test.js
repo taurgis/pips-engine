@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setLocale } from '../../src/i18n/index.js';
 import { openGate } from '../../src/ui/base/gate.js';
 import { GATE_COOLDOWN_MS } from '../../src/ui/base/parental-gate.js';
-import { installDom } from './fake-page.js';
+import { installDom } from '../../testing/fake-dom.js';
 import { solveSum, typeSum } from './settings/harness.js';
 
 /** Open the sum on a fresh page. */

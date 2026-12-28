@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createMap } from '../../../src/ui/walk/map.js';
 import { progressOf, stretches } from '../../../src/ui/walk/progress.js';
 import { MIDDLE, acrossRow, bend } from '../../../src/ui/walk/road.js';
-import { installDom } from '../fake-page.js';
+import { installDom } from '../../../testing/fake-dom.js';
 
 const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const { partsOf, waitingLevel } = progressOf({

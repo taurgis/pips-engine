@@ -19,6 +19,8 @@
 | Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/`, `src/platform/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
+| The test kit of a game: helpers, fakes, rules and browser tests | `testing/` | `tests/testing/`; `npm run verify` and `npm run e2e` in a game |
+| A game's page and build: the script for old browsers, the manifest, the icons and pictures, how loud it sounds | `tools/page/`, `tools/brand/`, `tools/sound/` | `tests/testing/page.test.js`; compare `dist/` and the pictures in a game |
 | The workflow that the games run on GitHub | `.github/workflows/game.yml` | a pull request of a game |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
@@ -165,6 +167,39 @@ jobs:
 - A game that measures who passes through whom adds `clip`, `clip-parts` and `clip-minutes`.
 - Everything that ran before runs after: compare the list of jobs of a pull request with one from before.
 - What a game's workflow has that no other has stays in the game's own file.
+
+## A game takes the test kit
+Steps 1 to 3 of "A game takes the engine". `node --test` does not look in `node_modules`, so each file of the kit that has tests is a function, and the game calls it from a file of its own. `playwright` and `vite` are the game's.
+
+| The game's file | What it becomes |
+| --- | --- |
+| `tests/helpers/register.mjs`, `vite-stubs.mjs`, `still.js`, `history.js` | gone; the `test` script of `package.json` names `pips-engine/testing/register.mjs` |
+| `tests/helpers/files.mjs` | `export const { root, filesIn } = repository(new URL('../../', import.meta.url));` of `testing/files.mjs` |
+| `tests/audio/fake-audio.js`, `tests/app/fake-browser.js`, `tests/ui/settings/fake-dom.js` | gone; the tests import them from `pips-engine/testing/` |
+| `tests/ui/settings/harness.js`, `tests/ui/home/harness.js` | `settingsHarness(...)` of `testing/settings.js`, `homeHarness(...)` of `testing/home.js` |
+| `tests/audio/` `song`, `instruments`, `turns`, `express`, `staying-alive` | `songRules`, `instrumentRules`, `turnRules`, `expressRules`, `stayingAliveRules` of `testing/sound-rules.js`, with the game's themes, `createAudio` and the names of its sounds |
+| `tests/tooling/` `imports`, `modules`, `file-size`, `old-names`, `button-size` | `importRules`, `moduleRules`, `fileSizeRules`, `oldNameRules`, `buttonSizeRules` of `testing/code-rules.js`, with the game's table and exceptions |
+| `tests/tooling/` `translation`, `unsupported`, `privacy-page` | `translationRules` and `unsupportedRules` of `testing/page-rules.js`, `privacyRules` of `testing/privacy-rules.js` |
+| `tests/e2e/game.mjs`, `gate.mjs`, `fingers.mjs` | `serveGame`, `answerGate` and the fingers of `testing/browser/`; how a level is played stays |
+| `tests/e2e/` `update`, `turn`, `refused`, `worker`, `programs`, `privacy` | `updateTests`, `turnTests`, `refusedTests`, `workerTests`, `programsTests`, `privacyTests` of `testing/browser/` |
+
+A rule of the game's own stays a test of the game, beside the call. What the engine tests itself leaves the game: the settings and their sum, the parental gate, taps, Pip's voice and face, the cards, and `warm`, `geo`, `quality`, `play-time` and `sideways`. The game keeps one small test that the settings open with its own callbacks, and one that the cards have its own words.
+
+Then: **no check is weaker.** Count the tests before and after and account for each one that is gone. Give a kit rule something it must refuse, and see it fail.
+
+## A game takes the page and the pictures
+| The game's file | What it becomes |
+| --- | --- |
+| `public/unsupported.js` | gone; `vite.config.js` has `unsupportedPlugin('Name', { words, warns, app })` of `pips-engine/page/plugin.mjs` |
+| the manifest and `workbox` in `vite.config.js` | `manifest({ ... })` and `offline({ ... })` of `pips-engine/page/install.mjs`; the call of `VitePWA` stays |
+| `tools/brand/make-images.mjs` | `makeImages({ root, iconSvg, LAUNCH, withDrawings, takeScreenshots })` of `pips-engine/brand/make-images.mjs` |
+| `tools/brand/screenshots.mjs` | keeps its list of pictures; `withGame`, `picture`, `strip` and `writePicture` of `pips-engine/brand/pictures.mjs` take them |
+| `tools/sound-levels.mjs` | the targets, and `soundLevels({ ... })` of `pips-engine/sound/levels.mjs` |
+| `tools/sounds.html` | the game's scenes, moments and colours, and `soundBoard({ ... })` of `pips-engine/sound/board.js` |
+
+`words` are what a game says differently in the script for old browsers, `warns` the name in its console warning when that is not the game's own.
+
+Then: **players notice nothing.** `dist/manifest.webmanifest`, `sw.js`, `unsupported.js`, `index.html` and `privacy.html` are the same before and after, byte for byte but for hashes in names, and `npm run images` gives the same pictures.
 
 ## A game looks at its screens
 The screens that every game has: start, map, settings and a level, on a small phone and a tablet (AX8, [`accessibility.md`](accessibility.md)). Buttons are found by their `data-key` (`map`, `settings`, `play`).

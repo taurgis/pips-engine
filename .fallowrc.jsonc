@@ -5,6 +5,8 @@
     "gallery/main.js",
     "vite.config.js",
     "tests/**/*.{js,mjs}",
+    // What the games call: the test kit.
+    "testing/**/*.{js,mjs}",
     "tools/**/*.{js,mjs}"
   ],
   "ignorePatterns": ["docs/**", "types/**"],
