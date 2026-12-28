@@ -4,7 +4,10 @@ import { t } from '../../i18n/index.js';
 import { BREAK_CHOICES, EXTRA_MINUTES, LIMIT_CHOICES, limitReached, minutesToday } from '../../platform/play-time.js';
 import { button, choices, help, subheading } from './parts.js';
 
-/** @param {{ save(): Object, change(patch: Object): void, extraTime(): void }} screen */
+/**
+ * @param {{ save(): Object, change(patch: Object): void, extraTime(): void, breaks?: readonly number[] }} screen
+ *   `breaks`: the game counts its breaks in something else than the levels of the others
+ */
 export function timePart(screen) {
   const save = screen.save();
   const setParental = (field) => (value) => screen.change({ parental: { ...screen.save().parental, [field]: value } });
@@ -27,7 +30,7 @@ export function timePart(screen) {
     subheading(t('settings.breakEvery')),
     // What the numbers count: the choices are bare numbers.
     help(t('settings.breaks')),
-    pick('break', t('settings.breakEvery'), 'breakEvery', BREAK_CHOICES, String),
+    pick('break', t('settings.breakEvery'), 'breakEvery', screen.breaks ?? BREAK_CHOICES, String),
     help(t('settings.breaksHelp')),
   ];
 }

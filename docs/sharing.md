@@ -255,7 +255,7 @@ Forts pins 0.8.0. Its `number-words.js`, `locale-list.js` and `slid-taps.js` are
 
 By the steps in [`plan.md`](plan.md) section 5a. Small pushes to `develop`; nothing new for the park.
 - **SF2** (after T1) as described there. Its own tests of engine code (672 lines) go with T2.
-- **SF4b** can start now. What `createSettings` in the engine needs, all optional: `look.switches(save, change)` gives extra switches that stand after the others, on the first page and under accessibility (Sunfair: the balloons, with a drawing of its own, so a switch also takes an SVG element); `callbacks.newerSave()` with its own warning (`settings.newerSave`); `look.qualities`,
+- **SF4b** is built ([`progress/SF4b.md`](progress/SF4b.md), where it differs from this). What `createSettings` in the engine needs, all optional: `look.switches(save, change)` gives extra switches that stand after the others, on the first page and under accessibility (Sunfair: the balloons, with a drawing of its own, so a switch also takes an SVG element); `callbacks.newerSave()` with its own warning (`settings.newerSave`); `look.qualities`,
   a list of `{ id, text }`, for Sunfair's `auto`, `high`, `middle`, `low`. Then Sunfair's `ui/settings` keeps its texts, `settings.css` and `corner.css`. The 25 texts that Penguins and Sunfair both changed from the engine's go into the engine only if every game then says the same as before.
 - **SF5** (after D1): the back button, install, `pwa-core`, crash reports, play limits (`counts: 'days'`), `loop` with its two hooks, `guard`, `recovery`, `crash`, `play-time`, `test-hook`, `startup-error`, `button-sound`. Not the save, `state.js`, `merge-saves.js` or `menus.js`.
 

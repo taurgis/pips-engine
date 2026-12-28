@@ -36,16 +36,18 @@ function appOnDevice(screen) {
 
 /**
  * @param {{ save(): Object, change(patch: Object): void, installWay(): 'prompt'|'ios'|'browser'|'installed',
- *           offlineReady(): boolean, install(): void, open(view: string): void }} screen
+ *           offlineReady(): boolean, install(): void, open(view: string): void,
+ *           qualities?: readonly { id: string, text: string }[] }} screen `qualities`: the game's own
  */
 export function gamePart(screen) {
+  const qualities = screen.qualities ?? QUALITY_CHOICES.map((id) => ({ id, text: `settings.${QUALITY_TEXTS[id]}` }));
   return [
     subheading(t('settings.quality')),
     choices({
       key: 'quality',
       label: t('settings.quality'),
       value: screen.save().quality,
-      options: QUALITY_CHOICES.map((value) => ({ value, text: t(`settings.${QUALITY_TEXTS[value]}`) })),
+      options: qualities.map(({ id, text }) => ({ value: id, text: t(text) })),
       onPick: (quality) => screen.change({ quality }),
       pairs: true,
     }),

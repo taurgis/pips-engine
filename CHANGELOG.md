@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.25.0
+
+No look changes. The settings take what only Sunfair has as arguments (SF4b of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the shared screens"). All are optional; a game that gives none stays as it is.
+
+- `createSettings(root, callbacks, { switches, qualities, breaks })`: switches of the game after the others, on the first page and under accessibility; its own picture qualities; what a break can be counted to.
+- `callbacks.newerSave()`: the warning `settings.newerSave`, a word the game brings, when a save from a newer version of the game is in the way.
+
 ## 0.23.0
 
 No look changes, and nothing in `src/`. A check of the screens for the games (T1 with AX8, [`docs/how-to.md`](docs/how-to.md), "A game looks at its screens"). A game that takes this version and changes nothing stays as it is.

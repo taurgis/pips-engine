@@ -9,7 +9,7 @@ import { LOCALES } from '../../i18n/locale-list.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { endonym } from './language.js';
-import { button, toggle } from './parts.js';
+import { button, switchRow, toggle } from './parts.js';
 import { childSwitches } from './switches.js';
 
 /**
@@ -39,6 +39,7 @@ const group = (name, title, children) => el('section', { class: `settings-group 
 
 /**
  * @param {{ save(): Object, change(patch: Object): void, hasVoice(): boolean,
+ *           moreSwitches?(): import('./switches.js').Switch[],
  *           openVolume(): void, openLanguages(): void, openGrownups(): void }} screen
  * @returns {HTMLElement[]}
  */
@@ -61,6 +62,7 @@ export function childView(screen) {
     ]),
     group('comfort', t('settings.comfortGroup'), [
       el('div', { class: 'settings-grid' }, [tile('calm'), tile('leftHanded')]),
+      ...(screen.moreSwitches?.() ?? []).map((more) => switchRow(more)),
     ]),
     row({
       key: 'language',

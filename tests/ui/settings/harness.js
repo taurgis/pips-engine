@@ -39,7 +39,7 @@ export function typeSum(document, typed) {
 
 export function setUp({
   save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true, voice = true,
-  way = 'browser', offline = false, privacy = '', look,
+  way = 'browser', offline = false, privacy = '', newer, look,
 } = {}) {
   const document = installDom(dom);
   setLocale(locale);
@@ -60,6 +60,7 @@ export function setUp({
       return stores ? 'ok' : 'storage_failed';
     },
     storageWorks: () => stores,
+    ...(newer === undefined ? {} : { newerSave: () => newer }),
     hasVoice: () => app.voice,
     onVoices(listener) { voicesArrive = listener; },
     onSfx(name) { app.sounds.push(name); },

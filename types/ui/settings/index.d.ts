@@ -1,11 +1,17 @@
 /**
- * What a game does differently around the dialog: a class on its overlay, work
+ * What a game does differently. Around the dialog: a class on its overlay, work
  * that runs while it is open (`opened` returns what stops it), and work after a
- * part of the grown-ups corner was chosen. `extraClear`: the game has that
- * setting (its save keeps `extraClear`, and its board obeys it).
+ * part of the grown-ups corner was chosen. On its pages: `extraClear`, the game
+ * has that setting (its save keeps `extraClear`, and its board obeys it);
+ * `switches`, the game's own, after the others on the first page and under
+ * accessibility; `qualities` in place of the engine's picture qualities, in the
+ * order shown; `breaks`, what a break can be counted to (0 is off).
  *
  * @typedef {{
  *   extraClear?: boolean,
+ *   switches?: (save: any, change: (patch: Object) => void) => import('./switches.js').Switch[],
+ *   qualities?: readonly { id: string, text: string }[],
+ *   breaks?: readonly number[],
  *   overlayClass?: string,
  *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
  *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
@@ -14,6 +20,8 @@
 /**
  * What the game does for the settings. `onImport` answers 'ok', 'invalid' or
  * 'storage_failed'; `onLayer` puts a layer on the device's back button.
+ * `newerSave` says that a newer version of the game saved here, so that nothing
+ * is written: the game that gives it has the word `settings.newerSave`.
  *
  * @typedef {{
  *   getSave: () => any,
@@ -22,6 +30,7 @@
  *   onExport: () => string,
  *   onImport: (text: string) => string,
  *   storageWorks: () => boolean,
+ *   newerSave?: () => boolean,
  *   hasVoice: () => boolean,
  *   onVoices: (listener: () => void) => void,
  *   onSfx: (name: string) => void,
@@ -49,13 +58,22 @@ export function createSettings(_root?: HTMLElement, callbacks?: SettingsCallback
     close(): void;
 };
 /**
- * What a game does differently around the dialog: a class on its overlay, work
+ * What a game does differently. Around the dialog: a class on its overlay, work
  * that runs while it is open (`opened` returns what stops it), and work after a
- * part of the grown-ups corner was chosen. `extraClear`: the game has that
- * setting (its save keeps `extraClear`, and its board obeys it).
+ * part of the grown-ups corner was chosen. On its pages: `extraClear`, the game
+ * has that setting (its save keeps `extraClear`, and its board obeys it);
+ * `switches`, the game's own, after the others on the first page and under
+ * accessibility; `qualities` in place of the engine's picture qualities, in the
+ * order shown; `breaks`, what a break can be counted to (0 is off).
  */
 export type SettingsLook = {
     extraClear?: boolean;
+    switches?: (save: any, change: (patch: any) => void) => import("./switches.js").Switch[];
+    qualities?: readonly {
+        id: string;
+        text: string;
+    }[];
+    breaks?: readonly number[];
     overlayClass?: string;
     opened?: (card: HTMLElement, body: HTMLElement) => () => void;
     partShown?: (card: HTMLElement, body: HTMLElement) => void;
@@ -63,6 +81,8 @@ export type SettingsLook = {
 /**
  * What the game does for the settings. `onImport` answers 'ok', 'invalid' or
  * 'storage_failed'; `onLayer` puts a layer on the device's back button.
+ * `newerSave` says that a newer version of the game saved here, so that nothing
+ * is written: the game that gives it has the word `settings.newerSave`.
  */
 export type SettingsCallbacks = {
     getSave: () => any;
@@ -71,6 +91,7 @@ export type SettingsCallbacks = {
     onExport: () => string;
     onImport: (text: string) => string;
     storageWorks: () => boolean;
+    newerSave?: () => boolean;
     hasVoice: () => boolean;
     onVoices: (listener: () => void) => void;
     onSfx: (name: string) => void;
