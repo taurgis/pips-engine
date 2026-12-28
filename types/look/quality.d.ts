@@ -70,6 +70,11 @@ export function createFrameWatch({ slowFps, window, patience, goodFps, goodRun, 
  * quality. A step up that fails is not tried again. `'steady'` is at 30 from the
  * start, whatever is chosen.
  *
+ * A device with a pace that is not old and holds the screen's own gets one step more,
+ * between Balanced and High: Balanced with `CRISP` times the sharpness, where the
+ * screen has the pixels for it. It is the first thing given up when pictures get slow,
+ * and never goes under what Balanced draws.
+ *
  * @param {Device} device
  * @param {string} [choice] a preset; anything else is "auto"
  * @param {Readonly<Record<QualityPreset, Readonly<Quality>>>} [table] a game's own qualities
@@ -92,7 +97,7 @@ export function createAutoQuality(device: Device, choice?: string, table?: Reado
     /** A level is about to be shown. @returns {boolean} the quality just went up */
     nextLevel(): boolean;
     /** @param {number} devicePixelRatio @param {number} width @param {number} height */
-    pixelRatio: (devicePixelRatio: number, width: number, height: number) => number;
+    pixelRatio(devicePixelRatio: number, width: number, height: number): number;
 };
 /** @typedef {import('./types.js').QualityPreset} QualityPreset */
 /** From the lightest to the richest. @type {ReadonlyArray<QualityPreset>} */
@@ -106,6 +111,11 @@ export const QUALITY_PRESETS: ReadonlyArray<QualityPreset>;
  */
 /** @type {Readonly<Record<QualityPreset, Readonly<Quality>>>} */
 export const QUALITY: Readonly<Record<QualityPreset, Readonly<Quality>>>;
+/**
+ * A device with time to spare may draw Balanced this much sharper (LK6): on an iPad
+ * about one and a half times the pixels.
+ */
+export const CRISP: 1.25;
 export function lower(preset: QualityPreset): QualityPreset;
 /**
  * What the browser tells about the device. `modern` is false where Safari lacks
