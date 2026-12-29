@@ -1,0 +1,35 @@
+{
+  "version": 6,
+  "skills": {
+    "changing-pips-engine": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "048f0abc2b687be8232df1dc3c7634262995d5432d1441538452fb14e20503a1",
+      "agents": [
+        "claude-code",
+        "antigravity",
+        "mistral-vibe"
+      ],
+      "repoPath": "skills/changing-pips-engine/SKILL.md",
+      "installPath": ".agents/skills/changing-pips-engine",
+      "installHash": "9c68ec64b1d650821caa3f651b78766b6000b908bb414f6dc39c6131e674b3d4",
+      "sourceHash": "048f0abc2b687be8232df1dc3c7634262995d5432d1441538452fb14e20503a1"
+    },
+    "using-pips-engine": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "15a7def2a0713aa3b2d76831851a650a8f76d1b4aafe08697b20af424fc65875",
+      "agents": [
+        "claude-code",
+        "antigravity",
+        "mistral-vibe"
+      ],
+      "repoPath": "skills/using-pips-engine/SKILL.md",
+      "installPath": ".agents/skills/using-pips-engine",
+      "installHash": "5ac0be0c3efba04efc681ac0df6758cd6692f752e47c71bcacbde40ec9223ab7",
+      "sourceHash": "15a7def2a0713aa3b2d76831851a650a8f76d1b4aafe08697b20af424fc65875"
+    }
+  },
+  "instructions": {},
+  "customAgents": {}
+}

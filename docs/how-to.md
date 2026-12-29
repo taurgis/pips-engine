@@ -28,6 +28,7 @@
 | A game's page and build: the script for old browsers, the manifest, the icons and pictures, how loud it sounds | `tools/page/`, `tools/brand/`, `tools/sound/` | `tests/testing/page.test.js`; compare `dist/` and the pictures in a game |
 | The workflow that the games run on GitHub | `.github/workflows/game.yml` | a pull request of a game |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
+| The skills for agents, one for working here and one that the games install | `skills/`; `npx forward-nexus@3 update -y` writes `.agents/skills/` and `.claude/skills/` | `tests/tooling/skills.test.js` |
 | The gallery page | `gallery/`; `npm run dev`, `npm run pages` | 375x667 and 1024x768 |
 | The test page for real devices | `gallery/device/`, published at `/device/` | `tests/device/`; run it once in a browser |
 | In the games | `tools/compare/`, `tools/clarity/`, `tools/try.mjs`, `tools/roll-out.mjs`, `tools/games.json` | run them |

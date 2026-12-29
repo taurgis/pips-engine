@@ -24,4 +24,10 @@ npm run verify   # all checks
 npm run draw     # draws the engine in a real browser
 ```
 
+## For coding agents
+[`AGENTS.md`](AGENTS.md) has the rules. The skills are written in [`skills/`](skills) and installed with [forward-nexus](https://www.npmjs.com/package/forward-nexus) for Claude Code, Antigravity and Mistral Vibe. A game installs the one about using the engine:
+```bash
+npx forward-nexus@3 add taurgis/pips-engine --skill using-pips-engine --agent claude-code,antigravity,mistral-vibe
+```
+
 MIT, see [`LICENSE`](LICENSE). Parts come from the Pip games, by the same author.
