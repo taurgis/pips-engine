@@ -147,6 +147,26 @@ test('a tap from before the button, heard late, does not press it', (t) => {
   assert.equal(tap(5000 + SETTLE_MS + 200, 1, 4900), false);
 });
 
+test('a finger that came down during the wait does not press, however late it is heard', (t) => {
+  const { to, tap, wait } = buttons(t);
+  to(100);
+  wait();
+  to(100 + SETTLE_MS + 100);
+  assert.equal(tap(100 + SETTLE_MS + 200, 1, 300), false);
+  assert.equal(tap(100 + SETTLE_MS + 300), true);
+});
+
+test('on a card, a finger that was still tapping does not press, however late it is heard', (t) => {
+  const { to, tap, wait } = buttons(t);
+  to(100);
+  wait({ card: true });
+  tap(800);
+  to(2000);
+  // Lands 200 ms after the tap before it, and is heard long after.
+  assert.equal(tap(2000, 1, 1000), false);
+  assert.equal(tap(2600), true);
+});
+
 test('Home answers at once, and a button the game has switched off stays the game\'s', (t) => {
   const { to, tap, made, wait } = buttons(t, ['home', 'go']);
   made[1].setAttribute('aria-disabled', 'true');
