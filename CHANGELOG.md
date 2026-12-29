@@ -2,9 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.38.1
+
+The sign that there is more below takes no room in the card. In 0.38.0 a dialog that was still being filled got the sign and then kept it, over a card that fits: games take this version, not that one.
+
 ## 0.38.0, looks
 
-Chosen by the owner from pictures of all six games. In every game the settings now do the same two things, which some games did not:
+Commit `80d3ad8`. Chosen by the owner from pictures of all six games. In every game the settings now do the same two things, which some games did not:
 
 - The title, Back and the close button stay in sight while the page below scrolls (`ui/settings/settings.css`); so do the parts of the grown-ups corner beside it on a wide screen.
 - One sign that there is more below, an arrow over a fading last row: `ui/base/more-below.js` and `more-below.css`, on in the settings of every game without its asking. A game that had a sign of its own, or rules of its own for `.settings-head`, `.settings-back` or the close button of the settings, drops them.
