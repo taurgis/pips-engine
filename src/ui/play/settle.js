@@ -21,9 +21,11 @@ export const LATEST_MS = 2000;
 /** @param {Pick<Document, 'addEventListener'>|undefined} page @param {() => number} [now] */
 export function createSettle(page, now = () => performance.now()) {
   let last = -Infinity;
+  /** The finger that landed before the last one. */
+  let before = -Infinity;
   let shown = 0;
   let open = true;
-  /** When each button appeared. @type {WeakMap<Element, number>} */
+  /** When each button appeared, and whether a card brought it. @type {WeakMap<Element, { at: number, card: boolean }>} */
   const since = new WeakMap();
   /** The buttons that still wait. @type {WeakSet<Element>} */
   const held = new WeakSet();
@@ -34,11 +36,28 @@ export function createSettle(page, now = () => performance.now()) {
     const at = Math.min(event?.timeStamp || Infinity, now());
     // A finger that landed before the card came cannot have meant it.
     open ||= at >= shown && (at - last >= QUIET_MS || at - shown >= LATEST_MS);
+    before = last;
     last = at;
   }, true);
 
   /** Whether this tap on the card counts. A key counts at once. @param {MouseEvent} [event] */
   const takes = (event) => open || !(event?.detail > 0);
+
+  /**
+   * Whether the finger of this click came down too soon on a button that waited. By when it landed,
+   * not by when it is heard: a slow device hears of it after the wait is over.
+   *
+   * @param {Element} button @param {number} heard the click's `timeStamp`
+   */
+  function tooSoon(button, heard) {
+    const came = since.get(button);
+    if (!came || !(heard > 0)) return false;
+    // A click without a finger seen to land just before has only its own time.
+    const seen = heard - last < LATEST_MS;
+    const landed = seen ? Math.min(last, heard) : heard;
+    if (landed < came.at + SETTLE_MS) return true;
+    return came.card && seen && landed - before < QUIET_MS && landed - came.at < LATEST_MS;
+  }
 
   /**
    * These buttons have just appeared. One that the game itself has switched off is left as it is.
@@ -54,7 +73,7 @@ export function createSettle(page, now = () => performance.now()) {
     const came = now();
     for (const button of waiting) {
       held.add(button);
-      since.set(button, came);
+      since.set(button, { at: came, card });
       // `aria-disabled` and not `disabled`: the button keeps the focus and its look.
       if (button.getAttribute('aria-disabled') !== 'false') {
         marked.add(button);
@@ -85,9 +104,7 @@ export function createSettle(page, now = () => performance.now()) {
       if (!event.detail) return;
       const button = /** @type {Element} */ (event.target).closest?.('button');
       if (!button) return;
-      // Also a finger that was there before the button, and is only heard now.
-      const early = event.timeStamp > 0 && event.timeStamp < (since.get(button) ?? 0);
-      if (!early && !held.has(button)) return;
+      if (!held.has(button) && !tooSoon(button, event.timeStamp)) return;
       event.stopPropagation();
       event.preventDefault();
     }, true);

@@ -2,6 +2,10 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.39.1
+
+No look changes. A finger that came down on a button during its wait no longer presses it when a slow device hears of the tap after the wait is over (`ui/play/settle.js`). Games take this version, not 0.39.0.
+
 ## 0.39.0
 
 No look changes. A button that has only just appeared can wait in every game as it did in Penguins (H2 of [`docs/sharing.md`](docs/sharing.md), [`docs/progress/H2.md`](docs/progress/H2.md)). A game that takes this version and changes nothing stays as it is.
