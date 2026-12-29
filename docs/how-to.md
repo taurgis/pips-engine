@@ -17,7 +17,7 @@
 | The map as a walk through the places: the way, the stops, the levels behind them, and its pictures | `src/ui/walk/`, `tools/map/` | `tests/ui/walk/`, `tests/tooling/map.test.js`; `npm run compare:screens -- ... map` in a game |
 | How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
-| Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
+| Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` and `compare:cards` in a game |
 | What a game asks of the browser: back, install, updates, crash reports, play limits, zoom; what differs in an app | `src/platform/` | `tests/platform/` |
 | The save: the key and its backup, export, restore, and the fields that every game has | `src/platform/store.js`, `save-fields.js` | `tests/platform/store.test.js`, `saves.test.js` (real saves in `tests/platform/saves/`); `docs/reference/store/compare.mjs` against a game |
 | The save as it is now, two tabs, a level solved, and the screens around a level | `src/app/state.js`, `merge.js`, `levels.js`, `around.js`, `menus.js`; `src/shared/journey.js` | `tests/app/`, `tests/shared/`; `docs/reference/state/compare.mjs` against a game |
@@ -38,6 +38,7 @@
 - `npm run hooks`: turns on the pre-commit checks. It is not called `prepare`, on purpose: see below.
 - `npm run compare -- <old checkout> <new checkout> <game> [folder]`: Pip and the game's levels, before and after, to the last pixel (below). Both checkouts need `npm ci` first.
 - `npm run compare:sound -- <old checkout> <new checkout>`: what a child hears, before and after (below).
+- `npm run compare:cards -- <old checkout> <new checkout> [folder]`: the screen of a level with every card on it, before and after, without a board.
 - `npm run compare:screens -- <old checkout> <new checkout> <game> [folder]`: the game's screens, before and after, in eight languages at 375x667 and 1024x768. A park has `screens` with `park`, its save key and `hide` in `tools/games.json`; its saves are made in `tools/compare/park-save.mjs`.
 - `npm run clarity -- <old checkout> <new checkout> <game> [folder]`: whether a game's boards still stand out as well as before (below).
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
@@ -317,6 +318,16 @@ Steps 1 to 4 of "A game takes the engine", and after "A game takes the shared sc
 
    A test of the game that reads a style sheet for a rule that has moved reads the engine's, and checks the `@import`. A rule that stays in the game comes after the engine's, so it wins a tie. A rule moves into the engine only when every line about that selector and property is the same in every game that takes it, also inside `@media`, and no rule that stays would change places with it.
 6. `npm run compare:screens -- <main> <branch> <game>`: 0 screens differ.
+
+## A game takes the screen of a level
+Steps 1 to 4 of "A game takes the engine", and after "A game takes the shared screens". The engine's modules import no style sheet: the game's files do.
+
+1. **Words.** `ui/play/messages.js` of the game is `mergeMessages(shared, own)` with `shared` from `pips-engine/ui/play/messages.js`, registered as `play` as before. The engine has `home`, `undo`, `readAloud`, `soundOn`, `next`, `tired`, `restBreak` and `lastOne`; a game says again what it says differently.
+2. **The parts that are the same** go out of the game, and the imports point at the engine: `ui/play/sound-offer.js`, `rest.js`, `settle.js`, `fingers.js`, with `sound-offer.css` and `words.css` imported where the game imported its own. `settle.js` has `come(card)` for a card that stops its own taps and `takes(event)` for buttons that ask.
+3. **The card after a level**, where a game's card is the ordinary one: `createCard(result, words, callbacks, look)` from `ui/play/card.js`, with `card.css` imported before the game's own rules. `look` says where the game differs: the `data-key`s, the placeholder of `play.level`, classes, more ways on after the last level.
+4. **A finished part and a treasure:** `createPartEnd(result, words, callbacks, look)` from `ui/play/part-end.js`. `look` gives the game's card, the words and pictures, and the same kind of differences. The style sheet of a part stays the game's.
+5. **The keyboard's ring:** `ARROWS`, `nextStop`, `beside`, `nearest`, `playButton`, `createMark` and `putMark` from `input/ring.js`, with `ring.css` for the ring `.tap-mark`. `keepStill(canvas, { letThrough })` from `input/still.js` returns what takes it off again.
+6. `npm run compare:cards -- <main> <branch>`: 0 screens differ. The browser tests with the keyboard prove the ring.
 
 ## A game takes the update bar
 The bar that says a new version waits floats over the screen, so nothing moves when it comes. On a wide screen it stands at the bottom; on a phone, an upright tablet and a low screen, where the last buttons stand there, under the top row of the start screen. It has its own words, in 16 languages.

@@ -2,6 +2,14 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.37.0
+
+No look changes: nothing a game has is different. The screen of a level and the keyboard's ring can be shared (H2 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the screen of a level", [`docs/progress/H2.md`](docs/progress/H2.md)). A game that takes this version and changes nothing stays as it is.
+
+- `ui/play/`: the offer of sound in Pip's bubble, the lines a card reads aloud and what it says about resting, the wait before a card takes a tap, the watch for a finger, the card after a level and the two lasting rewards, the rules that keep words whole, and the words that are the same.
+- `input/ring.js` and `ring.css`: the ring of the keyboard. `input/still.js`: a swipe over the board does not move the page.
+- `compare:cards`: the screen of a level with every card on it, side by side for two checkouts of a game.
+
 ## 0.36.0
 
 No look changes: nothing a game has is different. The start screen and the style sheets of the games can be shared (H1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the start screen", [`docs/progress/H1.md`](docs/progress/H1.md)). A game that takes this version and changes nothing stays as it is.
