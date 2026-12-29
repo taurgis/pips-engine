@@ -188,7 +188,7 @@ Each game keeps `platform/store.js`: its key, its own `sanitize` with its own `h
 
 ### D3, what is around the save
 
-- `app/state.js` and `merge-saves.js`, **in three files**, written and tried in [`reference/state/`](reference/state/). `state.js`: the save as it is now, another tab, holding and storing, and nothing about levels: `createState({ store, merge, prefer, crash, onApplied, onTakenOver })`. `levels.js`:
+- `app/state.js` and `merge-saves.js`, **in three files**, built ([`progress/D3.md`](progress/D3.md); [`reference/state/compare.mjs`](reference/state/compare.mjs) holds a game against what it was). `state.js`: the save as it is now, another tab, holding and storing, and nothing about levels: `createState({ store, merge, prefer, crash, onApplied, onTakenOver })`. `levels.js`:
   `createLevels(state, { earn, completed })` lays `solved` and `keepHalfway` on top. `merge.js`: `createMerge({ counts, fields })`, where `fields` says per field how two tabs are laid together (`mergeNumbers`, `mergeList`, `mergeCounts`, or a game's own such as Burrow's hills, Wind-Ups' mats and Sunfair's islands).
   Tried in copies of Penguins, Burrow and Sunfair: their own tests of the state, of two tabs and of the menus are green, and 8,000 random pairs of tabs give the same save as the game's own code. Wind-Ups lays `emptiedOwn` and `keepMat` on top and says `set` for `part`; Fireflies does not write a half-played level that is the same.
 - `shared/journey.js`: `createJourney({ size: 10, firstLessons: 4, rule })` with `partOf`, `levelAt`, `isOpen`, `nextLevel`, `otherLevel`, `completedPart`, `finishedParts`. Two rules, as two functions: `partByPart({ opensNext: 8, mayMiss: 2 })` (Penguins, Burrow) and `oneBehind()` (Fireflies, Starfish). The table of places

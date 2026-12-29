@@ -1,14 +1,19 @@
 /**
  * @file The save as it is now, and what has to hear about a change. Another tab may store it too: its save is taken
- * over, never written over. It knows nothing of levels or islands: a game lays its own on top. Trial for package D3
- * (docs/sharing.md).
- *
- * @template S
+ * over, never written over. It knows nothing of levels or islands: a game lays its own on top (`levels.js`).
+ */
+
+/**
+ * @template {Record<string, any>} S
  * @param {Object} game
- * @param {{ loadStore(): S, readStored(): { text: string|null, save: S|null }, saveStore(save: S): boolean, watchStore(onWrite: () => void): void }} game.store
+ * @param {Object} game.store what the game's `platform/store.js` gives
+ * @param {() => S} game.store.loadStore
+ * @param {() => { text: string|null, save: S|null }} game.store.readStored
+ * @param {(save: S) => boolean} game.store.saveStore
+ * @param {(onWrite: () => void) => void} game.store.watchStore
  * @param {(base: S, ours: S, theirs: S) => S} game.merge two tabs (`merge.js`)
  * @param {(save: S, previous: S|null) => void} game.prefer the choices, for the page, the sound and the picture
- * @param {(save: () => S) => { apply(): void }} game.crash
+ * @param {(save: () => S) => { apply(): void }} game.crash connects the crash reports to the save
  * @param {(save: S) => void} game.onApplied
  * @param {() => void} [game.onTakenOver] after `onApplied`, when another tab's save came in
  */
@@ -74,13 +79,13 @@ export function createState({ store, merge, prefer, crash: connect, onApplied, o
     get save() { return save; },
     apply,
     fresh,
-    /** Store these fields and apply them at once. */
+    /** Store these fields and apply them at once. @param {Partial<S>} patch */
     change(patch) {
       save = { ...save, ...patch };
       if (write()) takeOver();
       else apply();
     },
-    /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. */
+    /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. @param {Partial<S>} patch */
     keep(patch) {
       save = { ...save, ...patch };
       unstored = true;
@@ -89,7 +94,7 @@ export function createState({ store, merge, prefer, crash: connect, onApplied, o
     store() {
       if (unstored && write()) takeOver();
     },
-    /** A save that the store has already written: reset or import. */
+    /** A save that the store has already written: reset or import. @param {S} next */
     replace(next) {
       save = next;
       unstored = false;

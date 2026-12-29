@@ -20,6 +20,7 @@
 | Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
 | What a game asks of the browser: back, install, updates, crash reports, play limits, zoom; what differs in an app | `src/platform/` | `tests/platform/` |
 | The save: the key and its backup, export, restore, and the fields that every game has | `src/platform/store.js`, `save-fields.js` | `tests/platform/store.test.js`, `saves.test.js` (real saves in `tests/platform/saves/`); `docs/reference/store/compare.mjs` against a game |
+| The save as it is now, two tabs, a level solved, and the screens around a level | `src/app/state.js`, `merge.js`, `levels.js`, `around.js`, `menus.js`; `src/shared/journey.js` | `tests/app/`, `tests/shared/`; `docs/reference/state/compare.mjs` against a game |
 | What a game's `main.js` wires up: the frame loop, play time, a lost context, the button sound, the saved choices | `src/app/` | `tests/app/`; the game's browser tests |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
@@ -394,6 +395,46 @@ node --import pips-engine/testing/register.mjs <engine>/docs/reference/store/com
 ```
 
 It does the same things to both, and every answer and every byte in the storage must be the same. The game's own `store.test.js` stays and stays unchanged. Then the old and the new build on the same storage in turn, both ways, and after it is live once more with a save that was made before.
+
+## A game takes the state and the menus
+Steps 1 to 3 of "A game takes the engine", and after "A game takes the save". Nothing here changes what is stored.
+
+**The journey** (`shared/campaign.js`). The game keeps its table of places and takes the rest:
+
+```js
+import { createJourney, partByPart } from 'pips-engine/shared/journey.js';
+
+export const LEVELS_PER_PART = 10;
+export const { partOf, levelAt, isOpen, nextLevel, otherLevel, completedPart, finishedParts } = createJourney({
+  size: LEVELS_PER_PART, rule: partByPart(), // or oneBehind()
+});
+```
+
+**Two tabs** (`app/merge-saves.js`): `createMerge({ counts: 'levels', fields })`. A field that both tabs may add to says how: `{ solved: mergeNumbers, feats: mergeList, help: mergeCounts }`, or a function of the game's own, `(base, ours, theirs)`. Every other field goes to the tab that changed it. `playToday` is laid together by the engine; `counts` names what the game counts.
+
+**The state** (`app/state.js` of the game) keeps its own `createState(parts, hooks)`:
+
+```js
+const state = createState({
+  store: { loadStore, readStored, saveStore, watchStore },
+  merge: mergeSaves,
+  prefer: (save, previous) => applyPreferences(save, previous, parts),
+  crash: (save) => connectCrashReports(save, onCrash),
+  onApplied,
+  onTakenOver,
+});
+return createLevels(state, { earn, completed: completedPart });
+```
+
+`createLevels` puts `solved` and `keepHalfway` on the state itself (`skipSame` for a game that does not write the same half-played level again). A game lays its own on top the same way: call `state.fresh()` before working something out from the save, then `state.change`.
+
+**The menus** (`app/menus.js` of the game) keeps its own `createMenus` with the same name and calls the engine's with what is its own: `createPrompts`, `createHome: (callbacks) => createHome(root, callbacks)`, `createSettings`, `limits`, `store`, `crashAvailable`, `privacyPage`, and what of `pass`, `prepare`, `onMine`, `holdStage`, `layerStays` and `homeState` it has. It gives back its own `showPart` beside the rest; `home` is what `createHome` made.
+
+A game whose start screen is another one takes `createAround` of `app/around.js` alone and keeps its own Play: it calls `mountSettings()` once, after its start screen.
+
+**The tests.** The engine holds the state, two tabs, the journey's rules and the menus (`tests/app/`, `tests/shared/`). A game keeps a test with its own save for what is wired: its key, its own fields in two tabs, what solving earns, and its own screens.
+
+**Proof, before the pull request:** `node docs/reference/state/compare.mjs <the game before> <the game after>` in this repository; it says "the same". Then the game's `verify` and browser tests.
 
 ## A game takes its board from the engine
 What is a game's own stays in the game and goes in as arguments. Its `render/engine/` files become a few lines each.
