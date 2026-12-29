@@ -19,6 +19,7 @@
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` in a game |
 | What a game asks of the browser: back, install, updates, crash reports, play limits, zoom; what differs in an app | `src/platform/` | `tests/platform/` |
+| The save: the key and its backup, export, restore, and the fields that every game has | `src/platform/store.js`, `save-fields.js` | `tests/platform/store.test.js`, `saves.test.js` (real saves in `tests/platform/saves/`); `docs/reference/store/compare.mjs` against a game |
 | What a game's `main.js` wires up: the frame loop, play time, a lost context, the button sound, the saved choices | `src/app/` | `tests/app/`; the game's browser tests |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
@@ -343,7 +344,56 @@ export const watchForCrashes = (options) => reports.watch(options);
 
 The tests of what left leave too; the engine has them in `tests/platform/` and `tests/app/`. A game keeps what is about its own: that a build without a DSN carries no Sentry (`crash-reports-build.test.js`), that nothing leaves before an adult's yes with the Sentry it has, and that `registerPwa` answers where there is no service worker.
 
+**The notice of a game.** The five puzzle games show Pip above a notice, the engine's notice does not. So they keep `app/recovery.js` and `app/startup-error.js` as a few lines that give their own `showNotice` to `watchContext` (as `notice`) and to `showStartupError`. Without that Pip is gone.
+
 **An app** is built with `resolve: { conditions: ['app', ...defaultClientConditions] }`, `VitePWA({ disable: true, ... })` and no `VITE_SENTRY_DSN`. `platform/shell.js` is then `shell.app.js`: no reports, installed already, no new version, no link out. Leaving out `defaultClientConditions` breaks other packages.
+
+## A game takes the save
+Steps 1 to 3 of "A game takes the engine". **The save comes first: a child loses nothing.** A change of the save is a pull request of its own, with nothing else in it.
+
+**In the game stays `platform/store.js`:** its key, its own `sanitize` with its own half-played level, and what it says to the shared store.
+
+```js
+import { createFields, isObject } from 'pips-engine/platform/save-fields.js';
+import { createStore } from 'pips-engine/platform/store.js';
+
+const fields = createFields({
+  volumes: DEFAULT_VOLUMES, locales: LOCALE_IDS, qualities: QUALITY_CHOICES, limits: LIMIT_CHOICES, breaks: BREAK_CHOICES, feats: FEATS,
+});
+
+/** The order of the fields is part of the check of a save: never sort them. */
+function sanitize(input) {
+  const raw = isObject(input) ? input : {};
+  return {
+    solved: fields.levels(raw.solved),
+    feats: fields.feats(raw.feats),
+    newest: fields.newest(raw.newest, 'part', LEVELS_PER_PART),
+    help: fields.help(raw.help),
+    ...fields.settings(raw),
+    halfway: halfPlayed(raw.halfway),
+  };
+}
+
+export const { loadStore, readStored, watchStore, saveStore, storageWorks, exportSave, importSave, resetProgress } = createStore({
+  key: 'pip-penguins.v1', game: 'pips-penguins', sanitize,
+  fresh: () => ({ solved: [], feats: [], newest: null, help: {}, halfway: null }),
+});
+```
+
+- `game: null` for a save without the name of its game (Wind-Ups), with `beforeEnvelopes` for saves from before the check.
+- `forCopy` leaves out of the copy for an adult what is too long to copy.
+- `pack`, `unpack`, `longest`, `shorten`, `keepNewer`, `remember` and `readBoth()` are for a save like Sunfair's.
+- `VERSION`, the key and the order of the fields do not change.
+
+**Proof, before the pull request,** with the game's `store.js` as it was:
+
+```
+git show origin/main:src/platform/store.js > /tmp/store-before.js
+# on a copy of the game, after the change:
+node --import pips-engine/testing/register.mjs <engine>/docs/reference/store/compare.mjs . 100000 7 /tmp/store-before.js
+```
+
+It does the same things to both, and every answer and every byte in the storage must be the same. The game's own `store.test.js` stays and stays unchanged. Then the old and the new build on the same storage in turn, both ways, and after it is live once more with a save that was made before.
 
 ## A game takes its board from the engine
 What is a game's own stays in the game and goes in as arguments. Its `render/engine/` files become a few lines each.

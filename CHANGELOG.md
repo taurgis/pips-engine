@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.34.0
+
+No look changes: nothing a game has is different. The save of a game can be shared (D2 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the save", [`docs/progress/D2.md`](docs/progress/D2.md)). A game that takes this version and changes nothing stays as it is.
+
+- `platform/store.js`: `createStore()`, the key with its backup copy, export, restore and starting again. It is the only file here that touches browser storage.
+- `platform/save-fields.js`: `createFields()`, the fields that every game with levels cleans in the same way.
+
 ## 0.33.0
 
 No look changes, and nothing in `src/`. What Sunfair needs to take the test kit, the page and the pictures (SF6 of [`docs/sharing.md`](docs/sharing.md)); a game that changes nothing stays as it is.
@@ -17,7 +24,7 @@ No look changes: nothing a game has is different. New in `world/life/` (B3b, par
 
 ## 0.31.0
 
-No look changes: nothing a game has is different. The platform and app parts of the games are shared (D1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the platform and app parts", [`docs/progress/D1.md`](docs/progress/D1.md)). A game that takes this version and changes nothing stays as it is.
+Commit `e48e60e`. No look changes: nothing a game has is different. The platform and app parts of the games are shared (D1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the platform and app parts", [`docs/progress/D1.md`](docs/progress/D1.md)). A game that takes this version and changes nothing stays as it is.
 
 - `platform/`: the back button, install, updates, crash reports, the play limits and whether the page is zoomed; `ui/base/zoom.js`.
 - `app/`: the frame loop, play time, crash reports, the guard, a lost WebGL context, a new size, the test hook, the start-up error, the button sound, the saved choices and the places made ahead.
