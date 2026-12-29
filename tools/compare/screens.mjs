@@ -2,7 +2,9 @@
  * Pictures of the screens of two builds of a game, side by side: moving a screen
  * into the engine changes no pixel. The start screen, the settings and every page
  * behind them, the sum, the card for when the time is up, a phone on its side and
- * the notice for a lost picture, in a few languages at two sizes; and the map with
+ * the notice for a lost picture, in a few languages at two sizes and in a low
+ * window; the start screen on the way and the screen beside the map (the colony,
+ * the pool, the jars, the hill, the shelf), also small and low; and the map with
  * the levels behind its stops, at four points of the journey. The 3D pictures
  * behind them are hidden: `run.mjs` compares those. A game that is a park and
  * has no levels (`screens.park` in games.json) has no map: its start screen is
@@ -22,8 +24,12 @@ import { GAMES } from '../games.mjs';
 import { parkSaves } from './park-save.mjs';
 
 const SIZES = [{ width: 375, height: 667 }, { width: 1024, height: 768 }];
-/** The map has rules of its own for a low screen. The last is a low window with a mouse: a phone there asks to be turned. */
+/** A low window with a mouse: a phone held like that asks to be turned. */
+const LOW = { width: 667, height: 375 };
+/** The start screen and the map have rules of their own for a small and for a low screen. */
 const MAP_SIZES = [...SIZES, { width: 320, height: 568 }, { width: 700, height: 420 }];
+/** The third screen of a start screen, by the key of its button. */
+const THIRD = '[data-key="colony"], [data-key="pool"], [data-key="jars"], [data-key="hill"], [data-key="shelf"]';
 /** How many levels are solved, from the first on: early, on the way, far, all. */
 const JOURNEY = [4, 37, 123, 200];
 const LANGUAGES = ['nl-NL', 'en-GB', 'de-DE', 'fr-FR', 'ru-RU', 'ar-EG', 'ja-JP', 'ko-KR'];
@@ -158,14 +164,33 @@ async function screensOf(browser, dir, game, only) {
     return pictures;
   }
 
-  for (const size of SIZES) {
+  // The start screen of a child who is on the way, and the third screen beside the map.
+  const far = park ? null : exportSave({ solved: Array.from({ length: 123 }, (_, i) => i + 1), soundChosen: true });
+  for (const size of park ? [] : [...MAP_SIZES, LOW]) {
+    for (const locale of LANGUAGES) {
+      await visit('home', size, locale, async (page, shot) => {
+        await toStart(page);
+        await shot('start');
+        const third = page.locator(THIRD);
+        if (!await third.count()) return;
+        await third.first().click();
+        await page.waitForSelector('[data-key="back"]');
+        await shot('third');
+        await tap(page, 'back');
+        await shot('start-again');
+      }, { save: far, touch: size.height > size.width || size.height > 600 });
+    }
+  }
+
+  for (const size of [...SIZES, LOW]) {
+    const mouse = size === LOW ? { touch: false } : {};
     for (const locale of LANGUAGES) {
       // A fresh device asks about sound; one that has answered offers its islands.
       for (const [name, save] of park ? [['asking', null], ['empty', saves.empty]] : []) {
         await visit(name, size, locale, async (page, shot) => {
           await toStart(page);
           await shot('start');
-        }, { save });
+        }, { save, ...mouse });
       }
       await visit('settings', size, locale, async (page, shot) => {
         await toStart(page);
@@ -198,15 +223,15 @@ async function screensOf(browser, dir, game, only) {
         await askSum(page, 'reset');
         await passGate(page, challengeWords, language);
         await shot('reset');
-      }, { save: saves.park });
+      }, { save: saves.park, ...mouse });
       await visit('spent', size, locale, async (page, shot) => {
         await toStart(page);
         await tap(page, 'play');
         await page.waitForSelector('.modal-card');
         await shot('tired');
-      }, { save: saves.spent });
+      }, { save: saves.spent, ...mouse });
     }
-    await visit('lost', size, 'nl-NL', async (page, shot) => {
+    if (size !== LOW) await visit('lost', size, 'nl-NL', async (page, shot) => {
       await toStart(page);
       await page.evaluate(() => document.getElementById('scene').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
       await page.waitForSelector('.notice', { timeout: 20_000 });
