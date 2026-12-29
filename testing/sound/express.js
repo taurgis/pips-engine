@@ -17,11 +17,12 @@ const alike = (a, b) => {
  * end of the question, and the menu tune is home; `'home'`, every tune is home there; `null`, the
  * game has a rule of its own. `first`: the theme the tests play. `pieces`: what is played, when that
  * is more than the themes. `bodies`: the wooden bodies of the instruments. `filters` and `wander`:
- * the most the engine may use. `music`: what differs from the engine's, for a composer of the game's own.
+ * the most the engine may use. `always`: instruments that have to be among those played often enough
+ * to be looked at. `music`: what differs from the engine's, for a composer of the game's own.
  */
 export function expressRules({
   themes, harmony = 'answer', first = 'menu', pieces = Object.values(themes), bodies = ['violin', 'bass', 'board'],
-  filters = 36, wander = 0.04, music = {},
+  filters = 36, wander = 0.04, always = [], music = {},
 }) {
   const { express, tensionAt, padApart, renderNote, bodyGain, MusicEngine, createReverb, midiToFrequency } = { ...MUSIC, ...music };
   const songs = Object.values(themes).filter((theme) => theme.song);
@@ -66,6 +67,7 @@ export function expressRules({
     const names = [...new Set(seats.map((seat) => seat.split(' ')[0]))];
     const busy = names.filter((name) => seats.filter((seat) => seat.startsWith(`${name} `)).length > 60);
     assert.ok(busy.length >= 2, `${names}`);
+    assert.deepEqual(always.filter((name) => !busy.includes(name)), [], 'played often');
     for (const name of busy) {
       const tones = seats.filter((seat) => seat.startsWith(`${name} `));
       const usual = Math.max(...[0, 1, 2].map((tone) => tones.filter((seat) => seat === `${name} ${tone}`).length));

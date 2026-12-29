@@ -4,7 +4,9 @@
  * behind them, the sum, the card for when the time is up, a phone on its side and
  * the notice for a lost picture, in a few languages at two sizes; and the map with
  * the levels behind its stops, at four points of the journey. The 3D pictures
- * behind them are hidden: `run.mjs` compares those.
+ * behind them are hidden: `run.mjs` compares those. A game that is a park and
+ * has no levels (`screens.park` in games.json) has no map: its start screen is
+ * taken with the question about sound, with no park yet and with one.
  *
  * Run: npm run compare:screens -- <old checkout> <new checkout> <game> [pictures folder] [map]
  * With `map` at the end: only the map.
@@ -17,6 +19,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { GAMES } from '../games.mjs';
+import { parkSaves } from './park-save.mjs';
 
 const SIZES = [{ width: 375, height: 667 }, { width: 1024, height: 768 }];
 /** The map has rules of its own for a low screen. The last is a low window with a mouse: a phone there asks to be turned. */
@@ -64,10 +67,12 @@ async function screensOf(browser, dir, game, only) {
   // A game that needs the words of the sum nowhere keeps no file of its own for them.
   const gate = ['src/ui/base/parental-gate.js', 'node_modules/pips-engine/src/ui/base/parental-gate.js'].map((file) => join(dir, file)).find(existsSync);
   const { challengeWords } = await import(pathToFileURL(gate).href);
-  const key = GAMES[game].board.save;
+  const { park = false, save: parkKey, hide = '' } = GAMES[game].screens ?? {};
+  const key = park ? parkKey : GAMES[game].board.save;
   const day = new Date();
   const today = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-  const spent = exportSave({ solved: [1], parental: { limitMin: 15, breakEvery: 0 }, playToday: { day: today, seconds: 3000, bonus: 0, levels: 1, sinceBreak: 1 } });
+  const saves = park ? await parkSaves(dir, exportSave, today)
+    : { spent: exportSave({ solved: [1], parental: { limitMin: 15, breakEvery: 0 }, playToday: { day: today, seconds: 3000, bonus: 0, levels: 1, sinceBreak: 1 } }) };
   const pictures = {};
 
   async function visit(name, size, locale, walk, { save = null, phone = false, touch = true } = {}) {
@@ -93,7 +98,7 @@ async function screensOf(browser, dir, game, only) {
     const page = await context.newPage();
     await page.goto(url);
     await page.waitForSelector('[data-key="settings"]', { state: 'attached' });
-    await page.addStyleTag({ content: STILL });
+    await page.addStyleTag({ content: hide ? `${STILL} ${hide} { visibility: hidden !important; }` : STILL });
     await page.evaluate(() => document.fonts.ready);
     const shot = async (what) => {
       await page.waitForTimeout(250);
@@ -119,8 +124,9 @@ async function screensOf(browser, dir, game, only) {
     await (await inDialog.count() ? inDialog : page.locator(`[data-key="${name}"]`)).first().click();
   };
   const toStart = async (page) => {
-    // The loading picture goes once the game is ready.
-    await page.waitForSelector('#loading', { state: 'hidden', timeout: 60_000 }).catch(() => {});
+    // The loading picture goes once the game is ready. A park keeps it in the page, marked as done.
+    if (park) await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 60_000 });
+    else await page.waitForSelector('#loading', { state: 'hidden', timeout: 60_000 }).catch(() => {});
     await page.waitForTimeout(1500);
   };
 
@@ -132,7 +138,7 @@ async function screensOf(browser, dir, game, only) {
     await shot(`${which}-stop`);
     await tap(page, 'back');
   };
-  for (const n of JOURNEY) {
+  for (const n of park ? [] : JOURNEY) {
     const save = exportSave({ solved: Array.from({ length: n }, (_, i) => i + 1) });
     for (const size of MAP_SIZES) {
       await visit(`map-${n}`, size, n === 37 ? 'ar-EG' : 'nl-NL', async (page, shot) => {
@@ -154,6 +160,13 @@ async function screensOf(browser, dir, game, only) {
 
   for (const size of SIZES) {
     for (const locale of LANGUAGES) {
+      // A fresh device asks about sound; one that has answered offers its islands.
+      for (const [name, save] of park ? [['asking', null], ['empty', saves.empty]] : []) {
+        await visit(name, size, locale, async (page, shot) => {
+          await toStart(page);
+          await shot('start');
+        }, { save });
+      }
       await visit('settings', size, locale, async (page, shot) => {
         await toStart(page);
         await shot('start');
@@ -185,13 +198,13 @@ async function screensOf(browser, dir, game, only) {
         await askSum(page, 'reset');
         await passGate(page, challengeWords, language);
         await shot('reset');
-      });
+      }, { save: saves.park });
       await visit('spent', size, locale, async (page, shot) => {
         await toStart(page);
         await tap(page, 'play');
         await page.waitForSelector('.modal-card');
         await shot('tired');
-      }, { save: spent });
+      }, { save: saves.spent });
     }
     await visit('lost', size, 'nl-NL', async (page, shot) => {
       await toStart(page);
@@ -212,8 +225,9 @@ async function screensOf(browser, dir, game, only) {
 
 /** The names of the pictures that differ. With `folder`, both of each are written there. `only`: 'map' for nothing but the map. */
 export async function compareScreens(oldDir, newDir, game, folder = null, only = null) {
-  if (!GAMES[game]?.board) throw new Error(`no screens for ${game}: add its board to tools/games.json`);
-  const browser = await chromium.launch();
+  if (!GAMES[game]?.board && !GAMES[game]?.screens) throw new Error(`no screens for ${game}: add its board to tools/games.json`);
+  // Without these, a corner of a button now and then comes out a shade different from one run to the next.
+  const browser = await chromium.launch({ args: ['--disable-partial-raster', '--disable-skia-runtime-opts', '--disable-gpu'] });
   try {
     const dirs = [resolve(oldDir), resolve(newDir)];
     for (const dir of dirs) execFileSync('npx', ['vite', 'build', '--logLevel', 'error'], { cwd: dir, stdio: 'inherit' });
