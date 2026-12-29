@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.35.0
+
+No look changes: nothing a game has is different. What lies around the save can be shared (D3 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the state and the menus", [`docs/progress/D3.md`](docs/progress/D3.md)). A game that takes this version and changes nothing stays as it is.
+
+- `app/state.js`, `app/merge.js`, `app/levels.js`: the save as it is now, two tabs on one save, and a level that is solved or half played.
+- `shared/journey.js`: parts of ten and which levels are open, with the two rules the games have.
+- `app/around.js`: the cards, more play time, the settings, the question after a crash, a copy kept and put back.
+- `app/menus.js`: Play and a level on its way, on top of `around.js`. A game that takes it gets the guard against a second tap on Play where it had none; the wave already stopped that tap, so nothing shows.
+
 ## 0.34.0
 
 No look changes: nothing a game has is different. The save of a game can be shared (D2 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the save", [`docs/progress/D2.md`](docs/progress/D2.md)). A game that takes this version and changes nothing stays as it is.
