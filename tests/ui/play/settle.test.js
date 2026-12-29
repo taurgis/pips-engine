@@ -1,7 +1,7 @@
-/** A card that comes by itself does not take the tap of a finger that is still tapping (ui/play/settle.js). */
+/** A button that has just appeared waits, and a card waits until the tapping stops (ui/play/settle.js). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSettle, LATEST_MS, QUIET_MS } from '../../../src/ui/play/settle.js';
+import { createSettle, LATEST_MS, QUIET_MS, SETTLE_MS } from '../../../src/ui/play/settle.js';
 
 /** A finger, a card and a clock: `tap` at a moment says whether a tap on the card counts. */
 function setUp() {
@@ -73,4 +73,99 @@ test('without the card, the buttons ask: a key counts, a tap too soon does not',
 
 test('without a page nothing is listened to', () => {
   assert.equal(createSettle(undefined).takes(), true);
+});
+
+/** Buttons with a `data-key`, a guard round them and a clock that runs the timers. */
+function buttons(t, keys = ['next']) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let now = 0;
+  let down = () => {};
+  let click = () => {};
+  const settle = createSettle({ addEventListener: (_, listener) => { down = listener; } }, () => now);
+  settle.guard(/** @type {any} */ ({ addEventListener: (_, listener) => { click = listener; } }));
+  const made = keys.map((key) => {
+    const attributes = new Map([['data-key', key]]);
+    return /** @type {any} */ ({
+      attributes,
+      getAttribute: (name) => attributes.get(name) ?? null,
+      setAttribute: (name, value) => attributes.set(name, value),
+      removeAttribute: (name) => attributes.delete(name),
+      closest() { return this; },
+    });
+  });
+  /** The clock goes to `at`, a millisecond at a time, so that every timer is on time. */
+  const to = (at) => {
+    while (now < at) {
+      now += 1;
+      t.mock.timers.tick(1);
+    }
+  };
+  /** A tap that lands at `at` and says whether it reached the button. */
+  const tap = (at, detail = 1, landed = at, button = made[0]) => {
+    to(at);
+    down({ timeStamp: landed });
+    let reached = true;
+    click({ detail, timeStamp: landed, target: button, preventDefault() { reached = false; }, stopPropagation() {} });
+    return reached;
+  };
+  return { to, tap, made, wait: (options) => settle.wait(made, options) };
+}
+
+test('a button that has just appeared waits a moment, a key does not', (t) => {
+  const { to, tap, made, wait } = buttons(t);
+  to(100);
+  wait();
+  assert.equal(made[0].getAttribute('aria-disabled'), 'true');
+  assert.equal(made[0].getAttribute('data-settling'), '');
+  assert.equal(tap(150, 0), true);
+  assert.equal(tap(100 + SETTLE_MS - 1), false);
+  assert.equal(tap(100 + SETTLE_MS + 1), true);
+  assert.equal(made[0].attributes.has('data-settling'), false);
+});
+
+test('on a card a child who keeps on tapping does not press a button, but is not held up for long', (t) => {
+  const { to, tap, wait } = buttons(t);
+  tap(1);
+  to(100);
+  wait({ card: true });
+  for (let at = 300; at < 100 + LATEST_MS; at += 300) assert.equal(tap(at), false, `a tap at ${at} ms`);
+  assert.equal(tap(100 + LATEST_MS + 301), true);
+});
+
+test('after a pause the buttons of a card take a tap', (t) => {
+  const { to, tap, wait } = buttons(t);
+  to(100);
+  wait({ card: true });
+  assert.equal(tap(100 + SETTLE_MS + QUIET_MS), true);
+});
+
+test('a tap from before the button, heard late, does not press it', (t) => {
+  const { to, tap, wait } = buttons(t);
+  to(5000);
+  wait();
+  to(5000 + SETTLE_MS + 100);
+  assert.equal(tap(5000 + SETTLE_MS + 200, 1, 4900), false);
+});
+
+test('Home answers at once, and a button the game has switched off stays the game\'s', (t) => {
+  const { to, tap, made, wait } = buttons(t, ['home', 'go']);
+  made[1].setAttribute('aria-disabled', 'true');
+  wait();
+  assert.equal(made[0].attributes.has('aria-disabled'), false);
+  // The game answers a tap on its own switched-off button, as before.
+  assert.equal(tap(10, 1, 10, made[1]), true);
+  to(SETTLE_MS + 10);
+  assert.equal(made[1].getAttribute('aria-disabled'), 'true');
+});
+
+test('a button the game has switched on waits too, and its aria-disabled stays the game\'s', (t) => {
+  const { to, tap, made, wait } = buttons(t, ['go']);
+  made[0].setAttribute('aria-disabled', 'false');
+  wait();
+  assert.equal(made[0].getAttribute('aria-disabled'), 'false');
+  assert.equal(tap(100), false);
+  made[0].setAttribute('aria-disabled', 'true');
+  to(SETTLE_MS + 10);
+  assert.equal(made[0].getAttribute('aria-disabled'), 'true');
+  assert.equal(made[0].attributes.has('data-settling'), false);
 });
