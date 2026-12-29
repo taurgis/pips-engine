@@ -1,5 +1,5 @@
 /** @file The five puzzle games for `compare.mjs`: what each says to the shared store, and saves to try it with. */
-import { createFields, isObject } from './save-fields.js';
+import { createFields, isObject } from '../../../src/platform/save-fields.js';
 
 /**
  * @param {{ name: string, old: any, load(file: string): Promise<any>, dice: any }} given `old`: the game's own store, `load`: a file of its `src`
