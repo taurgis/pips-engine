@@ -1,0 +1,39 @@
+/* The card after a level: low on an upright screen, else beside the board. The
+ * board is asked to stay clear of it (index.js, `covers`). */
+.play-card {
+  position: absolute;
+  bottom: max(var(--space-2), var(--safe-bottom));
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  max-width: 440px;
+  max-height: calc(100% - 16px);
+  margin: 0 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  animation: play-pop 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+@keyframes play-pop { from { transform: scale(0.8); opacity: 0.3; } }
+.play-card > * { flex: none; max-width: 100%; }
+.play-line { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; }
+.play-line--read .play-icon { width: 22px; height: 22px; }
+.play-rest .play-icon:first-child { width: 32px; height: 32px; }
+/* One large Next, with a small Again and, when there is one, the other open level. */
+.play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: var(--space-2); }
+.play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: 0; padding: 4px; font-family: var(--display); line-height: 1.1; }
+@media (max-width: 359px) {
+  /* The Russian word for "level" is long: it gets the room not to be cut. */
+  :root:lang(ru) .play-card .play-choices .play-small { flex-basis: 76px; }
+}
+/* For a grown-up: smaller than what is for the child. */
+.play-card .play-more { gap: var(--space-1); padding-left: var(--space-2); padding-right: var(--space-2); font-size: 16px; }
+@media (orientation: landscape) {
+  .play--left .play-card { left: max(var(--space-2), var(--safe-left)); right: auto; }
+}

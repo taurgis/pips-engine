@@ -1,0 +1,43 @@
+/** @file The shared words of a level in Hindi, Chinese, Japanese and Korean. */
+export default {
+  hi: {
+    home: 'शुरुआत पर',
+    undo: 'पीछे',
+    readAloud: 'पढ़कर सुनाओ',
+    soundOn: 'आवाज़ चालू',
+    next: 'आगे',
+    tired: 'पिप थक गया। अब थोड़ा आराम।',
+    restBreak: 'अंगड़ाई लो और पानी पियो!',
+    lastOne: 'यह वाला और, फिर आराम।',
+  },
+  'zh-Hans': {
+    home: '回到开头',
+    undo: '退一步',
+    readAloud: '读给我听',
+    soundOn: '打开声音',
+    next: '下一关',
+    tired: 'Pip累了。休息一下吧。',
+    restBreak: '伸伸懒腰，喝口水吧！',
+    lastOne: '玩完这一关就休息啦。',
+  },
+  ja: {
+    home: 'さいしょへ',
+    undo: 'もどす',
+    readAloud: 'よんで',
+    soundOn: 'おと オン',
+    next: 'つぎへ',
+    tired: 'ピップは つかれたよ。ひとやすみ。',
+    restBreak: 'のびをして、お水をのもう！',
+    lastOne: 'これが おわったら ひとやすみ。',
+  },
+  ko: {
+    home: '처음으로',
+    undo: '한 수 뒤로',
+    readAloud: '읽어 주세요',
+    soundOn: '소리 켜기',
+    next: '다음',
+    tired: 'Pip이 졸려요. 이제 쉬어요.',
+    restBreak: '기지개 켜고 물 한 잔 마셔요!',
+    lastOne: '이것만 하고 쉬어요.',
+  },
+};
