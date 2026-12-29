@@ -55,12 +55,15 @@ class Node {
   }
   contains(node) { return node === this || [...this.walk()].includes(node); }
   get isConnected() { return Boolean(globalThis.document?.body.contains(this)); }
-  /** `.class` and `[name="value"]` only. */
+  /** `.class`, `[name="value"]` and a tag name only. */
   querySelectorAll(selector) {
     const byName = /^\[([\w-]+)="(.*)"\]$/.exec(selector);
-    return [...this.walk()].filter((node) => (byName
-      ? node.getAttribute(byName[1]) === byName[2]
-      : node.className.split(' ').includes(selector.slice(1))));
+    const matches = (node) => {
+      if (byName) return node.getAttribute(byName[1]) === byName[2];
+      if (selector.startsWith('.')) return node.className.split(' ').includes(selector.slice(1));
+      return node.tagName === selector.toUpperCase();
+    };
+    return [...this.walk()].filter(matches);
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
   focus() { globalThis.document.activeElement = this; }
