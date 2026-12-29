@@ -1,6 +1,6 @@
 # H1b: the settings look the same way in every game
 
-Status: in the engine (0.37.0). The games follow one by one.
+Status: in the engine (0.38.0). The games follow one by one.
 
 A change of look, chosen by the owner from pictures of all six games:
 

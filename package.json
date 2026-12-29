@@ -1,6 +1,6 @@
 {
   "name": "pips-engine",
-  "version": "0.37.0",
+  "version": "0.38.0",
   "description": "Shared engine of the Pip games",
   "type": "module",
   "license": "MIT",
@@ -62,6 +62,7 @@
     "clarity": "node tools/clarity/run.mjs",
     "compare:sound": "node tools/compare/sound.mjs",
     "compare:screens": "node tools/compare/screens.mjs",
+    "compare:cards": "node tools/compare/cards.mjs",
     "map": "node tools/map/run.mjs",
     "roll-out": "node tools/roll-out.mjs",
     "hooks": "git config core.hooksPath .githooks",
