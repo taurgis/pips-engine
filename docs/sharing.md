@@ -23,7 +23,7 @@ in another Pip game: **about 67,700 of 409,000 lines**. Of what stands in six ga
 | `src/ui/home` | 2,400 of 6,900 | H1; the map is in 0.21.0 |
 | `src/ui/play` | 2,400 of 20,200 | H2 |
 | `public`, `index.html`, `tools/brand`, sound pages in `tools/` | about 3,500 | W1 |
-| `src/render/stage` | 750 of 7,100 | G1 |
+| `src/render/stage` | 750 of 7,100 | stays (G1 lapsed) |
 | `src/input` | 360 of 2,300 | H2 |
 | `src/render/scene`, `places`, `figures` | 500 of 36,000 | stays |
 | `src/core`, `src/levels`, `tools/levels` | 650 of 27,000 | stays |
@@ -69,7 +69,7 @@ About 4,600 of the test lines test only code that is in the engine already.
 | 4 | **D3** state, two tabs, journey, menus | one | D2 live in all five |
 | 5 | **H1** start screen and style sheets | one | T1, and the shared update bar. May go before round 2 |
 | 6 | **H2** the screen of a level, the keyboard's ring | one | H1 |
-| 7 | **G1** the picture of the start screen | one | H1 |
+| 7 | **G1** the picture of the start screen: lapsed | none | |
 | own | **B3a** a list with pictures of what lives in the backgrounds, for the owner to choose from; then **B3b** | none for B3a | now |
 | own | **FO1** Pocket Forts takes the loose parts that are the same | one | now |
 | Sunfair | rounds 1 to 6, as **SF6**, **SF5**, **SF7** to **SF10**, in that order (section 6) | pushes to `develop` | each round once it is live in the five puzzle games |
@@ -236,6 +236,8 @@ everywhere, the arrow of Wind-Ups everywhere, one `ui/base/more-below.js`. Pictu
 - `look/print.js`: what stands still is drawn once and copied. Penguins' `backdrop.js` and Starfish's `print.js` are two versions of one idea. They differ in whether the depth of the copy counts, which only pictures can tell; keep it as the argument `inFront` if it matters. Fireflies' has a veil behind the name and stays; so does what Wind-Ups does with its shelf if it does not fit.
 - `look/figure-stage.js`: `createFigureStage(canvas, { tone, pictures, room })`: the renderer, how sharp, a lost context, calm, quality, `rest` and `dispose`, for one or two pictures made at the first visit. From Starfish; Penguins, Burrow and Fireflies are alike for 61 to 76%.
 - `creatures/hand-shape.js`, the same in three games, 24 lines.
+
+**Lapsed on 2026-12-29, not built.** Its gain is the smallest of this plan and it needs a pass over all five games with a before-and-after proof, and H2 added nothing to the case for it. Take it up when a game needs work on this part anyway.
 
 The smallest gain of all: about 150 lines a game. Do it last, or leave it out when the arguments grow. **Proof:** `npm run compare` for the start screen in three qualities and in every place, and the memory after ten times to a level and back is not higher than before.
 
