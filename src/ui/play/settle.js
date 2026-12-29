@@ -27,6 +27,8 @@ export function createSettle(page, now = () => performance.now()) {
   const since = new WeakMap();
   /** The buttons that still wait. @type {WeakSet<Element>} */
   const held = new WeakSet();
+  /** Those whose `aria-disabled` was set here. @type {WeakSet<Element>} */
+  const marked = new WeakSet();
   // On the way down, so that the answer is there before the click.
   page?.addEventListener?.('pointerdown', (event) => {
     const at = Math.min(event?.timeStamp || Infinity, now());
@@ -40,6 +42,8 @@ export function createSettle(page, now = () => performance.now()) {
 
   /**
    * These buttons have just appeared. One that the game itself has switched off is left as it is.
+   * One that the game has switched on, with `aria-disabled="false"`, waits without that attribute:
+   * it stays the game's to write.
    *
    * @param {Iterable<Element>} buttons
    * @param {{ card?: boolean }} [options] `card`: it came by itself, so it also waits for a pause
@@ -48,11 +52,14 @@ export function createSettle(page, now = () => performance.now()) {
     const waiting = [...buttons].filter((button) => button.getAttribute('data-key') !== 'home'
       && (held.has(button) || button.getAttribute('aria-disabled') !== 'true'));
     const came = now();
-    // `aria-disabled` and not `disabled`: the button keeps the focus and its look.
     for (const button of waiting) {
       held.add(button);
       since.set(button, came);
-      button.setAttribute('aria-disabled', 'true');
+      // `aria-disabled` and not `disabled`: the button keeps the focus and its look.
+      if (button.getAttribute('aria-disabled') !== 'false') {
+        marked.add(button);
+        button.setAttribute('aria-disabled', 'true');
+      }
       // For the sound of a button (`app/button-sound.js`): a tap that does not count is silent.
       button.setAttribute('data-settling', '');
     }
@@ -64,7 +71,7 @@ export function createSettle(page, now = () => performance.now()) {
       }
       for (const button of waiting) {
         held.delete(button);
-        button.removeAttribute('aria-disabled');
+        if (marked.delete(button)) button.removeAttribute('aria-disabled');
         button.removeAttribute('data-settling');
       }
     };

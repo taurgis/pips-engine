@@ -157,3 +157,15 @@ test('Home answers at once, and a button the game has switched off stays the gam
   to(SETTLE_MS + 10);
   assert.equal(made[1].getAttribute('aria-disabled'), 'true');
 });
+
+test('a button the game has switched on waits too, and its aria-disabled stays the game\'s', (t) => {
+  const { to, tap, made, wait } = buttons(t, ['go']);
+  made[0].setAttribute('aria-disabled', 'false');
+  wait();
+  assert.equal(made[0].getAttribute('aria-disabled'), 'false');
+  assert.equal(tap(100), false);
+  made[0].setAttribute('aria-disabled', 'true');
+  to(SETTLE_MS + 10);
+  assert.equal(made[0].getAttribute('aria-disabled'), 'true');
+  assert.equal(made[0].attributes.has('data-settling'), false);
+});
