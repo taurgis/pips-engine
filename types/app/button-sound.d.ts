@@ -10,8 +10,9 @@
  * @param {() => void} onPress
  * @param {Object} options
  * @param {Iterable<string>} options.own `data-key`s of the buttons this leaves alone
- * @param {boolean} [options.settles] the game's buttons wait a moment when they
- *   have just appeared (`aria-disabled`): a finger does not count on them yet
+ * @param {boolean} [options.settles] the game has a wait of its own for buttons
+ *   that have just appeared (`aria-disabled`): a finger does not count on them
+ *   yet. The wait of `ui/play/settle.js` is known without this.
  */
 export function watchButtons(page: Pick<Document, "addEventListener">, onPress: () => void, { own, settles }: {
     own: Iterable<string>;

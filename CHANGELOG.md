@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.39.0
+
+No look changes. A button that has only just appeared can wait in every game as it did in Penguins (H2 of [`docs/sharing.md`](docs/sharing.md), [`docs/progress/H2.md`](docs/progress/H2.md)). A game that takes this version and changes nothing stays as it is.
+
+- `ui/play/settle.js`: `wait(buttons, { card })` and `guard(node)`. A finger counts on a new button after 0.6 seconds, on a card only after a pause in the tapping as well, at the latest after 2 seconds. Home and keys answer at once. A button the game has switched off itself is left alone. `come` and `takes` stay for a game that has not moved yet.
+- `app/button-sound.js`: a tap on a button that waits this way is silent.
+
 ## 0.38.0, looks
 
 Chosen by the owner from pictures of all six games. In every game the settings now do the same two things, which some games did not:

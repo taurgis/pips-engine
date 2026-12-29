@@ -57,3 +57,14 @@ test('where buttons do not wait, a tap on one marked as not ready still sounds',
   assert.equal(tap({ key: 'shake', settling: true }), 1);
   assert.equal(tap({ key: 'undo' }), 1, 'only what the game names is left out');
 });
+
+test("a button that waits on `ui/play/settle.js` is quiet under a finger, whatever the game says", () => {
+  let listener = null;
+  let pressed = 0;
+  watchButtons({ addEventListener: (_, fn) => { listener = fn; } }, () => { pressed += 1; }, { own: [] });
+  const button = { disabled: false, getAttribute: () => null, hasAttribute: (name) => name === 'data-settling', closest: (selector) => (selector === '.btn' ? button : null) };
+  listener({ target: button, detail: 1 });
+  assert.equal(pressed, 0);
+  listener({ target: button, detail: 0 });
+  assert.equal(pressed, 1, 'a key');
+});
