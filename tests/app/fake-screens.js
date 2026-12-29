@@ -52,7 +52,7 @@ export function fakeScreens(save = {}, deps = {}) {
       resetProgress: (now) => ({ ...now, solved: [] }),
       storageWorks: () => true,
     },
-    crashAvailable: true,
+    crashAvailable: () => true,
     onForget: () => seen.order.push('forget'),
     onForgotten: () => seen.order.push('forgotten'),
     ...deps,

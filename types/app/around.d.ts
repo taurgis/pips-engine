@@ -13,7 +13,7 @@
  * @param {{ more(save: any): any }} deps.limits the play limits, for more time today
  * @param {{ exportSave: any, importSave(text: string): { status: string, save?: any }, resetProgress(save: any): any,
  *   storageWorks: any }} deps.store what the game's `platform/store.js` gives
- * @param {boolean} deps.crashAvailable
+ * @param {() => boolean} deps.crashAvailable whether this build can report crashes
  * @param {() => string} [deps.privacyPage]
  * @param {() => void} [deps.onSoundOn] answers the sound being switched on
  * @param {() => void} [deps.onForget] before progress is reset or restored
@@ -62,7 +62,7 @@ export function createAround({ back, reader, install, state, playing, sfx, creat
         resetProgress(save: any): any;
         storageWorks: any;
     };
-    crashAvailable: boolean;
+    crashAvailable: () => boolean;
     privacyPage?: () => string;
     onSoundOn?: () => void;
     onForget?: () => void;

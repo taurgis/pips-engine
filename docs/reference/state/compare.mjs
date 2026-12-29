@@ -55,7 +55,8 @@ if (oldJourney?.isOpen) {
     }
     const level = 1 + whole(200);
     for (const name of ['partOf', 'placeOf']) differ(`${name}(${level})`, oldJourney[name]?.(level), newJourney[name]?.(level));
-    differ(`levelAt of row ${row}`, oldJourney.levelAt(1 + whole(20), 1 + whole(10)), newJourney.levelAt(1 + whole(20), 1 + whole(10)));
+    const [part, n] = [1 + whole(20), 1 + whole(10)];
+    differ(`levelAt(${part}, ${n})`, oldJourney.levelAt(part, n), newJourney.levelAt(part, n));
   }
 }
 
