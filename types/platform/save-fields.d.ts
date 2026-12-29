@@ -1,15 +1,14 @@
 /**
  * @template {Record<string, number>} V
- * @template {string} Q
- * @param {{ volumes: V, locales: readonly string[], qualities: readonly Q[], limits: readonly number[],
+ * @param {{ volumes: V, locales: readonly string[], qualities: readonly string[], limits: readonly number[],
  *   breaks: readonly number[], feats: readonly string[], highestLevel?: number }} known `volumes`: the
  *   sliders with where they start. `highestLevel` is far above the number of levels, so that a newer
  *   save is not cut short
  */
-export function createFields<V extends Record<string, number>, Q extends string>({ volumes, locales, qualities, limits, breaks, feats, highestLevel }: {
+export function createFields<V extends Record<string, number>>({ volumes, locales, qualities, limits, breaks, feats, highestLevel }: {
     volumes: V;
     locales: readonly string[];
-    qualities: readonly Q[];
+    qualities: readonly string[];
     limits: readonly number[];
     breaks: readonly number[];
     feats: readonly string[];
@@ -38,7 +37,7 @@ export function createFields<V extends Record<string, number>, Q extends string>
         mix: { [name in keyof V]: number; };
         locale: string;
         localeChosen: boolean;
-        quality: "auto" | Q;
+        quality: any;
         calm: boolean;
         extraClear: boolean;
         readAloud: boolean;

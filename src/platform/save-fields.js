@@ -15,8 +15,7 @@ const HIGHEST_HELP = 9;
 
 /**
  * @template {Record<string, number>} V
- * @template {string} Q
- * @param {{ volumes: V, locales: readonly string[], qualities: readonly Q[], limits: readonly number[],
+ * @param {{ volumes: V, locales: readonly string[], qualities: readonly string[], limits: readonly number[],
  *   breaks: readonly number[], feats: readonly string[], highestLevel?: number }} known `volumes`: the
  *   sliders with where they start. `highestLevel` is far above the number of levels, so that a newer
  *   save is not cut short
@@ -86,7 +85,8 @@ export function createFields({ volumes, locales, qualities, limits, breaks, feat
         mix: mix(raw.mix),
         locale: chosen ? /** @type {string} */ (raw.locale) : 'en',
         localeChosen: chosen,
-        quality: qualities.includes(raw.quality) ? /** @type {Q} */ (raw.quality) : /** @type {const} */ ('auto'),
+        // `any`: a game's own list of names is narrower than what the types can tell from it.
+        quality: /** @type {any} */ (qualities.includes(raw.quality) ? raw.quality : 'auto'),
         calm: raw.calm === true,
         extraClear: raw.extraClear === true,
         readAloud: raw.readAloud !== false,
