@@ -9,9 +9,13 @@ No look changes. A button that has only just appeared can wait in every game as 
 - `ui/play/settle.js`: `wait(buttons, { card })` and `guard(node)`. A finger counts on a new button after 0.6 seconds, on a card only after a pause in the tapping as well, at the latest after 2 seconds. Home and keys answer at once. A button the game has switched off itself is left alone, and one it writes `aria-disabled` on waits without it. `come` and `takes` stay for a game that has not moved yet.
 - `app/button-sound.js`: a tap on a button that waits this way is silent.
 
+## 0.38.1
+
+The sign that there is more below takes no room in the card. In 0.38.0 a dialog that was still being filled got the sign and then kept it, over a card that fits: games take this version, not that one.
+
 ## 0.38.0, looks
 
-Chosen by the owner from pictures of all six games. In every game the settings now do the same two things, which some games did not:
+Commit `80d3ad8`. Chosen by the owner from pictures of all six games. In every game the settings now do the same two things, which some games did not:
 
 - The title, Back and the close button stay in sight while the page below scrolls (`ui/settings/settings.css`); so do the parts of the grown-ups corner beside it on a wide screen.
 - One sign that there is more below, an arrow over a fading last row: `ui/base/more-below.js` and `more-below.css`, on in the settings of every game without its asking. A game that had a sign of its own, or rules of its own for `.settings-head`, `.settings-back` or the close button of the settings, drops them.
