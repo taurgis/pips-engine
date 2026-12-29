@@ -1,0 +1,18 @@
+/* The top row of the start screen: the language at its start, sound and settings at its end. */
+.home-icon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.home-icon--play { fill: currentColor; }
+
+/* The language at the start of the top row, sound and settings at its end. */
+.home-top { justify-content: space-between; align-items: center; width: 100%; }
+.home-tools { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
+/* The question takes the room that is left, on two lines if it has to. */
+.home-top .home-sound.is-asking { flex: 0 1 auto; min-width: 0; padding-top: 2px; padding-bottom: 2px; line-height: 1.15; }
+.home-sound.is-asking .home-icon { animation: home-wiggle 1.8s ease-in-out infinite; }

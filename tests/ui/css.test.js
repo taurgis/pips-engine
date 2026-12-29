@@ -20,3 +20,7 @@ test('no shared style sheet makes a button smaller than 44 px', () => {
       .map(([found]) => `${file}: ${selector.trim()} ${found}`)));
   assert.deepEqual(small, []);
 });
+
+test('Korean words stay whole where a component lets a word break', () => {
+  assert.match(readFileSync(join(root, 'src/ui/base/variables.css'), 'utf8'), /^:root:lang\(ko\) \* \{ word-break: keep-all !important;/m);
+});

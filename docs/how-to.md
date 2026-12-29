@@ -299,6 +299,25 @@ Steps 1 to 4 of "A game takes the engine", and then the files of `src/i18n/`, `s
 5. The tests of the game's screens stay: they see the game's own words and hooks. Tests that only saw the copies leave the game.
 6. `npm run compare:screens -- <main> <branch> <game>`: 0 screens differ.
 
+## A game takes the start screen
+Steps 1 to 4 of "A game takes the engine", and after "A game takes the shared screens". The engine's modules import no style sheet: the game's files do.
+
+1. **Words.** `ui/home/messages.js` of the game is `mergeMessages(shared, own)` with `shared` from `pips-engine/ui/home/messages.js` and only its own words (`name`, the places, the third screen). The engine has `play`, `level`, `map`, `back`, `soundOn`, `askSound`, `language`, `settings`, `readAloud`, `levels` and `levelDone`; a game with its own placeholder (Wind-Ups' `{n}`) says those again.
+2. **The canvas.** `ui/home/stage.js` of the game goes, and with it `src/shared/pace.js` where nothing else takes it. `createStageHost(createView, onSettled)` from `ui/home/stage.js` of the engine has `mount(parent, setup, { quality, room, name, placed })`, `leave`, `rest`, `release`, `none`, `at`, `act` and `stop`. The view of the game has `act` (not `dance`) and `at` (not `pick`). `{ flat: true }` is for a game with drawings of its own where the canvas cannot draw.
+3. **The parts** of the start screen, from `ui/home/parts.js`: `playButton`, `playLine`, `placeButton`, `languageButton`, `soundButton`, `settingsButton`, `topRow`, `titleOf`. What is left in the game's `start.js` is its own: the light, the third button, what a tap on Pip does.
+4. **The screens**, where a game has a start screen, a map and a third screen: `createHome(root, callbacks, { start, map, more: { name, create }, backSound })` from `ui/home/index.js`. `start` gets `{ callbacks, go, stage, from, hasMore }` and each screen is `{ node, draw(), back?(), close?() }`. `backSound: false` for a game whose Back does not click. The game keeps its `createHome` with the same name, which imports its style sheets and registers its words.
+5. **Style sheets.** The game's file imports the engine's first and keeps only what differs, at the top of the file:
+
+   | The game's file | imports |
+   | --- | --- |
+   | `ui/base/variables.css` | `pips-engine/ui/base/variables.css` |
+   | `ui/base/base.css` | `pips-engine/ui/base/base.css` |
+   | `ui/settings/settings.css`, `corner.css` | the engine's of the same name; `volume.css` where the game has one |
+   | `ui/home/home.css` | `pips-engine/ui/home/home.css`, or `top.css` for a game with another start screen |
+
+   A test of the game that reads a style sheet for a rule that has moved reads the engine's, and checks the `@import`. A rule that stays in the game comes after the engine's, so it wins a tie. A rule moves into the engine only when every line about that selector and property is the same in every game that takes it, also inside `@media`, and no rule that stays would change places with it.
+6. `npm run compare:screens -- <main> <branch> <game>`: 0 screens differ.
+
 ## A game takes the update bar
 The bar that says a new version waits floats over the screen, so nothing moves when it comes. On a wide screen it stands at the bottom; on a phone, an upright tablet and a low screen, where the last buttons stand there, under the top row of the start screen. It has its own words, in 16 languages.
 

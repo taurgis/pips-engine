@@ -2,9 +2,17 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.36.0
+
+No look changes: nothing a game has is different. The start screen and the style sheets of the games can be shared (H1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the start screen", [`docs/progress/H1.md`](docs/progress/H1.md)). A game that takes this version and changes nothing stays as it is.
+
+- `ui/home/`: the one canvas of the screens before a level (`stage.js`), the parts of a start screen (`parts.js`), the screens and the way back (`index.js`) and the words that are the same.
+- `ui/base/variables.css`, `ui/base/base.css`, `ui/settings/settings.css`, `ui/settings/corner.css`, `ui/home/top.css`, `ui/home/home.css`: what is the same in the games' style sheets.
+- `compare:screens` also takes a phone-sized low window, the start screen on the way and the screen beside the map.
+
 ## 0.35.0
 
-No look changes: nothing a game has is different. What lies around the save can be shared (D3 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the state and the menus", [`docs/progress/D3.md`](docs/progress/D3.md)). A game that takes this version and changes nothing stays as it is.
+Commit `d88bde9`. No look changes: nothing a game has is different. What lies around the save can be shared (D3 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the state and the menus", [`docs/progress/D3.md`](docs/progress/D3.md)). A game that takes this version and changes nothing stays as it is.
 
 - `app/state.js`, `app/merge.js`, `app/levels.js`: the save as it is now, two tabs on one save, and a level that is solved or half played.
 - `shared/journey.js`: parts of ten and which levels are open, with the two rules the games have.
