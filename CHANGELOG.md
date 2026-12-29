@@ -2,9 +2,16 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.37.0, looks
+
+Chosen by the owner from pictures of all six games. In every game the settings now do the same two things, which some games did not:
+
+- The title, Back and the close button stay in sight while the page below scrolls (`ui/settings/settings.css`); so do the parts of the grown-ups corner beside it on a wide screen.
+- One sign that there is more below, an arrow over a fading last row: `ui/base/more-below.js` and `more-below.css`, on in the settings of every game without its asking. A game that had a sign of its own, or rules of its own for `.settings-head`, `.settings-back` or the close button of the settings, drops them.
+
 ## 0.36.0
 
-No look changes: nothing a game has is different. The start screen and the style sheets of the games can be shared (H1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the start screen", [`docs/progress/H1.md`](docs/progress/H1.md)). A game that takes this version and changes nothing stays as it is.
+Commit `af39d03`. No look changes: nothing a game has is different. The start screen and the style sheets of the games can be shared (H1 of [`docs/sharing.md`](docs/sharing.md), [`docs/how-to.md`](docs/how-to.md), "A game takes the start screen", [`docs/progress/H1.md`](docs/progress/H1.md)). A game that takes this version and changes nothing stays as it is.
 
 - `ui/home/`: the one canvas of the screens before a level (`stage.js`), the parts of a start screen (`parts.js`), the screens and the way back (`index.js`) and the words that are the same.
 - `ui/base/variables.css`, `ui/base/base.css`, `ui/settings/settings.css`, `ui/settings/corner.css`, `ui/home/top.css`, `ui/home/home.css`: what is the same in the games' style sheets.

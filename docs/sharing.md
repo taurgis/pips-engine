@@ -215,6 +215,7 @@ give no difference. Fireflies and Sunfair also take `volume.css` of the engine: 
 
 **H1b, a look, for the owner, afterwards:** the games differ in small ways nobody chose. In Starfish and Fireflies the title and Back of the settings stay in sight while the page scrolls, elsewhere not. "There is more below" is an arrow in Wind-Ups, a shadow in Starfish, another one in Burrow, and nothing in the rest (`settings/more.js`, `base/more-below.js`). Proposal: the title stays
 everywhere, the arrow of Wind-Ups everywhere, one `ui/base/more-below.js`. Pictures of all five beside each other first.
+**Chosen by the owner from pictures of all six, and built in 0.37.0:** both, as proposed. The arrow and `ui/base/more-below.js` are the engine's; Burrow uses them for all its dialogs.
 
 ### H2, the screen of a level
 
