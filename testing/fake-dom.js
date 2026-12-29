@@ -56,16 +56,15 @@ class Node {
   contains(node) { return node === this || [...this.walk()].includes(node); }
   get isConnected() { return Boolean(globalThis.document?.body.contains(this)); }
   /** `.class`, `[name="value"]` and a tag name only. */
-  querySelectorAll(selector) {
+  matches(selector) {
     const byName = /^\[([\w-]+)="(.*)"\]$/.exec(selector);
-    const matches = (node) => {
-      if (byName) return node.getAttribute(byName[1]) === byName[2];
-      if (selector.startsWith('.')) return node.className.split(' ').includes(selector.slice(1));
-      return node.tagName === selector.toUpperCase();
-    };
-    return [...this.walk()].filter(matches);
+    if (byName) return this.getAttribute(byName[1]) === byName[2];
+    if (selector.startsWith('.')) return this.className.split(' ').includes(selector.slice(1));
+    return this.tagName === selector.toUpperCase();
   }
+  querySelectorAll(selector) { return [...this.walk()].filter((node) => node.matches(selector)); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+  closest(selector) { return this.matches(selector) ? this : this.parent?.closest(selector) ?? null; }
   focus() { globalThis.document.activeElement = this; }
   set innerHTML(_html) { /* the close button and its drawing are not needed here */ }
 }
