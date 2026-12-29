@@ -54,6 +54,6 @@
 }
 
 @media (min-width: 900px) and (min-height: 501px) {
-  .settings-tabs { position: sticky; }
+  .settings-tabs { position: sticky; top: 60px; }
   .settings-tab { min-height: var(--button); font-size: 17px; }
 }

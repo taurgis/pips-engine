@@ -14,6 +14,7 @@ import { el } from '../base/dom.js';
 import { openGate } from '../base/gate.js';
 import { icon } from '../base/icons.js';
 import { openLayer } from '../base/layer.js';
+import { watchMore } from '../base/more-below.js';
 import { childView } from './child.js';
 import { grownupsView, PARTS } from './grownups.js';
 import { languageView } from './language.js';
@@ -228,6 +229,7 @@ export function createSettings(_root, callbacks, look = {}) {
 
   function openShell() {
     let unwatch = () => {};
+    let unmore = () => {};
     dialog = openDialog({
       label: t('settings.title'),
       closeLabel: t('base.close'),
@@ -235,6 +237,7 @@ export function createSettings(_root, callbacks, look = {}) {
       cardClass: 'settings-card',
       onClose: () => {
         unwatch();
+        unmore();
         if (stepping) return;
         dialog = null;
         finish();
@@ -243,6 +246,7 @@ export function createSettings(_root, callbacks, look = {}) {
     body = el('div', { class: 'settings' });
     dialog.card.append(body);
     render();
+    unmore = watchMore(dialog.card, body);
     if (look.opened) unwatch = look.opened(dialog.card, body);
   }
 
