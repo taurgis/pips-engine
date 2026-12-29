@@ -36,7 +36,7 @@
 - `npm run hooks`: turns on the pre-commit checks. It is not called `prepare`, on purpose: see below.
 - `npm run compare -- <old checkout> <new checkout> <game> [folder]`: Pip and the game's levels, before and after, to the last pixel (below). Both checkouts need `npm ci` first.
 - `npm run compare:sound -- <old checkout> <new checkout>`: what a child hears, before and after (below).
-- `npm run compare:screens -- <old checkout> <new checkout> <game> [folder]`: the game's screens, before and after, in eight languages at 375x667 and 1024x768.
+- `npm run compare:screens -- <old checkout> <new checkout> <game> [folder]`: the game's screens, before and after, in eight languages at 375x667 and 1024x768. A park has `screens` with `park`, its save key and `hide` in `tools/games.json`; its saves are made in `tools/compare/park-save.mjs`.
 - `npm run clarity -- <old checkout> <new checkout> <game> [folder]`: whether a game's boards still stand out as well as before (below).
 - `npm run try -- all`: the engine as it is here, in every game of `tools/games.json` that takes it: a fresh clone, the game's `verify` and its pictures before and after. For a game on a branch of its own: `npm run try -- ../checkout:pips-fireflies` (what is committed there).
 
@@ -184,7 +184,7 @@ Steps 1 to 3 of "A game takes the engine". `node --test` does not look in `node_
 | `tests/tooling/` `imports`, `modules`, `file-size`, `old-names`, `button-size` | `importRules`, `moduleRules`, `fileSizeRules`, `oldNameRules`, `buttonSizeRules` of `testing/code-rules.js`, with the game's table and exceptions |
 | `tests/tooling/` `translation`, `unsupported`, `privacy-page` | `translationRules` and `unsupportedRules` of `testing/page-rules.js`, `privacyRules` of `testing/privacy-rules.js` |
 | `tests/e2e/game.mjs`, `gate.mjs`, `fingers.mjs` | `serveGame`, `answerGate` and the fingers of `testing/browser/`; how a level is played stays |
-| `tests/e2e/` `update`, `turn`, `refused`, `worker`, `programs`, `privacy` | `updateTests`, `turnTests`, `refusedTests`, `workerTests`, `programsTests`, `privacyTests` of `testing/browser/` |
+| `tests/e2e/` `update`, `turn`, `refused`, `worker`, `programs`, `privacy` | `updateTests`, `turnTests`, `refusedTests`, `workerTests`, `programsTests`, `privacyTests` of `testing/browser/`; `turnTests` with `ownSize: false` for a canvas that is always the whole window |
 
 A rule of the game's own stays a test of the game, beside the call. What the engine tests itself leaves the game: the settings and their sum, the parental gate, taps, Pip's voice and face, the cards, and `warm`, `geo`, `quality`, `play-time` and `sideways`. The game keeps one small test that the settings open with its own callbacks, and one that the cards have its own words.
 
@@ -197,7 +197,7 @@ Then: **no check is weaker.** Count the tests before and after and account for e
 | the manifest and `workbox` in `vite.config.js` | `manifest({ ... })` and `offline({ ... })` of `pips-engine/page/install.mjs`; the call of `VitePWA` stays |
 | `tools/brand/make-images.mjs` | `makeImages({ root, iconSvg, LAUNCH, withDrawings, takeScreenshots })` of `pips-engine/brand/make-images.mjs` |
 | `tools/brand/screenshots.mjs` | keeps its list of pictures; `withGame`, `picture`, `strip` and `writePicture` of `pips-engine/brand/pictures.mjs` take them |
-| `tools/sound-levels.mjs` | the targets, and `soundLevels({ ... })` of `pips-engine/sound/levels.mjs` |
+| `tools/sound-levels.mjs` | the targets, and `soundLevels({ ... })` of `pips-engine/sound/levels.mjs`; what only this game measures goes in `more` (with `extra` for the page's side) |
 | `tools/sounds.html` | the game's scenes, moments and colours, and `soundBoard({ ... })` of `pips-engine/sound/board.js` |
 
 `words` are what a game says differently in the script for old browsers, `warns` the name in its console warning when that is not the game's own.

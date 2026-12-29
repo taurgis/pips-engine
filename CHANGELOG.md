@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.33.0
+
+No look changes, and nothing in `src/`. What Sunfair needs to take the test kit, the page and the pictures (SF6 of [`docs/sharing.md`](docs/sharing.md)); a game that changes nothing stays as it is.
+
+- `testing/browser/turn.mjs`: `ownSize: false` for a game whose canvas is always the whole window, so there is no test of a canvas that gets a new size without a word from the window.
+- `testing/sound/express.js`: `always`, sounds that must be among those played often.
+- `tools/sound/levels.mjs`: `more` also gets `levels`, what each effect and line measured.
+- `compare:screens`: a game that is a park (`screens.park` in `tools/games.json`, with its save key) is compared on its start screen with the question about sound, with no park and with one, its settings and every page behind them, and the cards. `screens.hide` names what never stands still. The browser draws without partial redraws, so that two runs of the same build give the same screens.
+
 ## 0.32.0
 
 No look changes: nothing a game has is different. New in `world/life/` (B3b, part 3, [`docs/progress/B3b.md`](docs/progress/B3b.md)): the turtle and the jellyfish with their rig, as Starfish has them, the humpback's shape, as Penguins has it, `swimmer()` for one that passes and `whale()` for a whale that swims by far off. No game takes them yet.

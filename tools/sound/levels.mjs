@@ -26,7 +26,9 @@ export const effectForms = (sounds) => Object.entries(sounds).flatMap(([name, so
  * @param {number} [game.spread] how much an effect may differ from place to place; 0: not looked at
  * @param {(name: string, phone: number, target: number, options: object) => boolean} [game.onPhone]
  *   whether a sound gets through a small speaker; by default an effect may lose 7 there
- * @param {(tools: object) => Promise<void>} [game.more] what only this game measures
+ * @param {(tools: object) => Promise<void>} [game.more] what only this game measures; it gets `take`, `row`,
+ *   `verdict`, `seeds` and `levels`: what was found for each effect and line (`name`, `target`, `level`,
+ *   `phone`, `options`)
  * @returns {Promise<number>} how many targets were missed
  */
 export async function soundLevels({
@@ -51,6 +53,7 @@ export async function soundLevels({
     }
 
     const sounds = [...effects, ...lines.map(({ name, target, ...pip }) => ({ name, target, options: { pip } }))];
+    const found = [];
     console.log('');
     row('sound', 'punch', 'target', '', 'small');
     for (const { name, target, options } of sounds) {
@@ -64,6 +67,7 @@ export async function soundLevels({
       const level = mean(punches);
       const phone = mean(small);
       row(name, level.toFixed(1), target, verdict(Math.abs(level - target) <= tolerance && onPhone(name, phone, target, options)), phone.toFixed(1));
+      found.push({ name, target, level, phone, options });
     }
 
     if (spread) {
@@ -80,7 +84,7 @@ export async function soundLevels({
         row(name, low.toFixed(1), high.toFixed(1), verdict(high - low <= spread));
       }
     }
-    await more?.({ take: open.take, row, verdict, seeds: SEEDS });
+    await more?.({ take: open.take, row, verdict, seeds: SEEDS, levels: found });
   } finally {
     await open.close();
   }

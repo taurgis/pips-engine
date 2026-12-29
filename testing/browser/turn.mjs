@@ -14,9 +14,10 @@ async function playALevel(page) {
  * `turnTests(game, options)` makes the tests of a window that is turned or changes size.
  *
  * `game`: from `serveGame`. `open`: from the start screen to where something is drawn and there is a
- * button to see. `home`: that button. `canvas`: the id of the canvas that draws there.
+ * button to see. `home`: that button. `canvas`: the id of the canvas that draws there. `ownSize: false`:
+ * the canvas is always the whole window, so it cannot get a new size that the window knows nothing of.
  */
-export function turnTests(game, { open = playALevel, home = key('home'), canvas = 'scene' } = {}) {
+export function turnTests(game, { open = playALevel, home = key('home'), canvas = 'scene', ownSize = true } = {}) {
   /** Whether the canvas has the shape of the place it has on the page. */
   const unstretched = (page) => page.evaluate((id) => {
     const drawn = document.getElementById(id);
@@ -54,7 +55,7 @@ export function turnTests(game, { open = playALevel, home = key('home'), canvas 
     await context.close();
   });
 
-  test('a canvas that gets a new size without a word from the window is drawn anew', { timeout: 300_000 }, async () => {
+  if (ownSize) test('a canvas that gets a new size without a word from the window is drawn anew', { timeout: 300_000 }, async () => {
     const { context, page, problems } = await game.open(PORTRAIT);
     await open(page);
     await page.evaluate((id) => { document.getElementById(id).style.width = '60%'; }, canvas);

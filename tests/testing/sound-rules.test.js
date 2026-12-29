@@ -29,5 +29,5 @@ turnRules({
   createAudio, effectPlan: createEffects(SOUNDS).effectPlan, themes: THEMES, effects: ['win'], after: 'win', quiet: ['tap'],
   lines: { short: 'Daar ligt iets voor.', long: 'Hallo daar, kijk eens goed wie er eerst mag!', read: 'Tik op een speeltje.' },
 });
-expressRules({ themes: THEMES });
+expressRules({ themes: THEMES, always: ['kalimba', 'pizz'] });
 stayingAliveRules({ createAudio, sounds: ['tap', 'knock', 'wave', 'win'], one: 'win', line: 'Kijk goed wie eerst gaat.' });
