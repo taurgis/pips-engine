@@ -24,6 +24,7 @@
 | What a game's `main.js` wires up: the frame loop, play time, a lost context, the button sound, the saved choices | `src/app/` | `tests/app/`; the game's browser tests |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
+| The quick check before a commit: which tests belong to a change | `tools/check/quick.mjs`, `testing/part.mjs` | `tests/tooling/quick.test.js`; `npm run quick` in a game |
 | The test kit of a game: helpers, fakes, rules and browser tests | `testing/` | `tests/testing/`; `npm run verify` and `npm run e2e` in a game |
 | A game's page and build: the script for old browsers, the manifest, the icons and pictures, how loud it sounds | `tools/page/`, `tools/brand/`, `tools/sound/` | `tests/testing/page.test.js`; compare `dist/` and the pictures in a game |
 | The workflow that the games run on GitHub | `.github/workflows/game.yml` | a pull request of a game |
@@ -148,6 +149,31 @@ Steps 1 to 3 of "A game takes the engine", and then these files of the game beco
 Then: **the check is as strict as before.** Give each one something it must refuse (a `structuredClone` in `src/`, a `localStorage` in `app/`, a wrong type in a file that names the contracts, a licence that is not on the list), see it fail, and take it out again. The bytes of `dist/privacy.html`, with and without a Sentry address, are the same as before.
 
 `.oxlintrc.json` itself stays in each game: a config that `extends` one in a package loses `env`, `ignorePatterns` and the set of plugins.
+
+## A game takes the quick check
+Steps 1 to 3 of "A game takes the engine". Its commit hook then runs lint, types, dead code and the tests that belong to the change, in place of all of them.
+
+**First look that GitHub runs everything** on every pull request and push: the job `checks` of the shared workflow runs `npm run verify`. A game without that keeps its hook.
+
+1. `tools/quick.mjs` calls `quickCli` of `pips-engine/check/quick.mjs`, and `package.json` gets `"quick": "node tools/quick.mjs"`:
+
+```js
+import { quickCli } from 'pips-engine/check/quick.mjs';
+
+quickCli({ root: new URL('../', import.meta.url), long: [] });
+```
+
+| Argument | Without it | What a game gives |
+| --- | --- | --- |
+| `base` | `origin/main` | the branch that work starts from, such as `origin/develop` |
+| `everything` | the contracts, `src/shared/`, the packages, `vite.config.js`, `tests/helpers/` | a change in one of these runs every test |
+| `always` | `tests/tooling/` | the tests that run every time |
+| `long` | none | `[test file, [starts of the paths it measures]]`, see below |
+
+2. `.githooks/pre-commit` ends with `exec npm run --silent quick`.
+3. **Long test files.** A file of more than about ten seconds goes in `long`. When nothing that it measures changed, it takes a part of its cases here: `casesOf(import.meta.url, LEVELS)` of `pips-engine/testing/part.mjs` gives every tenth, and `{ skip: partOnly(import.meta.url) && 'runs in npm run verify and on GitHub' }` leaves a test out. Name under "measures" the files the test is about, not all that it touches: a change elsewhere is still tried on the part, and GitHub tries the rest. A part must still hold every assertion: one that counts over all cases asks less of a part, or is left out.
+4. Which tests a change runs: those in the folder of the same name (`src/render/scene/x.js` has `tests/render/scene/`), or in the nearest one above that has tests, and every test that imports the file.
+5. **Proof:** an empty change of one file is through the hook in about a minute. A mistake put on purpose in `src/shared/` and one in a screen both stop the hook.
 
 ## A game takes the shared workflow
 The game's `.github/workflows/deploy.yml` keeps its name and its `on:` (which branch, which paths, a run by hand), and its jobs become one call, pinned to a commit of the engine:

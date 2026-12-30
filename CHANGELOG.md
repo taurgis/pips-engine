@@ -2,6 +2,14 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.40.0
+
+No look changes: nothing in `src/` is different. A game's commit hook can run what belongs to a change instead of all its tests ([`docs/how-to.md`](docs/how-to.md), "A game takes the quick check"). A game that takes this version and changes nothing stays as it is.
+
+- `tools/check/quick.mjs` (`quickCli`): lint, types and dead code, and the tests of what changed since the base branch: those of the folder and those that import a changed file.
+- `testing/part.mjs` (`partOnly`, `casesOf`): a long test file takes a part of its cases when nothing that it measures changed.
+- The test of dialogs on the back button (`ui/base/layer.js`) is here now; a game drops its copy.
+
 ## 0.39.1
 
 No look changes. A finger that came down on a button during its wait no longer presses it when a slow device hears of the tap after the wait is over (`ui/play/settle.js`). Games take this version, not 0.39.0.
