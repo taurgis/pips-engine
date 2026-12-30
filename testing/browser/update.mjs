@@ -184,4 +184,44 @@ export function updateTests({ folder, saveKey, save, kept, others, settings = nu
       await rm(next, { recursive: true, force: true });
     }
   });
+  takenOverTest(base);
+}
+
+/** An iPad stops the page before it can reload; it goes on when the app is taken up again, under the new worker. */
+function takenOverTest(base) {
+  test('a page that was stopped before it could reload is the new version when it is seen again', { timeout: 120_000 }, async () => {
+    const site = await serveFolder(base);
+    const next = await nextVersion();
+    const browser = await launch();
+    try {
+      const context = await browser.newContext({ viewport: PORTRAIT, hasTouch: true, locale: 'nl-NL' });
+      const page = await context.newPage();
+      const problems = [];
+      page.on('pageerror', (error) => problems.push(error.message));
+      await page.goto(site.url);
+      await page.waitForSelector(key('play'));
+      await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+      await page.reload();
+      await page.waitForSelector(key('play'));
+      site.folder = next;
+      await page.evaluate(() => navigator.serviceWorker.getRegistration().then((found) => found.update()));
+      await page.waitForSelector(key('update'));
+      // Hidden and seen again in one step, so that nothing of the change of worker comes in between.
+      await page.evaluate(() => {
+        for (const value of ['hidden', 'visible']) {
+          Object.defineProperty(document, 'hidden', { configurable: true, get: () => value === 'hidden' });
+          Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
+          document.dispatchEvent(new Event('visibilitychange'));
+        }
+      });
+      await page.waitForFunction(() => document.querySelector('meta[name="next-version"]'));
+      await page.waitForSelector(key('play'));
+      assert.deepEqual(problems, []);
+      await context.close();
+    } finally {
+      await browser.close();
+      await site.close();
+      await rm(next, { recursive: true, force: true });
+    }
+  });
 }

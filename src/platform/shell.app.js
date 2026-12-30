@@ -23,6 +23,6 @@ export const createInstall = (/** @type {any} */ _platform) => ({
 
 export const UPDATE_CHECK_MS = 30 * 60 * 1000;
 export const requestPersistentStorage = async (/** @type {any} */ _nav) => false;
-export const startUpdates = (/** @type {any} */ _options, /** @type {any} */ _platform) => ({ applyUpdate: () => {} });
+export const startUpdates = (/** @type {any} */ _options, /** @type {any} */ _platform) => ({ applyUpdate: () => {}, makeRoom: () => false });
 
 export const linksOut = false;

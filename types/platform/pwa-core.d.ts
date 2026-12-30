@@ -12,14 +12,17 @@ export function requestPersistentStorage(nav: any): Promise<boolean>;
  * @param {() => void} [options.onUpdateReady] a new version waits for a tap or a quiet moment
  * @param {() => boolean} [options.canApply] false while a level or a dialog is open
  * @param {Object} [platform] the browser, or stand-ins in a test
- * @returns {{ applyUpdate(): void }} `applyUpdate` is the Update button
+ * @returns {{ applyUpdate(): void, makeRoom(): boolean }} `applyUpdate` is the
+ *   Update button. `makeRoom` reloads when a new version has taken over from this
+ *   page, and says whether it does: then nothing more has to be opened
  */
 export function startUpdates({ registerSW, onUpdateReady, canApply }: {
     registerSW: (options: any) => ((reload?: boolean) => Promise<void>);
     onUpdateReady?: () => void;
     canApply?: () => boolean;
-}, { nav, doc, location, setIntervalFn, setTimeoutFn, }?: any): {
+}, { nav, doc, location, setIntervalFn, setTimeoutFn, now, }?: any): {
     applyUpdate(): void;
+    makeRoom(): boolean;
 };
 /** How often an open app looks for a new version. */
 export const UPDATE_CHECK_MS: number;

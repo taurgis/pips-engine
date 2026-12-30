@@ -2,6 +2,14 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.44.0
+
+No look changes. An update no longer leaves a page of before running with the files of the new version. An iPad may stop a hidden page between the change of worker and the reload; it then went on when the app was taken up again, and what the game fetches after its start was gone or unreadable. A game that takes this version and changes nothing has the repair.
+
+- `platform/pwa-core.js`: such a page reloads when it is seen again on the start screen, within 5 seconds. As before never over a level or a dialog (`canApply`), and not while somebody already looks at the start screen.
+- `startUpdates` also gives `makeRoom()`: it reloads when a new version has taken over from this page, and says whether it does. A game that fetches files after its start asks it before it opens a level ([`docs/how-to.md`](docs/how-to.md), "A game takes the parts round it").
+- `testing/browser/update.mjs`: `updateTests` plays it.
+
 ## 0.43.0
 
 No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.
