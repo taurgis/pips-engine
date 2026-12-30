@@ -4,6 +4,7 @@
  * screen: `menus.js` lays that on top, and a game with a screen of its own uses this alone.
  */
 
+import { fileDay } from '../platform/play-log.js';
 import { limitReached } from '../platform/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
 
@@ -19,7 +20,7 @@ import { openLayer } from '../ui/base/layer.js';
  * @param {(name: any, detail?: any) => void} deps.sfx
  * @param {(callbacks: any) => any} deps.createPrompts the cards
  * @param {(callbacks: any) => any} deps.createSettings the settings screen
- * @param {{ more(save: any): any }} deps.limits the play limits, for more time today
+ * @param {{ more(save: any): any, counts?: string }} deps.limits the play limits, for more time today
  * @param {{ exportSave: any, importSave(text: string): { status: string, save?: any }, resetProgress(save: any): any,
  *   storageWorks: any }} deps.store what the game's `platform/store.js` gives
  * @param {() => boolean} deps.crashAvailable whether this build can report crashes
@@ -61,7 +62,7 @@ export function createAround({
 
   /** More play time today, stored at once. */
   function giveExtraTime() {
-    state().keep({ playToday: limits.more(state().save) });
+    state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday: limits.more(state().save) });
     state().store();
   }
 

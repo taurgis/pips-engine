@@ -12,6 +12,7 @@
  *   switches?: (save: any, change: (patch: Object) => void) => import('./switches.js').Switch[],
  *   qualities?: readonly { id: string, text: string }[],
  *   breaks?: readonly number[],
+ *   counts?: string,
  *   overlayClass?: string,
  *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
  *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
@@ -40,6 +41,7 @@
  *   onInstallChange: (listener: () => void) => void,
  *   crashAvailable: () => boolean,
  *   privacyPage?: () => string,
+ *   progress?: () => import('./corner-progress.js').Progress,
  *   onExtraTime: () => void,
  *   onLayer: (kind: string, onBack: () => void) => () => void,
  *   onClose: () => void,
@@ -74,6 +76,7 @@ export type SettingsLook = {
         text: string;
     }[];
     breaks?: readonly number[];
+    counts?: string;
     overlayClass?: string;
     opened?: (card: HTMLElement, body: HTMLElement) => () => void;
     partShown?: (card: HTMLElement, body: HTMLElement) => void;
@@ -101,6 +104,7 @@ export type SettingsCallbacks = {
     onInstallChange: (listener: () => void) => void;
     crashAvailable: () => boolean;
     privacyPage?: () => string;
+    progress?: () => import("./corner-progress.js").Progress;
     onExtraTime: () => void;
     onLayer: (kind: string, onBack: () => void) => () => void;
     onClose: () => void;

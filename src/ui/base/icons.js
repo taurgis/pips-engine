@@ -31,6 +31,8 @@ const PATHS = {
   tick: 'M5 12.5l4.5 4.5L19 7.5',
   // The parts of the grown-ups corner, drawn as in Pip's Pocket Forts.
   clock: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',
+  progress: 'M4 20h16M7 20v-6M12 20V9M17 20V4',
+  pencil: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
   person: 'M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 9l7 1.5L19 9M12 10.5V15m0 0-3 6m3-6 3 6',
   info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v6M12 7.5v.01',

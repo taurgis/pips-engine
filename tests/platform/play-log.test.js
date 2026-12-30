@@ -1,0 +1,49 @@
+/** The days before today, for the grown-ups corner. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cleanLog, fileDay, LOG_DAYS, mergeLog, playedDays } from '../../src/platform/play-log.js';
+import { createPlayLimits, levelLimits } from '../../src/platform/play-limits.js';
+
+const at = (text) => new Date(`${text}T15:00:00`);
+const save = (playToday, playLog = {}) => ({ playToday: { bonus: 0, sinceBreak: 0, ...playToday }, playLog });
+
+test('a day goes into the log once, when a later day begins', () => {
+  const before = save({ day: '2026-12-29', seconds: 640, levels: 3 });
+  assert.deepEqual(fileDay(before, at('2026-12-29')), {}, 'the day is not over');
+  const now = at('2026-12-30');
+  const after = { ...before, ...fileDay(before, now), playToday: levelLimits.add(before, 1, now) };
+  assert.deepEqual(after.playLog, { '2026-12-29': [640, 3] });
+  assert.equal(after.playToday.day, '2026-12-30');
+  assert.deepEqual(fileDay(after, now), {});
+});
+
+test('a game without the field keeps no log', () => {
+  assert.deepEqual(fileDay({ playToday: { day: '2026-12-29', seconds: 60, levels: 1 } }, at('2026-12-30')), {});
+});
+
+test('a game of days files its days', () => {
+  const limits = createPlayLimits({ counts: 'days' });
+  assert.deepEqual(fileDay(save({ day: '2026-12-29', seconds: 60, days: 2 }), at('2026-12-30'), limits.counts).playLog, { '2026-12-29': [60, 2] });
+});
+
+test('nothing older than four weeks stays, and nothing from a clock that was ahead', () => {
+  const log = { '2026-12-02': [60, 1], '2026-12-03': [60, 1], '2027-03-01': [60, 1] };
+  const { playLog } = fileDay(save({ day: '2026-12-29', seconds: 60, levels: 1 }, log), at('2026-12-30'));
+  assert.deepEqual(Object.keys(playLog), ['2026-12-03', '2026-12-29']);
+  assert.equal(playedDays({ playLog }, LOG_DAYS, at('2026-12-30'))[0].day, '2026-12-03');
+});
+
+test('the week ends today and has the days without play too, over a change of the clock', () => {
+  const days = playedDays(save({ day: '2026-10-27', seconds: 130, levels: 1 }, { '2026-10-24': [600, 2] }), 7, at('2026-10-27'));
+  assert.deepEqual(days.map(({ day }) => day), ['21', '22', '23', '24', '25', '26', '27'].map((n) => `2026-10-${n}`));
+  assert.deepEqual(days.map(({ minutes }) => minutes), [0, 0, 0, 10, 0, 0, 2]);
+});
+
+test('anything in a save gives a safe log', () => {
+  assert.deepEqual(cleanLog(null), {});
+  assert.deepEqual(cleanLog({ no: [1, 1], '2026-12-01': 'x', '2026-12-03': [-4, 2], '2026-12-02': [61.7, 'x'] }), { '2026-12-02': [61, 0] });
+});
+
+test('two tabs: a day that both have filed counts once', () => {
+  assert.deepEqual(mergeLog({}, { '2026-12-28': [60, 1], '2026-12-29': [300, 2] }, { '2026-12-29': [200, 1] }), { '2026-12-28': [60, 1], '2026-12-29': [300, 2] });
+});
