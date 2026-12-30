@@ -3,15 +3,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, Vector3 } from 'three';
 import { createPip } from '../../src/fox/Pip.js';
+import { standing } from '../../src/fox/poses.js';
+import { paw } from '../../src/fox/sheet.js';
 import { DUTY, PHASE, STRIDE, TRAVEL_SIZE, travelSheet } from '../../src/fox/travel.js';
-import { TRAVEL } from '../../src/fox/travel-moves.js';
+import { TRAVEL, travelWith } from '../../src/fox/travel-moves.js';
 
 /** @type {import('../../src/fox/travel.js').How[]} */
 const HOWS = ['stand', 'go', 'turn', 'gather', 'curl', 'ball', 'leap', 'peek', 'climb', 'nest', 'cheer'];
 
 /** A Pip that travels, placed as a game does it, and his paws in world units. */
-function traveller({ calm = false, sits = false } = {}) {
-  const pip = createPip({ travel: TRAVEL, sits });
+function traveller({ calm = false, sits = false, travel = TRAVEL } = {}) {
+  const pip = createPip({ travel, sits });
   pip.setCalm(calm);
   const holder = new Group();
   holder.scale.setScalar(TRAVEL_SIZE);
@@ -98,4 +100,28 @@ test('a cheer on the way can be ended only after its leaps', () => {
   for (let i = 0; i < 400; i++) made.step({ how: 'stand' });
   assert.equal(made.pip.landed, 2);
   assert.equal(made.pip.pose, 'idle');
+});
+
+test('a game has him do something of its own, between the ways he knows', () => {
+  /** @type {any[]} */
+  const asked = [];
+  const reach = (/** @type {number} */ k, /** @type {any} */ more) => {
+    asked.push([k, more.high, more.calm]);
+    const s = standing();
+    paw(s, 'fL', 0.05, 0.024 + more.high * k, 0.2);
+    return s;
+  };
+  const made = traveller({ travel: travelWith({ reach }) });
+  const plain = traveller();
+  for (let i = 0; i < 60; i++) { made.step({ how: 'stand' }); plain.step({ how: 'stand' }); }
+  assert.deepEqual(made.paws(), plain.paws(), 'his other ways are the same');
+  for (let i = 0; i <= 60; i++) made.step({ how: 'reach', k: i / 60, high: 0.3 });
+  assert.deepEqual(asked.at(-1), [1, 0.3, false]);
+  assert.ok(made.paws()[0].y > 0.3, 'the paw is up');
+  assert.ok(made.paws()[1].y < 0.06, 'the other stands');
+  // Past its end he stays at its end.
+  made.step({ how: 'reach', k: 1.4, high: 0.3 });
+  assert.equal(asked.at(-1)[0], 1);
+  for (let i = 0; i < 60; i++) made.step({ how: 'stand' });
+  assert.ok(made.paws()[0].y < 0.06, 'and it is down again');
 });

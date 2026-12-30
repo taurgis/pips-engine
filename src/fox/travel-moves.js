@@ -19,7 +19,7 @@ import { duck, pawsApart, TRAVEL_SIZE, travelSheet } from './travel.js';
 
 /** Where he is and what he does there. `how`, `k`: the pose and how far through it; `x`, `y`, `z`: where;
  *  `turn` and `tilt`: which way he faces and leans; `far`: the ground covered; `low`: how far a roof is over him.
- *  @typedef {{ how: import('./travel.js').How, k?: number, x: number, y: number, z: number, turn: number,
+ *  @typedef {{ how: import('./travel.js').How|(string & {}), k?: number, x: number, y: number, z: number, turn: number,
  *              tilt?: readonly number[], far?: number, low?: number }} Pose */
 /** @typedef {import('./sheet.js').Sheet} Sheet */
 
@@ -50,13 +50,20 @@ function byHimself(motion, aim) {
   return grounded(aim ? spotting(aim) : resting(motion));
 }
 
+/** What a game has him do besides, by the name it calls with `act`: each gives a sheet for how far through it he is
+ *  (0 to 1). `more` is what the game gave `act` along with it.
+ *  @typedef {Readonly<Record<string, (k: number, more: import('./travel.js').PipMore & Record<string, any>) => Sheet>>} Own */
+
 /**
  * @param {ReturnType<typeof import('./figure.js').createFigure>} figure
  * @param {any} motion of motion.js
  * @param {import('three').Object3D} group what is placed and turned: the figure is inside it
- * @param {{ sits?: boolean, extras?: import('./shape.js').Extras }} [options]
+ * @param {{ sits?: boolean, extras?: import('./shape.js').Extras, own?: Own }} [options]
  */
-function createTravelMoves(figure, motion, group, { sits = false, extras } = {}) {
+function createTravelMoves(figure, motion, group, { sits = false, extras, own: others = {} } = {}) {
+  /** The sheet of what he does on his way, the game's own first. */
+  const sheetOf = (/** @type {string} */ name, /** @type {number} */ k, /** @type {any} */ more) => (
+    others[name] ? grounded(others[name](clamp(k), more)) : travelSheet(/** @type {any} */ (name), k, more));
   /** The pose he is in, or null: only his moods. */
   let pose = null;
   let calm = false;
@@ -68,7 +75,7 @@ function createTravelMoves(figure, motion, group, { sits = false, extras } = {})
   /** What was drawn last. @type {Sheet|null} */
   let drawn = null;
   let since = 0;
-  let how = /** @type {import('./travel.js').How} */ ('stand');
+  let how = /** @type {string} */ ('stand');
   /** The ground covered and the way he faced a frame ago, and how much of the hop round is on. */
   let farWas = 0;
   let turnWas = 0;
@@ -118,8 +125,8 @@ function createTravelMoves(figure, motion, group, { sits = false, extras } = {})
     const his = HIS.has(name);
     const spots = sits && his && low < 1 && motion.pose === 'point';
     const own = () => byHimself(motion, spots ? aimed : null);
-    let next = !his || low > 0 ? travelSheet(name, pose?.k ?? 0, {
-      far, y: pose ? (pose.y * TRAVEL_SIZE) / stretch : 0, low: pose?.low ?? 0, turn: pose?.turn ?? 0, calm,
+    let next = !his || low > 0 ? sheetOf(name, pose?.k ?? 0, {
+      ...pose, far, y: pose ? (pose.y * TRAVEL_SIZE) / stretch : 0, low: pose?.low ?? 0, turn: pose?.turn ?? 0, calm,
     }) : shown;
     if (his && low < 1) next = low > 0 ? mix(own(), next, low) : own();
     const covered = abs(far - farWas);
@@ -177,8 +184,8 @@ function createTravelMoves(figure, motion, group, { sits = false, extras } = {})
         fresh = false;
         how = pose.how;
         turnWas = pose.turn;
-        shown = asked = travelSheet(how, pose.k, pose);
-        low = duck(how, pose.low);
+        shown = asked = sheetOf(how, pose.k, pose);
+        low = duck(/** @type {any} */ (how), pose.low);
       }
       sheet(dt);
       const turned = pose ? abs(atan2(sin(pose.turn - turnWas), cos(pose.turn - turnWas))) : 0;
@@ -215,3 +222,11 @@ function createTravelMoves(figure, motion, group, { sits = false, extras } = {})
 /** What a fox that travels takes: `createPip({ travel: TRAVEL })`. */
 export const TRAVEL = Object.freeze({ moves: createTravelMoves });
 /** @typedef {Readonly<{ moves: typeof createTravelMoves }>} Travel */
+
+/**
+ * The same fox with things to do of the game's own: `createPip({ travel: travelWith({ reach: (k) => sheet }) })`, then
+ * `act('reach', k, more)`. The sheets are made with poses.js and sheet.js. @param {Own} own @returns {Travel}
+ */
+export const travelWith = (own) => Object.freeze({
+  moves: (figure, motion, group, options) => createTravelMoves(figure, motion, group, { ...options, own }),
+});

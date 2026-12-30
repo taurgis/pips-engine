@@ -2,9 +2,16 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.44.0
+
+No look changes. A fox that travels can do things of the game's own on his way ([`docs/how-to.md`](docs/how-to.md), "A game takes the engine", step 6). A game that takes this version and changes nothing stays as it is.
+
+- `fox/travel-moves.js`: `travelWith(own)` beside `TRAVEL`. Each of `own` gives a sheet for how far through it he is, and `act` calls it by its name; one pose turns into the next as with the others.
+- `act` takes such a name, and hands what the game gives along with it to the sheet.
+
 ## 0.43.0
 
-No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.
+Commit `c381344`. No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.
 
 - `testing/browser/words.mjs`: `tightWords(page, { places, room, headroom })` names every word that is cut off, stands past the edge of its button or heading or of the screen, or is broken across two lines in the middle. `SMALL_SCREENS`, `settled` and `differingLanguages` go with it.
 

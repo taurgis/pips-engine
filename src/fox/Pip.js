@@ -138,8 +138,9 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = fals
      * A leap that the caller carries him through: gathered (`k` 0 to 1), in the air (0 to 1),
      * standing where he came down, and null to sit again. The caller places and turns `group`.
      * With `travel`, `how` is any of travel.js, and `more` says where he is (travel-moves.js, `Pose`).
-     * @param {import('./travel.js').How|null} how @param {number} [k]
-     * @param {Partial<import('./travel-moves.js').Pose>} [more]
+     * Or `how` is a name of the game's own, of `travelWith`.
+     * @param {import('./travel.js').How|(string & {})|null} how @param {number} [k]
+     * @param {Partial<import('./travel-moves.js').Pose> & Record<string, any>} [more]
      */
     act(how, k = 0, more) { moves.set(how && { ...more, how, k }); },
     /** Which way he turns to cheer from now on, as `side` above. @param {number} next */
