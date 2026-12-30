@@ -1,0 +1,557 @@
+diff --git a/src/app/around.js b/src/app/around.js
+index af0325f..baee198 100644
+--- a/src/app/around.js
++++ b/src/app/around.js
+@@ -4,6 +4,7 @@
+  * screen: `menus.js` lays that on top, and a game with a screen of its own uses this alone.
+  */
+ 
++import { fileDay } from '../platform/play-log.js';
+ import { limitReached } from '../platform/play-time.js';
+ import { openLayer } from '../ui/base/layer.js';
+ 
+@@ -19,7 +20,7 @@ import { openLayer } from '../ui/base/layer.js';
+  * @param {(name: any, detail?: any) => void} deps.sfx
+  * @param {(callbacks: any) => any} deps.createPrompts the cards
+  * @param {(callbacks: any) => any} deps.createSettings the settings screen
+- * @param {{ more(save: any): any }} deps.limits the play limits, for more time today
++ * @param {{ more(save: any): any, counts?: string }} deps.limits the play limits, for more time today
+  * @param {{ exportSave: any, importSave(text: string): { status: string, save?: any }, resetProgress(save: any): any,
+  *   storageWorks: any }} deps.store what the game's `platform/store.js` gives
+  * @param {() => boolean} deps.crashAvailable whether this build can report crashes
+@@ -61,7 +62,7 @@ export function createAround({
+ 
+   /** More play time today, stored at once. */
+   function giveExtraTime() {
+-    state().keep({ playToday: limits.more(state().save) });
++    state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday: limits.more(state().save) });
+     state().store();
+   }
+ 
+diff --git a/src/app/play-time.js b/src/app/play-time.js
+index ae88af1..0c1226e 100644
+--- a/src/app/play-time.js
++++ b/src/app/play-time.js
+@@ -4,6 +4,7 @@
+  */
+ 
+ import { levelLimits } from '../platform/play-limits.js';
++import { fileDay } from '../platform/play-log.js';
+ import { limitReached } from '../platform/play-time.js';
+ 
+ const STORE_EVERY_S = 10;
+@@ -37,7 +38,7 @@ export function createPlayTime(state, limits = levelLimits) {
+      */
+     add(dt) {
+       const before = limitReached(state().save);
+-      state().keep({ playToday: limits.add(state().save, dt) });
++      state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday: limits.add(state().save, dt) });
+       unstored += dt;
+       if (unstored >= STORE_EVERY_S) store();
+       return !before && limitReached(state().save);
+@@ -48,7 +49,7 @@ export function createPlayTime(state, limits = levelLimits) {
+      */
+     done() {
+       const { playToday, rest } = limits.finish(state().save);
+-      state().keep({ playToday });
++      state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday });
+       store();
+       return rest;
+     },
+diff --git a/src/platform/play-limits.js b/src/platform/play-limits.js
+index 8a1db7d..9f4ff75 100644
+--- a/src/platform/play-limits.js
++++ b/src/platform/play-limits.js
+@@ -17,6 +17,7 @@ import { EXTRA_MINUTES, limitReached, today } from './play-time.js';
+  */
+ export function createPlayLimits({ counts = 'levels' } = {}) {
+   return {
++    counts,
+     /**
+      * Add played seconds. One step counts for at most 5, so that a sleeping
+      * device does not use up the day.
+diff --git a/src/platform/play-log.js b/src/platform/play-log.js
+new file mode 100644
+index 0000000..d4cef64
+--- /dev/null
++++ b/src/platform/play-log.js
+@@ -0,0 +1,74 @@
++/**
++ * @file The days before today, for the page "How it is going" in the grown-ups corner: how long was
++ * played, and how many levels (rounds, days) were finished. Four weeks, on this device only.
++ *
++ * Today stays in `playToday`. A day goes into the log once, when the first second of a later day is
++ * counted, so there is nothing to keep in step. Nothing here changes the save: each function returns
++ * what the game keeps. A game takes part when its save has a field `playLog`.
++ */
++
++import { isObject } from './save-fields.js';
++import { localDay } from './play-time.js';
++
++/** So many days are kept, today among them. */
++export const LOG_DAYS = 28;
++export const WEEK_DAYS = 7;
++const DAY = /^\d{4}-\d{2}-\d{2}$/;
++
++/** @typedef {Record<string, [seconds: number, finished: number]>} PlayLog by local day, the oldest first */
++
++/** @returns {string} the local day so many days before `now` */
++const dayBefore = (now, days) => {
++  const date = new Date(now);
++  // Noon: a day of 23 or 25 hours cannot move it to another date.
++  date.setHours(12, 0, 0, 0);
++  date.setDate(date.getDate() - days);
++  return localDay(date);
++};
++
++const whole = (value, most) => (Number.isFinite(value) ? Math.max(0, Math.min(most, Math.floor(value))) : 0);
++
++/** The field of a save: any value in, a safe log out. @param {unknown} input @returns {PlayLog} */
++export function cleanLog(input) {
++  const days = Object.entries(isObject(input) ? input : {})
++    .filter(([day, kept]) => DAY.test(day) && Array.isArray(kept))
++    .map(([day, kept]) => [day, [whole(kept[0], 86400), whole(kept[1], 9999)]])
++    .filter(([, [seconds]]) => Number(seconds) > 0)
++    .sort(([a], [b]) => (a < b ? -1 : 1));
++  return Object.fromEntries(days.slice(-LOG_DAYS));
++}
++
++/**
++ * Before today's counters are written: the day they were of, if it is over, goes into the log.
++ *
++ * @param {any} save
++ * @param {string} [counts] what a day counts, as `createPlayLimits` says
++ * @returns {{ playLog?: PlayLog }} to keep; empty when nothing changes, or the game keeps no log
++ */
++export function fileDay(save, now = new Date(), counts = 'levels') {
++  const { playLog, playToday } = save;
++  const day = localDay(now);
++  if (!playLog || !playToday?.day || playToday.day === day) return {};
++  const oldest = dayBefore(now, LOG_DAYS - 1);
++  const all = { ...playLog, [playToday.day]: [playToday.seconds, playToday[counts]] };
++  // A day after today comes from a clock that was wrong.
++  return { playLog: cleanLog(Object.fromEntries(Object.entries(all).filter(([name]) => name >= oldest && name < day))) };
++}
++
++/**
++ * The days up to today, the oldest first, also those without play.
++ *
++ * @returns {{ day: string, minutes: number, finished: number }[]}
++ */
++export function playedDays(save, days = WEEK_DAYS, now = new Date(), counts = 'levels') {
++  const { playLog = {}, playToday } = save;
++  const known = playToday?.day ? { ...playLog, [playToday.day]: [playToday.seconds, playToday[counts]] } : playLog;
++  return Array.from({ length: days }, (_, i) => dayBefore(now, days - 1 - i))
++    .map((day) => ({ day, minutes: Math.floor((known[day]?.[0] ?? 0) / 60), finished: known[day]?.[1] ?? 0 }));
++}
++
++/** Two tabs, one log: a day that both have filed is the same day, so the longer one stands. */
++export function mergeLog(_base, ours = {}, theirs = {}) {
++  const longer = (day) => ((ours[day]?.[0] ?? 0) > (theirs[day]?.[0] ?? 0) ? ours[day] : theirs[day]);
++  return cleanLog(Object.fromEntries(Object.keys({ ...theirs, ...ours }).map((day) => [day, longer(day)])));
++}
+diff --git a/src/ui/base/icons.js b/src/ui/base/icons.js
+index d37d24f..75029f4 100644
+--- a/src/ui/base/icons.js
++++ b/src/ui/base/icons.js
+@@ -31,6 +31,8 @@ const PATHS = {
+   tick: 'M5 12.5l4.5 4.5L19 7.5',
+   // The parts of the grown-ups corner, drawn as in Pip's Pocket Forts.
+   clock: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',
++  progress: 'M4 20h16M7 20v-6M12 20V9M17 20V4',
++  pencil: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+   person: 'M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 9l7 1.5L19 9M12 10.5V15m0 0-3 6m3-6 3 6',
+   info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v6M12 7.5v.01',
+diff --git a/src/ui/settings/corner-progress.js b/src/ui/settings/corner-progress.js
+new file mode 100644
+index 0000000..cc30188
+--- /dev/null
++++ b/src/ui/settings/corner-progress.js
+@@ -0,0 +1,113 @@
++/**
++ * @file How it is going: what a grown-up sees of the playing. When, what, what comes back, and
++ * something to ask the child. The game says what (`progress()`); the days come from the save.
++ *
++ * No score, no percentage, no comparison and no time per sum or level: docs/research/parents.md.
++ */
++
++import { getLocale, t } from '../../i18n/index.js';
++import { LOG_DAYS, playedDays } from '../../platform/play-log.js';
++import { el } from '../base/dom.js';
++import { icon } from '../base/icons.js';
++import { help, subheading } from './parts.js';
++
++/**
++ * `well`: goes well by itself. `busy`: being practised. `done`: finished.
++ * @typedef {'well'|'busy'|'done'} State
++ *
++ * What a game says, every text already in the language of now. A part without anything to say is left out.
++ * @typedef {{
++ *   road?: { text: string, parts: ('done'|'busy'|'open')[] },
++ *   groups?: { title: string, items: { text: string, state: State, extra?: string }[] }[],
++ *   about?: string,
++ *   lists?: { title: string, help?: string, items: string[] }[],
++ *   ask?: string,
++ * }} Progress
++ */
++
++const HOUR = 60;
++const DRAWINGS = { well: 'check', done: 'check', busy: 'pencil' };
++
++/** "52 minutes", "2 hours and 10 minutes". */
++function duration(minutes) {
++  const hours = Math.floor(minutes / HOUR);
++  const rest = minutes % HOUR;
++  const parts = [
++    ...(hours ? [t('settings.hoursLong', { count: hours })] : []),
++    ...(rest || !hours ? [t('settings.minutesLong', { count: rest })] : []),
++  ];
++  return parts.length > 1 ? t('settings.and', { a: parts[0], b: parts[1] }) : parts[0];
++}
++
++/** "Played on 4 days, 52 minutes in all." @param {string} key the sentence */
++function played(days, key) {
++  const on = days.filter(({ minutes }) => minutes > 0);
++  if (!on.length) return t('settings.progressNoDays');
++  return t(key, {
++    days: t('settings.daysLong', { count: on.length }),
++    time: duration(on.reduce((sum, { minutes }) => sum + minutes, 0)),
++  });
++}
++
++/** One bar a day, with its minutes above it and its name below. */
++function week(days) {
++  const most = Math.max(20, ...days.map(({ minutes }) => minutes));
++  const name = (day, weekday) => new Intl.DateTimeFormat(getLocale(), { weekday }).format(new Date(`${day}T12:00:00`));
++  return el('ol', { class: 'progress-week' }, days.map(({ day, minutes }) => {
++    const bar = el('span', { class: 'progress-bar', 'aria-hidden': 'true' });
++    bar.style.height = `${Math.round((minutes / most) * 100)}%`;
++    return el('li', { 'aria-label': `${name(day, 'long')}: ${t('settings.minutesLong', { count: minutes })}` }, [
++      el('span', { class: 'progress-room', 'aria-hidden': 'true' }, [
++        ...(minutes ? [el('span', { class: 'progress-minutes', text: String(minutes) })] : []),
++        bar,
++      ]),
++      el('span', { class: 'progress-day', 'aria-hidden': 'true', text: name(day, 'short') }),
++    ]);
++  }));
++}
++
++const road = ({ text, parts }) => [
++  help(text),
++  el('div', { class: 'progress-road', 'aria-hidden': 'true' }, parts.map((state) => el('span', { class: `is-${state}` }))),
++];
++
++const row = ({ text, state, extra }) => el('li', { class: `progress-row is-${state}` }, [
++  el('span', { class: 'progress-name', text }),
++  ...(extra ? [el('span', { class: 'progress-extra', text: extra })] : []),
++  el('span', { class: 'progress-state' }, [icon(DRAWINGS[state], 'settings'), el('span', { text: t(`settings.state_${state}`) })]),
++]);
++
++const group = ({ title, items }) => el('div', { class: 'progress-group' }, [
++  el('h5', { text: title }),
++  el('ul', {}, items.map(row)),
++]);
++
++const list = ({ title, help: about, items }) => [
++  subheading(title),
++  el('ul', { class: 'progress-chips' }, items.map((text) => el('li', { dir: 'auto', text }))),
++  ...(about ? [help(about)] : []),
++];
++
++/** @param {{ save(): any, progress(): Progress, counts?: string }} screen */
++export function progressPart(screen) {
++  const save = screen.save();
++  const all = playedDays(save, LOG_DAYS, new Date(), screen.counts);
++  const last = all.slice(-7);
++  const { road: way, groups = [], about, lists = [], ask } = screen.progress();
++  const some = way || groups.length;
++  return [
++    subheading(t('settings.progressWeek')),
++    // Seven empty places would look like a reproach.
++    ...(last.some(({ minutes }) => minutes > 0) ? [week(last)] : []),
++    help(played(last, 'settings.progressDays')),
++    ...(all.some(({ minutes }, i) => minutes > 0 && i < LOG_DAYS - 7) ? [help(played(all, 'settings.progressMonth'))] : []),
++    subheading(t(way ? 'settings.progressRoad' : 'settings.progressWhat')),
++    ...(some ? [] : [help(t('settings.progressNothing'))]),
++    ...(way ? road(way) : []),
++    ...groups.map(group),
++    ...(about ? [help(about)] : []),
++    ...lists.filter(({ items }) => items.length).flatMap(list),
++    ...(ask ? [el('div', { class: 'progress-ask' }, [icon('read', 'settings'), el('div', {}, [subheading(t('settings.progressAsk')), el('p', { text: ask })])])] : []),
++    el('p', { class: 'settings-help progress-private', text: t('settings.progressPrivate') }),
++  ];
++}
+diff --git a/src/ui/settings/grownups.js b/src/ui/settings/grownups.js
+index 651e34b..28020d5 100644
+--- a/src/ui/settings/grownups.js
++++ b/src/ui/settings/grownups.js
+@@ -11,6 +11,7 @@ import { icon } from '../base/icons.js';
+ import { aboutPart } from './corner-about.js';
+ import { accessPart } from './corner-access.js';
+ import { gamePart } from './corner-game.js';
++import { progressPart } from './corner-progress.js';
+ import { savesPart } from './corner-saves.js';
+ import { timePart } from './corner-time.js';
+ import { button } from './parts.js';
+@@ -19,9 +20,11 @@ import { button } from './parts.js';
+  * In the order of Pocket Forts. `about` has a name of its own: there is no support link.
+  * Each view takes what it needs from the screen.
+  * @type {{ id: string, drawing: import('../base/icons.js').IconName, title: string,
+- *          view(screen: any): HTMLElement[] }[]}
++ *          view(screen: any): HTMLElement[], needs?: string }[]}
+  */
+ export const PARTS = [
++  // Only in a game that says how it is going.
++  { id: 'progress', drawing: 'progress', title: 'settings.progress', view: progressPart, needs: 'progress' },
+   { id: 'time', drawing: 'clock', title: 'settings.time', view: timePart },
+   { id: 'game', drawing: 'spark', title: 'settings.game', view: gamePart },
+   { id: 'saves', drawing: 'save', title: 'settings.saves', view: savesPart },
+@@ -29,19 +32,22 @@ export const PARTS = [
+   { id: 'about', drawing: 'info', title: 'settings.about', view: aboutPart },
+ ];
+ 
++/** The parts this game has. @param {any} screen */
++export const partsOf = (screen) => PARTS.filter(({ needs }) => !needs || screen[needs]);
++
+ /** Arrow keys walk the parts and open the one they reach, mirrored from right to left. */
+-function onKey(event, index, showPart) {
++function onKey(event, index, showPart, parts) {
+   const forward = document.documentElement.getAttribute('dir') === 'rtl' ? -1 : 1;
+   const step = {
+-    ArrowRight: forward, ArrowLeft: -forward, ArrowDown: 1, ArrowUp: -1, Home: -index, End: PARTS.length - 1 - index,
++    ArrowRight: forward, ArrowLeft: -forward, ArrowDown: 1, ArrowUp: -1, Home: -index, End: parts.length - 1 - index,
+   }[event.key];
+   if (step === undefined) return;
+   event.preventDefault();
+-  showPart(PARTS[(index + step + PARTS.length) % PARTS.length].id, true);
++  showPart(parts[(index + step + parts.length) % parts.length].id, true);
+ }
+ 
+-function tabs(open, showPart) {
+-  return el('div', { class: 'settings-tabs', role: 'tablist', 'aria-label': t('settings.sections') }, PARTS.map((part, index) => {
++function tabs(open, showPart, parts) {
++  return el('div', { class: 'settings-tabs', role: 'tablist', 'aria-label': t('settings.sections') }, parts.map((part, index) => {
+     const chosen = part.id === open;
+     const tab = button({
+       key: `tab-${part.id}`,
+@@ -53,7 +59,7 @@ function tabs(open, showPart) {
+       onClick: () => showPart(part.id),
+       children: [icon(part.drawing, 'settings'), el('span', { text: t(part.title) })],
+     });
+-    tab.addEventListener('keydown', (event) => onKey(event, index, showPart));
++    tab.addEventListener('keydown', (event) => onKey(event, index, showPart, parts));
+     return tab;
+   }));
+ }
+@@ -64,10 +70,11 @@ function tabs(open, showPart) {
+  * @returns {HTMLElement[]}
+  */
+ export function grownupsView(screen) {
+-  const open = PARTS.find((part) => part.id === screen.part()) ?? PARTS[0];
++  const parts = partsOf(screen);
++  const open = parts.find((part) => part.id === screen.part()) ?? parts[0];
+   const note = screen.note();
+   return [el('div', { class: 'settings-corner' }, [
+-    tabs(open.id, screen.showPart),
++    tabs(open.id, screen.showPart, parts),
+     el('section', { class: 'settings-part', role: 'tabpanel', 'aria-labelledby': `settings-tab-${open.id}` }, [
+       ...(note ? [el('p', { class: 'settings-status', role: 'status', text: t(`settings.${note}`) })] : []),
+       el('h3', { text: t(open.title) }),
+diff --git a/src/ui/settings/index.js b/src/ui/settings/index.js
+index 9bdb945..1567718 100644
+--- a/src/ui/settings/index.js
++++ b/src/ui/settings/index.js
+@@ -16,7 +16,7 @@ import { icon } from '../base/icons.js';
+ import { openLayer } from '../base/layer.js';
+ import { watchMore } from '../base/more-below.js';
+ import { childView } from './child.js';
+-import { grownupsView, PARTS } from './grownups.js';
++import { grownupsView, partsOf } from './grownups.js';
+ import { languageView } from './language.js';
+ import messages from './messages.js';
+ import { PAGES } from './pages.js';
+@@ -45,6 +45,7 @@ const TITLES = {
+  *   switches?: (save: any, change: (patch: Object) => void) => import('./switches.js').Switch[],
+  *   qualities?: readonly { id: string, text: string }[],
+  *   breaks?: readonly number[],
++ *   counts?: string,
+  *   overlayClass?: string,
+  *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
+  *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
+@@ -74,6 +75,7 @@ const TITLES = {
+  *   onInstallChange: (listener: () => void) => void,
+  *   crashAvailable: () => boolean,
+  *   privacyPage?: () => string,
++ *   progress?: () => import('./corner-progress.js').Progress,
+  *   onExtraTime: () => void,
+  *   onLayer: (kind: string, onBack: () => void) => () => void,
+  *   onClose: () => void,
+@@ -97,7 +99,7 @@ export function createSettings(_root, callbacks, look = {}) {
+   /** Message key to show on the grown-ups page after something was done. */
+   let note = '';
+   /** The part of the grown-ups corner that is open. */
+-  let part = PARTS[0].id;
++  let part = '';
+   /** Set while this dialog makes room for the sum, which is not a real close. */
+   let stepping = false;
+   /** The first page: the settings, or the picker alone for the start screen's globe. */
+@@ -137,9 +139,12 @@ export function createSettings(_root, callbacks, look = {}) {
+     openVolume: () => enter('volume'),
+     openLanguages: () => enter('language'),
+     openGrownups: () => {
+-      part = PARTS[0].id;
++      part = '';
+       throughGate('grownups');
+     },
++    // What the game says for the page "How it is going"; without it that page is not there.
++    progress: callbacks.progress,
++    counts: look.counts,
+     part: () => part,
+     showPart(id, focus = false) {
+       part = id;
+@@ -309,7 +314,7 @@ export function createSettings(_root, callbacks, look = {}) {
+     open(name, options = {}) {
+       if (dialog || gate) return;
+       first = name === 'language' ? 'language' : 'main';
+-      part = PARTS.some((other) => other.id === options.part) ? options.part : PARTS[0].id;
++      part = partsOf(screen).some((other) => other.id === options.part) ? options.part : '';
+       // Asked for the corner alone: without the answer nothing is left open.
+       if (name === 'grownups') throughGate('grownups', finish);
+       else openShell();
+diff --git a/src/ui/settings/messages.js b/src/ui/settings/messages.js
+index 5d40ecc..93b7126 100644
+--- a/src/ui/settings/messages.js
++++ b/src/ui/settings/messages.js
+@@ -8,6 +8,14 @@ import west from './messages-west.js';
+ 
+ export default {
+   nl: {
++    progress: 'Zo gaat het', progressWeek: 'De laatste 7 dagen', progressWhat: 'Wat er geoefend is', progressRoad: 'Hoe ver je kind is',
++    progressDays: 'Gespeeld op {days}, samen {time}.', progressNoDays: 'Niet gespeeld.',
++    progressMonth: 'In vier weken: {days}, samen {time}.', progressNothing: 'Hier komt te staan wat je kind speelt, zodra er iets af is.',
++    daysLong: { one: '{count} dag', other: '{count} dagen' }, hoursLong: { one: '{count} uur', other: '{count} uur' },
++    minutesLong: { one: '{count} minuut', other: '{count} minuten' }, and: '{a} en {b}',
++    state_well: 'Gaat goed', state_busy: 'Oefent nog', state_done: 'Klaar',
++    progressAsk: 'Leuk om samen te doen',
++    progressPrivate: 'Dit staat alleen op dit toestel en wordt nergens heen gestuurd. Kijk er gerust samen met je kind naar.',
+     title: 'Instellingen',
+     back: 'Terug',
+     language: 'Taal',
+@@ -93,6 +101,14 @@ export default {
+     extraClearHelp: 'Rustigere achtergrond en dikkere randen, zodat alles beter opvalt.',
+   },
+   en: {
++    progress: 'How it is going', progressWeek: 'The last 7 days', progressWhat: 'What was practised', progressRoad: 'How far your child is',
++    progressDays: 'Played on {days}, {time} in all.', progressNoDays: 'Not played.',
++    progressMonth: 'In four weeks: {days}, {time} in all.', progressNothing: 'What your child plays will stand here, as soon as something is finished.',
++    daysLong: { one: '{count} day', other: '{count} days' }, hoursLong: { one: '{count} hour', other: '{count} hours' },
++    minutesLong: { one: '{count} minute', other: '{count} minutes' }, and: '{a} and {b}',
++    state_well: 'Goes well', state_busy: 'Practising', state_done: 'Finished',
++    progressAsk: 'Nice to do together',
++    progressPrivate: 'This is only on this device and is sent nowhere. Feel free to look at it with your child.',
+     title: 'Settings',
+     back: 'Back',
+     language: 'Language',
+diff --git a/src/ui/settings/progress.css b/src/ui/settings/progress.css
+new file mode 100644
+index 0000000..337e955
+--- /dev/null
++++ b/src/ui/settings/progress.css
+@@ -0,0 +1,41 @@
++/* How it is going, in the grown-ups corner. One hue for the days; every state has a drawing and a word. */
++
++.progress-week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0; padding: 0; list-style: none; }
++.progress-week li { display: flex; flex-direction: column; min-width: 0; }
++.progress-room {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: flex-end;
++  height: 84px;
++  border-bottom: 2px solid var(--ink);
++}
++.progress-bar { flex: none; width: 24px; max-height: calc(100% - 20px); border-radius: 4px 4px 0 0; background: #2b8a7a; }
++.progress-minutes { margin-bottom: 2px; font: 800 14px/1.2 var(--display); }
++.progress-day { overflow: hidden; padding-top: 4px; font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap; }
++
++.progress-road { display: flex; margin: 0; }
++.progress-road span { flex: 1; height: 14px; margin-inline-end: 3px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); }
++.progress-road span:last-child { margin-inline-end: 0; }
++.progress-road .is-done { background: var(--ink); }
++.progress-road .is-busy { background: linear-gradient(to top, #2b8a7a 50%, var(--paper) 50%); }
++
++.progress-group h5 { margin: 0 0 4px; color: var(--ink-soft); font-size: 15px; font-weight: 800; }
++.progress-group ul { margin: 0; padding: 0; border: 2px solid var(--ink); border-radius: 14px; background: #fff; list-style: none; }
++.progress-row { display: flex; flex-wrap: wrap; align-items: center; padding: 8px 12px; font-size: 15px; line-height: 1.3; text-align: start; }
++.progress-row + .progress-row { border-top: 1px solid #d9d3c3; }
++.progress-name { flex: 1 1 90px; min-width: 0; margin-inline-end: 8px; font-weight: 700; word-break: break-word; }
++.progress-extra { margin-inline-end: 8px; padding: 0 6px; border: 2px solid var(--ink); border-radius: 99px; background: var(--sun); font-size: 13px; font-weight: 800; }
++.progress-state { display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; }
++.progress-state .settings-icon { width: 18px; height: 18px; margin-inline-end: 4px; stroke-width: 3; }
++.progress-row.is-busy .progress-state { color: var(--ink-soft); }
++.progress-row.is-busy .settings-icon { stroke-width: 2.2; }
++
++.progress-chips { display: flex; flex-wrap: wrap; margin: 0 0 -8px; padding: 0; list-style: none; }
++.progress-chips li { margin: 0 8px 8px 0; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font: 700 17px/1.4 var(--display); }
++
++.progress-ask { display: flex; align-items: flex-start; margin-top: var(--space-1); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: #dff1ec; text-align: start; }
++.progress-ask .settings-icon { margin-inline-end: var(--space-2); }
++.progress-ask h4 { margin: 0; }
++.progress-ask p { margin: 2px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
++.progress-private { color: var(--ink-soft); font-size: 14px; }
+diff --git a/tests/platform/play-log.test.js b/tests/platform/play-log.test.js
+new file mode 100644
+index 0000000..b249d0e
+--- /dev/null
++++ b/tests/platform/play-log.test.js
+@@ -0,0 +1,49 @@
++/** The days before today, for the grown-ups corner. */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { cleanLog, fileDay, LOG_DAYS, mergeLog, playedDays } from '../../src/platform/play-log.js';
++import { createPlayLimits, levelLimits } from '../../src/platform/play-limits.js';
++
++const at = (text) => new Date(`${text}T15:00:00`);
++const save = (playToday, playLog = {}) => ({ playToday: { bonus: 0, sinceBreak: 0, ...playToday }, playLog });
++
++test('a day goes into the log once, when a later day begins', () => {
++  const before = save({ day: '2026-12-29', seconds: 640, levels: 3 });
++  assert.deepEqual(fileDay(before, at('2026-12-29')), {}, 'the day is not over');
++  const now = at('2026-12-30');
++  const after = { ...before, ...fileDay(before, now), playToday: levelLimits.add(before, 1, now) };
++  assert.deepEqual(after.playLog, { '2026-12-29': [640, 3] });
++  assert.equal(after.playToday.day, '2026-12-30');
++  assert.deepEqual(fileDay(after, now), {});
++});
++
++test('a game without the field keeps no log', () => {
++  assert.deepEqual(fileDay({ playToday: { day: '2026-12-29', seconds: 60, levels: 1 } }, at('2026-12-30')), {});
++});
++
++test('a game of days files its days', () => {
++  const limits = createPlayLimits({ counts: 'days' });
++  assert.deepEqual(fileDay(save({ day: '2026-12-29', seconds: 60, days: 2 }), at('2026-12-30'), limits.counts).playLog, { '2026-12-29': [60, 2] });
++});
++
++test('nothing older than four weeks stays, and nothing from a clock that was ahead', () => {
++  const log = { '2026-12-02': [60, 1], '2026-12-03': [60, 1], '2027-03-01': [60, 1] };
++  const { playLog } = fileDay(save({ day: '2026-12-29', seconds: 60, levels: 1 }, log), at('2026-12-30'));
++  assert.deepEqual(Object.keys(playLog), ['2026-12-03', '2026-12-29']);
++  assert.equal(playedDays({ playLog }, LOG_DAYS, at('2026-12-30'))[0].day, '2026-12-03');
++});
++
++test('the week ends today and has the days without play too, over a change of the clock', () => {
++  const days = playedDays(save({ day: '2026-10-27', seconds: 130, levels: 1 }, { '2026-10-24': [600, 2] }), 7, at('2026-10-27'));
++  assert.deepEqual(days.map(({ day }) => day), ['21', '22', '23', '24', '25', '26', '27'].map((n) => `2026-10-${n}`));
++  assert.deepEqual(days.map(({ minutes }) => minutes), [0, 0, 0, 10, 0, 0, 2]);
++});
++
++test('anything in a save gives a safe log', () => {
++  assert.deepEqual(cleanLog(null), {});
++  assert.deepEqual(cleanLog({ no: [1, 1], '2026-12-01': 'x', '2026-12-03': [-4, 2], '2026-12-02': [61.7, 'x'] }), { '2026-12-02': [61, 0] });
++});
++
++test('two tabs: a day that both have filed counts once', () => {
++  assert.deepEqual(mergeLog({}, { '2026-12-28': [60, 1], '2026-12-29': [300, 2] }, { '2026-12-29': [200, 1] }), { '2026-12-28': [60, 1], '2026-12-29': [300, 2] });
++});

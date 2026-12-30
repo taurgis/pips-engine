@@ -1,0 +1,143 @@
+diff --git a/src/app/menus.js b/src/app/menus.js
+index 66bc082..f8db255 100644
+--- a/src/app/menus.js
++++ b/src/app/menus.js
+@@ -11,6 +11,7 @@ import { exportSave, importSave, resetProgress, storageWorks } from '../platform
+ import { finishedParts } from '../shared/campaign.js';
+ import { guestOfPart, GUESTS } from '../shared/guests.js';
+ import { createHome } from '../ui/home/index.js';
++import { progressOf } from './progress.js';
+ import { createPrompts } from '../ui/prompts/index.js';
+ import { createSettings } from '../ui/settings/index.js';
+ 
+@@ -55,6 +56,7 @@ export function createMenus({ root, screens = SCREENS, ...deps }) {
+     store: { exportSave, importSave, resetProgress, storageWorks },
+     crashAvailable: crashReportsAvailable,
+     privacyPage,
++    more: { progress: () => progressOf(state().save) },
+   });
+ 
+   return {
+diff --git a/src/app/merge-saves.js b/src/app/merge-saves.js
+index caa5dd3..213e16e 100644
+--- a/src/app/merge-saves.js
++++ b/src/app/merge-saves.js
+@@ -4,8 +4,9 @@
+  */
+ 
+ import { createMerge, mergeCounts, mergeList, mergeNumbers } from 'pips-engine/app/merge.js';
++import { mergeLog } from 'pips-engine/platform/play-log.js';
+ 
+ export const mergeSaves = createMerge({
+   counts: 'levels',
+-  fields: { solved: mergeNumbers, feats: mergeList, help: mergeCounts },
++  fields: { solved: mergeNumbers, feats: mergeList, help: mergeCounts, playLog: mergeLog },
+ });
+diff --git a/src/app/progress.js b/src/app/progress.js
+new file mode 100644
+index 0000000..3980275
+--- /dev/null
++++ b/src/app/progress.js
+@@ -0,0 +1,41 @@
++/** @file What the grown-ups corner says about the playing: how far on the journey, what was clever, and a question to ask. */
++
++import { registerMessages, t } from '../i18n/index.js';
++import { LEVELS_PER_PART, levelAt, nextLevel, PARTS, placeOf } from '../shared/campaign.js';
++import { didLine } from '../ui/base/colony-words.js';
++
++registerMessages('progress', {
++  en: {
++    road: '{done} of the {of} levels solved. Your child is in: {place}.',
++    all: 'All {of} levels solved.',
++    about: 'In this game a child thinks ahead: who dives, which side gets heavier, where does everybody slide? Nothing is luck. Trying again costs nothing.',
++    clever: 'Pip said this to your child',
++    ask: '“Which way will the floe tip if these three dive?” Let your child say it first, and then try it together.',
++  },
++  nl: {
++    road: '{done} van de {of} levels opgelost. Je kind is bij: {place}.',
++    all: 'Alle {of} levels opgelost.',
++    about: 'In dit spel denkt een kind vooruit: wie duikt, welke kant wordt zwaarder, waar glijdt iedereen heen? Niets is geluk. Opnieuw proberen kost niets.',
++    clever: 'Dit zei Pip tegen je kind',
++    ask: '“Naar welke kant kantelt de schots als deze drie duiken?” Laat je kind het eerst zeggen en probeer het dan samen.',
++  },
++});
++
++/** @param {import('../platform/store.js').Save} save @returns {import('pips-engine/ui/settings/corner-progress.js').Progress} */
++export function progressOf({ solved, feats }) {
++  const of = PARTS.length * LEVELS_PER_PART;
++  const parts = PARTS.map((_, i) => {
++    const done = Array.from({ length: LEVELS_PER_PART }, (_none, place) => levelAt(i + 1, place + 1)).filter((id) => solved.includes(id)).length;
++    return /** @type {const} */ (done === LEVELS_PER_PART ? 'done' : done ? 'busy' : 'open');
++  });
++  const next = nextLevel(solved, of);
++  return {
++    road: {
++      text: solved.length >= of ? t('progress.all', { of }) : t('progress.road', { done: solved.length, of, place: t(`home.place.${placeOf(next ?? 1)}`) }),
++      parts,
++    },
++    about: t('progress.about'),
++    lists: [{ title: t('progress.clever'), items: feats.map(didLine) }],
++    ask: t('progress.ask'),
++  };
++}
+diff --git a/src/platform/store.js b/src/platform/store.js
+index 1a98e53..1a1a56a 100644
+--- a/src/platform/store.js
++++ b/src/platform/store.js
+@@ -8,6 +8,7 @@
+  */
+ 
+ import { count, createFields, isObject } from 'pips-engine/platform/save-fields.js';
++import { cleanLog } from 'pips-engine/platform/play-log.js';
+ import { createStore } from 'pips-engine/platform/store.js';
+ import { FEATS } from '../core/feats.js';
+ import { LOCALE_IDS } from '../i18n/index.js';
+@@ -113,6 +114,7 @@ function sanitize(input) {
+     help: fields.help(raw.help),
+     ...fields.settings(raw),
+     halfway: halfPlayed(raw.halfway),
++    playLog: cleanLog(raw.playLog),
+   };
+ }
+ 
+@@ -125,5 +127,5 @@ export const {
+   version: VERSION,
+   sanitize,
+   // What starting again empties; the grown-up's choices and today's play time stay.
+-  fresh: () => ({ solved: [], feats: [], newest: null, help: {}, halfway: null }),
++  fresh: () => ({ solved: [], feats: [], newest: null, help: {}, halfway: null, playLog: {} }),
+ });
+diff --git a/src/ui/settings/index.js b/src/ui/settings/index.js
+index a23da63..464eba3 100644
+--- a/src/ui/settings/index.js
++++ b/src/ui/settings/index.js
+@@ -4,6 +4,7 @@ import './settings.css';
+ import '../base/dialog.js';
+ import '../base/gate.js';
+ import './corner.css';
++import 'pips-engine/ui/settings/progress.css';
+ import 'pips-engine/ui/settings/volume.css';
+ import { registerMessages } from '../../i18n/index.js';
+ import { createSettings } from 'pips-engine/ui/settings/index.js';
+diff --git a/src/ui/settings/own-messages.js b/src/ui/settings/own-messages.js
+index 0c4327b..44bdfd7 100644
+--- a/src/ui/settings/own-messages.js
++++ b/src/ui/settings/own-messages.js
+@@ -27,7 +27,7 @@ export default {
+     storageSessionOnly: 'Deze browser kan nu geen voortgang bewaren. Kopieer de back-uptekst hieronder voordat je dit tabblad sluit.',
+     volumeTitle: 'Hoe luid?',
+     noVoice: 'Dit toestel heeft geen stem voor deze taal.',
+-    cornerHint: 'Voor ouders: speeltijd, bewaren.',
++    cornerHint: 'Voor ouders: hoe het gaat, speeltijd.',
+     readAloudHelp: 'Toont of verbergt de knoppen “Lees voor”.',
+   },
+   en: {
+@@ -53,7 +53,7 @@ export default {
+     storageSessionOnly: 'This browser cannot save progress right now. Copy the backup text below before closing this tab.',
+     volumeTitle: 'How loud?',
+     noVoice: 'This device has no voice for this language.',
+-    cornerHint: 'For parents: time limits, saves.',
++    cornerHint: 'For parents: how it is going, play time.',
+     readAloudHelp: 'Shows or hides the “Read to me” buttons.',
+   },
+   ...west,
