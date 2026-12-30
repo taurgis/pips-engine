@@ -1,6 +1,6 @@
 # "How it is going": a page for parents in every Pip game
 
-Asked by the owner on 2026-12-30: statistics for parents in all games, most of all in the arithmetic game, and shared here where that can be. **State: a proposal with a working trial. Not built yet.**
+Asked by the owner on 2026-12-30: statistics for parents in all games, most of all in the arithmetic game, and shared here where that can be. **State: the design is chosen by the owner (2026-12-30), with a working trial. Not built yet: start at PA1 in section 5.**
 Why it is like this: [`research/parents.md`](research/parents.md). The trial: [`reference/parents/`](reference/parents/README.md).
 
 ## 1. What a parent sees
@@ -60,7 +60,7 @@ Pocket Forts has a corner of its own: it takes `play-log.js` and draws the page 
 ## 5. Packages
 | Id | What | After |
 | --- | --- | --- |
-| **PA1** | The engine: `engine.patch` made into finished code, the words in sixteen languages, tests of the page (nothing of it before the sum, arrow keys over six parts, an empty save), a section in `how-to.md`, a version | the owner's yes |
+| **PA1** | The engine: `engine.patch` made into finished code, the words in sixteen languages, tests of the page (nothing of it before the sum, arrow keys over six parts, an empty save), a section in `how-to.md`, a version | nothing: it can start |
 | **PA2** | Post: `post.patch` finished, its tests, `design.md` sections 5, 6 and 9, `architecture.md`, the privacy page. Its new words in every language it has by then | PA1, and nobody else in its `src/app/` |
 | **PA3** | Penguins first (`penguins.patch`), then Fireflies, Starfish, Burrow, Wind-Ups. A pull request each, with its words in sixteen languages and its privacy page | PA1 |
 | **PA4** | Sunfair | PA1 |
