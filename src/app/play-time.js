@@ -4,6 +4,7 @@
  */
 
 import { levelLimits } from '../platform/play-limits.js';
+import { fileDay } from '../platform/play-log.js';
 import { limitReached } from '../platform/play-time.js';
 
 const STORE_EVERY_S = 10;
@@ -37,7 +38,7 @@ export function createPlayTime(state, limits = levelLimits) {
      */
     add(dt) {
       const before = limitReached(state().save);
-      state().keep({ playToday: limits.add(state().save, dt) });
+      state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday: limits.add(state().save, dt) });
       unstored += dt;
       if (unstored >= STORE_EVERY_S) store();
       return !before && limitReached(state().save);
@@ -48,7 +49,7 @@ export function createPlayTime(state, limits = levelLimits) {
      */
     done() {
       const { playToday, rest } = limits.finish(state().save);
-      state().keep({ playToday });
+      state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday });
       store();
       return rest;
     },

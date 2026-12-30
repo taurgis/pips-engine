@@ -17,6 +17,7 @@ import { EXTRA_MINUTES, limitReached, today } from './play-time.js';
  */
 export function createPlayLimits({ counts = 'levels' } = {}) {
   return {
+    counts,
     /**
      * Add played seconds. One step counts for at most 5, so that a sleeping
      * device does not use up the day.

@@ -18,7 +18,7 @@
     "using-pips-engine": {
       "source": ".",
       "sourceType": "local",
-      "computedHash": "5a1d75d80ad3f02418d65b6203b1f19ed956a4289a5c2a7adfa5bb72f60cc539",
+      "computedHash": "7a05e4bbfca4e18facc632115a3ee1d57b801f8a0a5684555ff7b1f07cbbdc63",
       "agents": [
         "claude-code",
         "antigravity",
@@ -26,8 +26,8 @@
       ],
       "repoPath": "skills/using-pips-engine/SKILL.md",
       "installPath": ".agents/skills/using-pips-engine",
-      "installHash": "923aa25e21e661237fbc56a6e59ac5520cce12e57dba61828ec79d64938687f5",
-      "sourceHash": "5a1d75d80ad3f02418d65b6203b1f19ed956a4289a5c2a7adfa5bb72f60cc539"
+      "installHash": "2f642bcc55f0fb6d261d813c9eb769d2956097e6aa9bff4d3b31ef8bbad012da",
+      "sourceHash": "7a05e4bbfca4e18facc632115a3ee1d57b801f8a0a5684555ff7b1f07cbbdc63"
     }
   },
   "instructions": {},

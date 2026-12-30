@@ -16,7 +16,8 @@ import { icon } from '../base/icons.js';
 import { openLayer } from '../base/layer.js';
 import { watchMore } from '../base/more-below.js';
 import { childView } from './child.js';
-import { grownupsView, PARTS } from './grownups.js';
+import { detailTitle } from './corner-progress.js';
+import { grownupsView, partsOf } from './grownups.js';
 import { languageView } from './language.js';
 import messages from './messages.js';
 import { PAGES } from './pages.js';
@@ -45,6 +46,7 @@ const TITLES = {
  *   switches?: (save: any, change: (patch: Object) => void) => import('./switches.js').Switch[],
  *   qualities?: readonly { id: string, text: string }[],
  *   breaks?: readonly number[],
+ *   counts?: string,
  *   overlayClass?: string,
  *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
  *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
@@ -74,6 +76,7 @@ const TITLES = {
  *   onInstallChange: (listener: () => void) => void,
  *   crashAvailable: () => boolean,
  *   privacyPage?: () => string,
+ *   progress?: () => import('./corner-progress.js').Progress,
  *   onExtraTime: () => void,
  *   onLayer: (kind: string, onBack: () => void) => () => void,
  *   onClose: () => void,
@@ -97,7 +100,9 @@ export function createSettings(_root, callbacks, look = {}) {
   /** Message key to show on the grown-ups page after something was done. */
   let note = '';
   /** The part of the grown-ups corner that is open. */
-  let part = PARTS[0].id;
+  let part = '';
+  /** The tile of "How it is going" whose details are open. */
+  let detail = '';
   /** Set while this dialog makes room for the sum, which is not a real close. */
   let stepping = false;
   /** The first page: the settings, or the picker alone for the start screen's globe. */
@@ -137,11 +142,21 @@ export function createSettings(_root, callbacks, look = {}) {
     openVolume: () => enter('volume'),
     openLanguages: () => enter('language'),
     openGrownups: () => {
-      part = PARTS[0].id;
+      part = '';
       throughGate('grownups');
+    },
+    // What the game says for the page "How it is going"; without it that page is not there.
+    progress: callbacks.progress,
+    counts: look.counts,
+    detail: () => (current() === 'progress' ? detail : ''),
+    openDetail(id) {
+      detail = id;
+      // Back brings the focus to the tile that was tapped.
+      enter('progress', `progress-${id}`);
     },
     part: () => part,
     showPart(id, focus = false) {
+      if (screen.detail()) up();
       part = id;
       note = '';
       render();
@@ -169,7 +184,7 @@ export function createSettings(_root, callbacks, look = {}) {
         else up();
       });
     }
-    if (view === 'grownups') return grownupsView(screen);
+    if (view === 'grownups' || view === 'progress') return grownupsView(screen);
     return PAGES[view].view(screen);
   }
 
@@ -179,7 +194,8 @@ export function createSettings(_root, callbacks, look = {}) {
     let view = current();
     if (!unlocked && !OPEN_VIEWS.includes(view)) view = 'main';
     const focused = document.activeElement?.getAttribute?.('data-key');
-    const title = t(TITLES[view] ?? PAGES[view].title);
+    const title = view === 'progress' ? detailTitle(screen) : t(TITLES[view] ?? PAGES[view].title);
+    const corner = view === 'grownups' || view === 'progress';
     dialog.card.setAttribute('aria-label', title);
     dialog.closeButton?.setAttribute('aria-label', t('base.close'));
     const header = el('header', { class: 'settings-head' }, [
@@ -191,10 +207,10 @@ export function createSettings(_root, callbacks, look = {}) {
     ]);
     body.className = `settings settings--${view}`;
     // The corner keeps one size, so that its parts do not move when another opens.
-    dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
+    dialog.card.className = `modal-card settings-card${corner ? ' settings-card--corner' : ''}`;
     // Only the grown-ups corner zooms, and in some games what is behind the sum (the game's own style sheet
     // and zoom watch read one of these).
-    dialog.card.toggleAttribute?.('data-grownup', view === 'grownups');
+    dialog.card.toggleAttribute?.('data-grownup', corner);
     dialog.overlay.setAttribute('data-grownup', String(!OPEN_VIEWS.includes(view)));
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
@@ -209,22 +225,30 @@ export function createSettings(_root, callbacks, look = {}) {
     if (!body.contains(document.activeElement)) dialog.closeButton?.focus();
   }
 
-  function enter(view) {
-    const layer = { view, leave: null };
+  const refocus = (key) => {
+    if (key) body?.querySelector(`[data-key="${key}"]`)?.focus();
+  };
+
+  /** @param {string} view @param {string} [from] the button to go back to */
+  function enter(view, from) {
+    const layer = { view, from, leave: null };
     layers.push(layer);
     layer.leave = callbacks.onLayer('settings-page', () => {
       layers = layers.filter((other) => other !== layer);
       note = '';
       show();
+      refocus(from);
     });
     show();
   }
 
   /** Back to the page below, by the game's own button. */
   function up() {
-    layers.pop()?.leave();
+    const layer = layers.pop();
+    layer?.leave();
     if (current() === 'main') unlocked = false;
     show();
+    refocus(layer?.from);
   }
 
   function openShell() {
@@ -309,7 +333,7 @@ export function createSettings(_root, callbacks, look = {}) {
     open(name, options = {}) {
       if (dialog || gate) return;
       first = name === 'language' ? 'language' : 'main';
-      part = PARTS.some((other) => other.id === options.part) ? options.part : PARTS[0].id;
+      part = partsOf(screen).some((other) => other.id === options.part) ? options.part : '';
       // Asked for the corner alone: without the answer nothing is left open.
       if (name === 'grownups') throughGate('grownups', finish);
       else openShell();
