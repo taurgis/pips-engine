@@ -4,7 +4,7 @@ Versions that change a look say so on top, with "looks".
 
 ## 0.46.0
 
-**Looks**, only in a game that takes part: the grown-ups corner gets a first part, "How it is going", and on a phone its parts are one row of drawings. A game that takes this version and changes nothing stays as it is. How a game takes part: [`docs/how-to.md`](docs/how-to.md), "A game says how it is going".
+Commit `3f7dfa0`. **Looks**, only in a game that takes part: the grown-ups corner gets a first part, "How it is going", and on a phone its parts are one row of drawings. A game that takes this version and changes nothing stays as it is. How a game takes part: [`docs/how-to.md`](docs/how-to.md), "A game says how it is going".
 
 - `platform/play-log.js`: the days before today, four weeks of them (`cleanLog`, `fileDay`, `playedDays`, `mergeLog`). A game whose save has `playLog` keeps them.
 - `ui/settings/corner-progress.js` and `progress.css`: the page. Tiles to see in one look, details behind a tap. A game gives `progress()`; `ui/settings/progress-journey.js` makes it for a game of levels.
