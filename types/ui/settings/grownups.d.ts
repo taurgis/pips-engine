@@ -13,11 +13,19 @@ export function grownupsView(screen: {
  * In the order of Pocket Forts. `about` has a name of its own: there is no support link.
  * Each view takes what it needs from the screen.
  * @type {{ id: string, drawing: import('../base/icons.js').IconName, title: string,
- *          view(screen: any): HTMLElement[] }[]}
+ *          view(screen: any): HTMLElement[], needs?: string }[]}
  */
 export const PARTS: {
     id: string;
     drawing: import("../base/icons.js").IconName;
     title: string;
     view(screen: any): HTMLElement[];
+    needs?: string;
+}[];
+export function partsOf(screen: any): {
+    id: string;
+    drawing: import("../base/icons.js").IconName;
+    title: string;
+    view(screen: any): HTMLElement[];
+    needs?: string;
 }[];

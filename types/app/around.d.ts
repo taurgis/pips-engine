@@ -10,7 +10,7 @@
  * @param {(name: any, detail?: any) => void} deps.sfx
  * @param {(callbacks: any) => any} deps.createPrompts the cards
  * @param {(callbacks: any) => any} deps.createSettings the settings screen
- * @param {{ more(save: any): any }} deps.limits the play limits, for more time today
+ * @param {{ more(save: any): any, counts?: string }} deps.limits the play limits, for more time today
  * @param {{ exportSave: any, importSave(text: string): { status: string, save?: any }, resetProgress(save: any): any,
  *   storageWorks: any }} deps.store what the game's `platform/store.js` gives
  * @param {() => boolean} deps.crashAvailable whether this build can report crashes
@@ -52,6 +52,7 @@ export function createAround({ back, reader, install, state, playing, sfx, creat
     createSettings: (callbacks: any) => any;
     limits: {
         more(save: any): any;
+        counts?: string;
     };
     store: {
         exportSave: any;

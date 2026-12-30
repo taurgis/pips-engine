@@ -4,6 +4,7 @@
 export function createPlayLimits({ counts }?: {
     counts?: string;
 }): {
+    counts: string;
     /**
      * Add played seconds. One step counts for at most 5, so that a sleeping
      * device does not use up the day.
@@ -35,6 +36,7 @@ export function createPlayLimits({ counts }?: {
     more(save: any, now?: Date): any;
 };
 export namespace levelLimits {
+    export { counts };
     /**
      * Add played seconds. One step counts for at most 5, so that a sleeping
      * device does not use up the day.
@@ -43,7 +45,7 @@ export namespace levelLimits {
      * @param {number} seconds
      * @returns {Object} the new `playToday`
      */
-    function add(save: any, seconds: number, now?: Date): any;
+    export function add(save: any, seconds: number, now?: Date): any;
     /**
      * Count one finished level, and say which rest follows it: `'limit'` needs
      * a grown-up to go on, `'break'` is a soft reminder and starts counting
@@ -52,7 +54,7 @@ export namespace levelLimits {
      * @param {any} save
      * @returns {{ playToday: Object, rest: 'limit'|'break'|null }}
      */
-    function finish(save: any, now?: Date): {
+    export function finish(save: any, now?: Date): {
         playToday: any;
         rest: "limit" | "break" | null;
     };
@@ -63,5 +65,5 @@ export namespace levelLimits {
      * @param {any} save
      * @returns {Object} the new `playToday`
      */
-    function more(save: any, now?: Date): any;
+    export function more(save: any, now?: Date): any;
 }
