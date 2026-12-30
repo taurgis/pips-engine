@@ -119,7 +119,7 @@ export default {
     title: 'あそびのようす', week: 'この7日間', month: 'この4週間', played: 'あそんだ時間', noDays: 'あそんでいません',
     ask: 'いっしょに', here: 'この端末にだけ残ります', private: 'この記録はこの端末にだけ残ります。お子さまといっしょにご覧ください。',
     cornerHint: 'おうちの方へ：あそびのようす、時間。',
-    ofLevels: '／{of}レベル', levels: 'レベル', now: 'いまここ', clever: 'かい ひらめき', cleverTitle: 'ひらめき',
+    ofLevels: '／{of}レベル', levels: 'レベル', now: 'いまここ', clever: 'ひらめき', cleverTitle: 'ひらめき',
     cleverHelp: 'ピップがお子さまにかけた言葉です。', together: 'まずお子さまに答えてもらい、それからいっしょに試してみましょう。',
   },
   ko: {
