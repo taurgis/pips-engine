@@ -18,6 +18,7 @@ Looking changed three things: weekday names longer than four letters become sing
 ## What stays
 - At 320x568 the tiles scroll a little: 22 px in Penguins in Dutch and German, up to 53 px in Russian. At 375x667 nothing scrolls.
 - The focus goes back to the tile that was tapped, after both ways back.
+- The row of drawings in `progress.css` has 5 px between them, and it also lies on a phone on its side. Fireflies and Starfish list the parts there, with their words, and Fireflies asks 8 px between two buttons: both put that right in their own `corner.css`. The next version should take that in, so that those lines can go.
 
 ## Not checked
 - A real phone or tablet, a screen reader.
