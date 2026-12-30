@@ -16,5 +16,6 @@ export const UPDATE_CHECK_MS: number;
 export function requestPersistentStorage(_nav: any): Promise<boolean>;
 export function startUpdates(_options: any, _platform: any): {
     applyUpdate: () => void;
+    makeRoom: () => boolean;
 };
 export const linksOut: false;

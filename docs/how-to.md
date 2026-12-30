@@ -421,6 +421,8 @@ export const watchForCrashes = (options) => reports.watch(options);
 
 `crash-sdk.js` stays as it is, and `pwa.js` takes `startUpdates` from `platform/shell.js`. Without `loadSdk` nothing is available.
 
+A game that fetches files after its start (pictures, languages, a screen of its own) also calls `makeRoom()` of `startUpdates` on the tap that opens a level, and opens nothing when it says true: a new version has taken over, this page reloads, and its files are no longer there. Do nothing after that: a window that is closed then goes back in the history, and that calls the reload off. A file that changes its form gets a new name as well.
+
 | The game's file | What it becomes |
 | --- | --- |
 | `platform/back-navigation.js`, `install.js`, `pwa-core.js`, `play-limits.js` | gone; `back-navigation.js` of the engine, `createInstall` of `platform/shell.js`, `levelLimits` or `createPlayLimits({ counts })` |

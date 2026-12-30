@@ -1,6 +1,6 @@
 # "How it is going": a page for parents in every Pip game
 
-Asked by the owner on 2026-12-30: statistics for parents in all games, most of all in the arithmetic game, and shared here where that can be. **State: the design is chosen by the owner (2026-12-30). PA1, the engine, is built (0.45.0, [`progress/PA1.md`](progress/PA1.md)); a game takes part as [`how-to.md`](how-to.md) says.**
+Asked by the owner on 2026-12-30: statistics for parents in all games, most of all in the arithmetic game, and shared here where that can be. **State: the design is chosen by the owner (2026-12-30). PA1, the engine, is built (0.46.0, [`progress/PA1.md`](progress/PA1.md)); a game takes part as [`how-to.md`](how-to.md) says.**
 Why it is like this: [`research/parents.md`](research/parents.md). The trial: [`reference/parents/`](reference/parents/README.md).
 
 ## 1. What a parent sees

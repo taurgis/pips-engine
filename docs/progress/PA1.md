@@ -1,6 +1,6 @@
 # PA1: how it is going, the engine
 
-Status: done (0.45.0). The games take it in PA2 to PA5.
+Status: done (0.46.0). The games take it in PA2 to PA5.
 
 ## What the plan asks, and how it was checked
 
@@ -10,7 +10,7 @@ Status: done (0.45.0). The games take it in PA2 to PA5.
 | The words in sixteen languages | `ui/settings/progress-messages.js`; `tests/ui/settings/progress.test.js` asks every language for every text |
 | Nothing of it before the sum, arrow keys over six parts, an empty save | the same file |
 | Old saves, the day turning over, two tabs, starting over | `tests/platform/play-log.test.js`. Two faults of the trial were mended: a tab that was open while another started over brought the old days back, and starting over kept the date of a day that was over |
-| A section in `how-to.md`, a version | "A game says how it is going", 0.45.0 |
+| A section in `how-to.md`, a version | "A game says how it is going", 0.46.0 |
 | Looked at in 320x568, 375x667, 667x375 and 1024x768 | in Post and Penguins, empty and full; Dutch at every size, German and Arabic at some, Russian and Japanese at 320x568. Penguins asks to turn a phone on its side, so it has no 667x375 |
 
 Looking changed three things: weekday names longer than four letters become single letters (they ran together in Arabic), a phone on its side shows the tiles in four columns without the part's heading, and the Japanese word under the count of moments is shorter.
