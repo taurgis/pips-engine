@@ -31,7 +31,7 @@ test('a folder without tests of its own takes the nearest above, never all of th
 });
 
 test('a test that imports a changed file runs, wherever the file stands', () => {
-  const imports = (test) => (test === 'tests/app/game.test.js' ? ['src/ui/play/card.js'] : []);
+  const imports = (file) => (file === 'tests/app/game.test.js' ? ['src/ui/play/card.js'] : []);
   assert.deepEqual(pick(['src/ui/play/card.js'], TESTS, { imports }), ['tests/app/game.test.js', IMPORTS, 'tests/ui/play/card.test.js']);
 });
 
