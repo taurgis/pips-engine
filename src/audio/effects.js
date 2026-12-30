@@ -64,13 +64,12 @@ export function createEffects(sounds) {
   return { soundOf, effectPlan };
 }
 
+/** How long one step is heard, in seconds. */
+export const stepLength = (step) => (
+  step.type === 'note' ? soundingLength(step.voice, step.dur) : step.type === 'pop' ? 0.12 : step.dur);
+
 /** Seconds from the start of a plan until its last step has faded. */
-export function planLength(plan) {
-  return plan.reduce((longest, step) => {
-    const length = step.type === 'note' ? soundingLength(step.voice, step.dur) : step.type === 'pop' ? 0.12 : step.dur;
-    return Math.max(longest, step.at + length);
-  }, 0);
-}
+export const planLength = (plan) => plan.reduce((longest, step) => Math.max(longest, step.at + stepLength(step)), 0);
 
 const FLOOR = 0.0001;
 
@@ -92,18 +91,20 @@ function playTone(ctx, destination, at, { from, to, dur, peak, wave, attack }) {
 
 /**
  * Schedule a plan on `destination`, starting at `at` on the audio clock.
- * `budget` (a VoiceBudget) keeps a flurry of effects from piling up.
+ * `budget` (a VoiceBudget) keeps a flurry of effects from piling up: each note
+ * takes a voice of it, or each step when it says `everyStep`, and what finds none
+ * is left out. `important` may take the voices that are held back for it.
  */
-export function playEffect(ctx, destination, plan, at, budget = null) {
+export function playEffect(ctx, destination, plan, at, budget = null, important = true) {
   for (const step of plan) {
     const start = at + step.at;
+    const takesVoice = step.type === 'note' || budget?.everyStep;
+    if (budget && takesVoice && !budget.acquire(start, start + stepLength(step), important)) continue;
     if (step.type === 'noise') playNoise(ctx, destination, start, step.dur, step);
     else if (step.type === 'whoosh') playWhoosh(ctx, destination, start, step.dur, step);
     else if (step.type === 'pop') playPop(ctx, destination, start, step);
     else if (step.type === 'glide') playGlide(ctx, destination, start, step.dur, { ...step, type: step.wave });
     else if (step.type === 'tone') playTone(ctx, destination, start, step);
-    else if (!budget || budget.acquire(start, start + soundingLength(step.voice, step.dur), true)) {
-      playVoice(ctx, step.voice, destination, step.midi ? midiToFrequency(step.midi) : 0, start, step.dur, step.vel, step);
-    }
+    else playVoice(ctx, step.voice, destination, step.midi ? midiToFrequency(step.midi) : 0, start, step.dur, step.vel, step);
   }
 }

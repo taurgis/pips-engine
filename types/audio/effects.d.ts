@@ -9,13 +9,15 @@ export function createEffects(sounds: Readonly<Record<string, Sound>>): {
         call?: boolean;
     }) => any[];
 };
-/** Seconds from the start of a plan until its last step has faded. */
-export function planLength(plan: any): any;
 /**
  * Schedule a plan on `destination`, starting at `at` on the audio clock.
- * `budget` (a VoiceBudget) keeps a flurry of effects from piling up.
+ * `budget` (a VoiceBudget) keeps a flurry of effects from piling up: each note
+ * takes a voice of it, or each step when it says `everyStep`, and what finds none
+ * is left out. `important` may take the voices that are held back for it.
  */
-export function playEffect(ctx: any, destination: any, plan: any, at: any, budget?: any): void;
+export function playEffect(ctx: any, destination: any, plan: any, at: any, budget?: any, important?: boolean): void;
+export function stepLength(step: any): any;
+export function planLength(plan: any): any;
 /**
  * `by`: the field of `detail` that makes two calls two different sounds. `lead`:
  * seconds later than asked. `telling`: it says what happened, so Pip does not talk

@@ -19,7 +19,9 @@ export const SIZES = [{ width: 375, height: 667 }, { width: 1024, height: 768 }]
 /**
  * Where each screen is, from the start screen: the `data-key` of what opens it, or
  * `{ open, until }` for a screen that takes a while to come: `until` is a CSS
- * selector that is there once it has, such as `.home[hidden]`.
+ * selector that is there once it has, such as `.home[hidden]`. A screen that one
+ * button does not reach (a mistake, an end card) has a function as `open`: it is
+ * given the page on the start screen and plays its way there.
  */
 export const SCREENS = { start: null, map: 'map', settings: 'settings', play: 'play' };
 // Not 4190: browsers refuse a list of ports, and that one is on it (WebKit holds to it).
@@ -78,7 +80,8 @@ async function look(browser, url, { size, open, until, axe, wait }) {
   try {
     await page.goto(url);
     await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 60_000 });
-    if (open) await page.click(`[data-key="${open}"]`, { timeout: 30_000 });
+    if (typeof open === 'function') await open(page);
+    else if (open) await page.click(`[data-key="${open}"]`, { timeout: 30_000 });
     if (until) await page.waitForSelector(until, { state: 'attached', timeout: 60_000 });
     await page.waitForTimeout(wait);
     if (!axe) return errors;
@@ -92,7 +95,7 @@ async function look(browser, url, { size, open, until, axe, wait }) {
 
 /**
  * Every line found, as `screen width: what`. `url` is the served game.
- * @typedef {string|null|{ open: string, until: string }} Screen
+ * @typedef {string|null|{ open: string|((page: any) => Promise<unknown>), until?: string }} Screen
  * @param {{ browser: any, url: string, axe?: { source: string }, screens?: Record<string, Screen>, wait?: number }} how
  */
 export async function lookAround({ browser, url, axe, screens = SCREENS, wait = 3000 }) {

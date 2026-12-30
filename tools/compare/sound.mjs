@@ -5,6 +5,11 @@
  * node_modules. The old one is rendered twice, to know that the meter itself is
  * steady.
  *
+ * Chromium now and then renders a second of the same code another way (seen in a
+ * long script: one of a few hundred, far under what is heard). Then both are
+ * rendered more often, and a second of the new one is the same when one of its
+ * renders gives it as one of the old renders does.
+ *
  * A game with more to hear than the script knows says it in its own
  * `tools/compare-sound.js`, which exports `more({ audio, then, speechBus })`. The
  * one of the new checkout, or else of the old one, is played to both.
@@ -42,25 +47,50 @@ function apart(a, b) {
   return x.length === y.length ? x.reduce((most, value, i) => Math.max(most, Math.abs(value - y[i])), 0) : Infinity;
 }
 
-/** The seconds in which two renders differ, and by how much at most anywhere. */
-function differences(a, b) {
-  const most = Array.from({ length: Math.max(a.takes.length, b.takes.length) }, (_, second) => apart(a.takes[second], b.takes[second]));
-  return { seconds: most.flatMap((value, second) => (value > SAME ? [second] : [])), most: Math.max(...most) };
+/** The most times that each side is rendered, when a second comes out in more than one way. */
+const MOST_RENDERS = 5;
+
+/**
+ * Per second, the smallest difference between any new take and any old one, and
+ * the largest among the old ones.
+ */
+function measured(olds, news) {
+  const count = Math.max(...[...olds, ...news].map((render) => render.takes.length));
+  return Array.from({ length: count }, (_, second) => {
+    const before = olds.map((render) => render.takes[second]);
+    const after = news.map((render) => render.takes[second]);
+    return {
+      off: Math.min(...after.flatMap((take) => before.map((old) => apart(old, take)))),
+      noise: Math.max(...before.map((take) => apart(before[0], take))),
+    };
+  });
 }
 
 export async function compareSound(oldDir, newDir) {
   const also = [newDir, oldDir].map((dir) => resolve(dir, 'tools/compare-sound.js')).find((file) => existsSync(file)) ?? null;
   const browser = await chromium.launch();
+  const render = (dir) => heardIn(browser, resolve(dir), also);
   try {
-    const before = await heardIn(browser, resolve(oldDir), also);
-    const again = await heardIn(browser, resolve(oldDir), also);
-    const noise = differences(before, again);
-    if (noise.seconds.length) throw new Error(`the meter is not steady: two renders of the old one differ by ${noise.most}`);
-    const after = await heardIn(browser, resolve(newDir), also);
-    const loud = before.takes.filter((take) => take.rms > 0.001).length;
-    if (loud < before.takes.length / 2) throw new Error(`only ${loud} of ${before.takes.length} seconds sound: nothing to compare`);
-    const { seconds: differ, most } = differences(before, after);
-    return { differ, most, noise: noise.most, seconds: before.takes.length, loud, events: before.events };
+    const olds = [await render(oldDir), await render(oldDir)];
+    const news = [await render(newDir)];
+    const loud = olds[0].takes.filter((take) => take.rms > 0.001).length;
+    if (loud < olds[0].takes.length / 2) throw new Error(`only ${loud} of ${olds[0].takes.length} seconds sound: nothing to compare`);
+    let seconds = measured(olds, news);
+    while (seconds.some(({ off }) => off > SAME) && news.length < MOST_RENDERS) {
+      olds.push(await render(oldDir));
+      news.push(await render(newDir));
+      seconds = measured(olds, news);
+    }
+    return {
+      differ: seconds.flatMap(({ off }, second) => (off > SAME ? [second] : [])),
+      most: Math.max(...seconds.map(({ off }) => off)),
+      noise: Math.max(...seconds.map(({ noise }) => noise)),
+      unsteady: seconds.flatMap(({ noise }, second) => (noise > SAME ? [second] : [])),
+      renders: news.length,
+      seconds: olds[0].takes.length,
+      loud,
+      events: olds[0].events,
+    };
   } finally {
     await browser.close();
   }
@@ -72,9 +102,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('usage: npm run compare:sound -- <old checkout> <new checkout>');
     process.exit(2);
   }
-  const { differ, most, noise, seconds, loud, events } = await compareSound(oldDir, newDir);
+  const { differ, most, noise, unsteady, renders, seconds, loud, events } = await compareSound(oldDir, newDir);
   console.log(`${seconds} seconds rendered, ${loud} with sound, ${events} things done in them`);
-  console.log(`largest difference: ${most.toExponential(1)} (two renders of the old one: ${noise.toExponential(1)})`);
+  console.log(`largest difference: ${most.toExponential(1)} (among renders of the old one: ${noise.toExponential(1)})`);
+  if (unsteady.length) console.log(`the old one itself came out in more than one way in seconds: ${unsteady.join(', ')}`);
+  if (renders > 1) console.log(`the new one was rendered ${renders} times`);
   console.log(differ.length ? `DIFFERENT in seconds: ${differ.join(', ')}` : 'SAME');
   process.exit(differ.length ? 1 : 0);
 }
