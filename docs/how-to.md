@@ -74,7 +74,7 @@ A figure is what wears the actor line, with what hangs beside that line in one g
 ## The sound of a game, before and after
 `compare:sound` builds both checkouts and plays each one's own `createAudio()` into an offline context in Chromium, on a made-up clock: every theme for ten seconds (one without a written tune for a minute, and again around a mute), every sound with its kinds, two calls close together, sounds cut short, Pip's lines, a line being read, muting, hiding and the sliders (`tools/compare/sound-probe.js`), about four minutes of sound.
 A game with more to hear (a park round you, a ride) says it in its own `tools/compare-sound.js`: `export function more({ audio, then, speechBus })`, where `then(seconds, run)` does something that long after what came before. The one of the new checkout is played to both.
-It renders the old one twice and the new one once, and compares sample by sample. Two renders of the same code differ by some millionths, so up to 0.00002 counts as the same; a button that is 2% louder is 200 times that.
+It renders the old one twice and the new one once, and compares sample by sample. Two renders of the same code differ by some millionths, so up to 0.00002 counts as the same; a button that is 2% louder is 200 times that. The page holds on to every node it makes: Chromium otherwise clears finished ones away at a moment of its own, and the tail of a filter then differs. A long script can still get a second in one of two ways now and then. Then each side is rendered up to five times, and a second is the same when a render of the new one gives it as a render of the old one does; the limit itself stays.
 It takes about two minutes. It does not look at `createReader`, which makes no sound of its own, and it says nothing about how a device plays it.
 
 ## Measuring on a real device
@@ -298,6 +298,11 @@ Steps 1 to 4 above, and then:
 | `sfxRoom` | how much of the effects goes into the room (0.1) |
 | `pipWait` | the longest Pip waits for an effect that tells something, in seconds (2.5) |
 | `createMusic` | only for a music engine of its own on top of the engine's (below) |
+| `still` | the effects of something that moves on by itself: they do not hold up the building of notes (none) |
+| `tune(music, scene)` | sets the music for a scene, when it has more to set than the theme. `retune()` asks for it again, after what it goes by has changed |
+| `busy(scene, moving)` | whether the building of notes has to wait (while something may still move) |
+| `createBudget(clock)` | the voices of the effects (12 notes). With `everyStep`, every step of an effect takes one. It may have `clear()`, called when the sound stops |
+| `beside(ctx, output, budget, seed)` | sounds that go on by themselves, such as the place round the child: `{ gain, underSpeech, tick(lookahead), stop() }` |
 | `env` | for tests |
 
 A game with more in its music than the themes hand in gives `new MusicEngine(ctx, graph, { themes, seed, now, ... })` what differs:
@@ -306,7 +311,7 @@ A game with more in its music than the themes hand in gives `new MusicEngine(ctx
 - A class that extends it says how loud a layer is (`levelOf`), on which bar a new song begins (`startBar`) and what goes on beside the song (`everyStep`).
 - A theme arranged its own way gives `arrange(theme, seed, index)` and `ranges(theme)`, and builds its bars with `openBar` of `audio/music/song.js`. Tunes that take turns call `phraseAt` with `count` and `after`.
 
-A game that owns more than the themes, sounds and sliders, such as what is heard of the place around you, keeps its own way in, and takes the parts it shares from here.
+A game that owns more than the themes, sounds and sliders, such as what is heard of the place around you, keeps its `createAudio` as a thin layer round `createSound`: it gives the arguments above and adds its own calls. Sunfair does that for its park.
 
 2. A sound of the book is `{ trim, plan }`, with what it needs of: `by`, `lead`, `telling`, `dip`, `gap`, `apart`, `channel`, `cuts`, `call`. What each does stands at the top of `audio/effects.js`. `createEffects(SOUNDS)` gives `soundOf` and `effectPlan`; `planLength` and `playEffect` come from the same file.
 3. The recipes import their steps from `pips-engine/audio/steps.js` and their notes from `pips-engine/audio/music/theory.js`.

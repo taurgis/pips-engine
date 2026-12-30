@@ -19,13 +19,15 @@
  * - `close` is for leaving the game for good: nothing sounds after it.
  *
  * A game gives its themes (music/themes.js of its own), its book of effects
- * (effects.js) and the volumes it starts with.
+ * (effects.js) and the volumes it starts with; one with more to hear, the rest of
+ * the arguments of `createSound`.
  */
 
 import { MusicEngine } from './music/engine.js';
 import { createSequencer, advanceSequencer, VoiceBudget, SCHEDULER_INTERVAL_MS, LOOKAHEAD_S } from './music/sequencer.js';
 import { hashSeed, mulberry32 } from './music/theory.js';
-import { createEffects, planLength, playEffect } from './effects.js';
+import { createEffects } from './effects.js';
+import { createEffectTurns } from './effect-turns.js';
 import { createClockWatch } from './clock-watch.js';
 import { createPipTurns, WAIT_MS } from './pip-turns.js';
 import { buildGraph, busGains, mergeVolumes, DUCK_UNDER_SPEECH, MUSIC_CUTOFF_HZ, SPEECH_CUTOFF_HZ } from './mixer.js';
@@ -34,17 +36,12 @@ import { speechBus } from './speech-bus.js';
 const SFX_VOICE_CAP = 12;
 /** Notes of the music are built only this long after the last sign of movement. */
 const STILL_AFTER_MS = 2000;
-const SAME_SOUND_GAP_S = 0.05; // the same note twice at once would only cancel or clip
 const SLEEP_AFTER_MUTE_MS = 100;
-/** A call (effects.js) this soon after another would talk over it, and is left out. */
-const CALL_GAP_S = 0.25;
 /** A kept effect starts this much later, so that the mix has faded in again. */
 const WAKE_LEAD_S = 0.12;
 /** After a silence this long the music starts its tune again instead of going on. */
 const PAUSE_MS = 2000;
 const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
-/** How fast a sound on a channel of one fades when the next one ends it (a time constant, in seconds). */
-const CHANNEL_FADE_S = 0.06;
 /** A button, or Step back, ends what Pip was about to say. */
 const HUSHES = Object.freeze(['button', 'undo']);
 
@@ -59,7 +56,18 @@ const HUSHES = Object.freeze(['button', 'undo']);
  *   suspend(): void,
  *   resume(): void,
  *   close(): void,
+ *   retune(): void,
  * }} Sound
+ *
+ * @typedef {{
+ *   gain: any,
+ *   underSpeech: number,
+ *   tick(lookahead: number): void,
+ *   stop(): void,
+ * }} Beside sounds that go on by themselves, such as the place round the child:
+ *   `gain` is the gain of their own way out, turned down to `underSpeech` while a
+ *   line is read aloud; `tick` plans them `lookahead` seconds ahead, while the
+ *   effects can be heard, and `stop` ends what is planned
  */
 
 /**
@@ -72,26 +80,43 @@ const HUSHES = Object.freeze(['button', 'undo']);
  *   sfxRoom?: number,
  *   pipWait?: number,
  *   createMusic?: (ctx: any, graph: any, options: { themes: any, seed: number, now: () => number }) => MusicEngine,
+ *   still?: readonly string[],
+ *   tune?: (music: any, scene: any) => void,
+ *   busy?: (scene: any, moving: boolean) => boolean,
+ *   createBudget?: (clock: () => number) => {
+ *     acquire(start: number, end: number, important?: boolean): boolean, everyStep?: boolean, clear?: () => void,
+ *   },
+ *   beside?: (ctx: any, output: any, budget: any, seed: number) => Beside | null,
  *   env?: { window?: any, document?: any, seed?: number, now?: () => number },
  * }} game `themes` by id, with a `menu` among them, and which one each scene plays;
  *   `sounds`: the book of effects; `volumes`: where the sliders start; `hushes`: the
  *   effects that end what Pip was about to say; `sfxRoom`: see mixer.js;
  *   `pipWait`: the longest (s) Pip waits for an effect that tells something (2.5);
- *   `createMusic`: a music engine of the game's own on top of this one. `env` is
- *   for tests; its `now` is a clock in milliseconds that runs while the audio
- *   clock does not.
+ *   `createMusic`: a music engine of the game's own on top of this one. `still`:
+ *   the effects of something that moves on by itself, which do not hold up the
+ *   building of notes; `tune`: sets the music for a scene (its theme), again on
+ *   `retune`; `busy`: whether building has to wait, told whether something on
+ *   screen may still move; `createBudget`: the voices of the effects (12), and of
+ *   what sounds beside them; with `everyStep` every step of an effect takes one,
+ *   not only its notes; `beside`: what goes on beside the effects, made with the
+ *   context. `env` is for tests; its `now` is a clock in milliseconds that runs
+ *   while the audio clock does not.
  * @returns {Sound}
  */
 export function createSound({
   themes, themeForScene, sounds, volumes: startVolumes, hushes = HUSHES, sfxRoom, pipWait,
-  createMusic = (ctx, graph, options) => new MusicEngine(ctx, graph, options), env = {},
+  createMusic = (ctx, graph, options) => new MusicEngine(ctx, graph, options),
+  still = [], tune = (music, scene) => music.setTheme(themeForScene(scene)), busy = (scene, moving) => moving,
+  createBudget = () => new VoiceBudget(SFX_VOICE_CAP, 2), beside = () => null, env = {},
 }) {
   const win = env.window ?? (typeof window !== 'undefined' ? window : null);
   const doc = env.document ?? (typeof document !== 'undefined' ? document : null);
   const seed = env.seed ?? (Date.now() >>> 0);
   const now = env.now ?? (() => win?.performance?.now() ?? Date.now());
-  const { soundOf, effectPlan } = createEffects(sounds);
+  const book = createEffects(sounds);
+  const { soundOf } = book;
   const endsLine = new Set(hushes);
+  const standsStill = new Set(still);
 
   let ctx = null;
   let graph = null;
@@ -106,34 +131,28 @@ export function createSound({
   let volumes = { ...startVolumes };
   let scene = 'menu';
   let waitingSound = null;
-  /** The audio clock at which the last effect that tells something ends. */
-  let tellingUntil = 0;
   /** When the music last got a step, by the clock that also runs while audio does not. */
   let playedAt = null;
   /** Until when something on screen may still be moving. */
   let movingUntil = 0;
 
   const sequencer = createSequencer(0);
-  const budget = new VoiceBudget(SFX_VOICE_CAP, 2);
-  const rng = mulberry32(hashSeed(seed, 'sfx'));
-  const lastPlayed = new Map();
-  let calledAt = -Infinity;
-  /** When the last of each sound that plays apart starts. */
-  const lastStart = new Map();
-  /** The gain that the sound now on each channel goes through. */
-  const channels = new Map();
-
+  const budget = createBudget(() => ctx.currentTime);
+  /** @type {Beside | null} */
+  let other = null;
   const audible = () => !muted && !suspended && !doc?.hidden;
   const theme = () => themes[engine?.themeId ?? themeForScene(scene)];
   const moving = () => { movingUntil = now() + STILL_AFTER_MS; };
   const watch = createClockWatch(now, () => Boolean(ctx) && audible(), () => wake());
+  const rng = mulberry32(hashSeed(seed, 'sfx'));
+  const turns = createEffectTurns({ context: () => ctx, output: () => graph.sfx, book, theme, rng, budget, dip });
   const pip = createPipTurns({
     win,
     now,
     context: () => ctx,
     output: () => graph.sfx,
     quiet: () => !audible() || speaking,
-    telling: () => tellingUntil,
+    telling: turns.telling,
     dip: (to) => dip(to),
     wait: pipWait,
   });
@@ -147,42 +166,10 @@ export function createSound({
     })?.catch?.(() => {});
   }
 
-  /** End the sound that is on a channel, without a click. */
-  function silence(channel) {
-    channels.get(channel)?.gain.setTargetAtTime(0, ctx.currentTime, CHANNEL_FADE_S);
-    channels.delete(channel);
-  }
-
-  /** Where an effect plays: one on a channel gets a gain of its own, so that it can be cut off. */
-  function outputFor(sound) {
-    if (!sound.channel) return graph.sfx;
-    silence(sound.channel);
-    const gain = ctx.createGain();
-    gain.connect(graph.sfx);
-    channels.set(sound.channel, gain);
-    return gain;
-  }
-
   /** One effect, and after it Pip's line if it has one (`detail.then`). */
   function play(name, detail, lead = 0.005) {
-    const sound = soundOf(name);
-    const at = ctx.currentTime;
-    const key = sound.by ? `${name}-${detail[sound.by] ?? ''}` : name;
-    // A channel's next sound is never the same one twice: it ends the one before.
-    if (!sound.channel && at - (lastPlayed.get(key) ?? -Infinity) < (sound.gap ?? SAME_SOUND_GAP_S)) return;
-    lastPlayed.set(key, at);
-    let start = at + lead + (sound.lead ?? 0);
-    if (sound.apart) {
-      start = Math.max(start, (lastStart.get(name) ?? -Infinity) + sound.apart);
-      lastStart.set(name, start);
-    }
-    const call = Boolean(sound.call?.(detail)) && at - calledAt >= CALL_GAP_S;
-    if (call) calledAt = at;
-    const plan = effectPlan(name, theme(), rng, detail, { call });
-    playEffect(ctx, outputFor(sound), plan, start, budget);
-    if (sound.telling) tellingUntil = Math.max(tellingUntil, start + planLength(plan));
-    if (sound.dip) dip(sound.dip);
-    if (detail.then && !speaking) pip.say(detail.then.text, detail.then.mood ?? 'talk', start - at + planLength(plan));
+    const ends = turns.play(name, detail, lead);
+    if (ends !== null && detail.then && !speaking) pip.say(detail.then.text, detail.then.mood ?? 'talk', ends);
   }
 
   /** What came while the context slept, once, and only if it is still fresh. */
@@ -220,10 +207,18 @@ export function createSound({
     });
   }
 
+  /** What goes on beside the effects, a moment ahead. Silent when the effects are turned down to nothing. */
+  function surround() {
+    if (!other || ctx?.state !== 'running' || !audible()) return;
+    if (volumes.master > 0 && volumes.sfx > 0) other.tick(LOOKAHEAD_S);
+    else other.stop();
+  }
+
   /** The timer's own turn: the music, then, while nothing moves, a bit of the room or of a note. */
   function beat() {
     tick();
-    if (!ctx || ctx.state !== 'running' || now() < movingUntil || volumes.master <= 0) return;
+    surround();
+    if (!ctx || ctx.state !== 'running' || busy(scene, now() < movingUntil) || volumes.master <= 0) return;
     graph.fillRoom();
     if (volumes.music > 0) engine.build();
   }
@@ -232,6 +227,8 @@ export function createSound({
     if (timer !== null) win.clearInterval(timer);
     timer = null;
     sequencer.nextTime = 0; // start fresh later, without catching up
+    other?.stop();
+    budget.clear?.();
   }
 
   function clearSleep() {
@@ -251,6 +248,7 @@ export function createSound({
       [graph.master.gain, gains.master],
       [graph.music.gain, gains.music * (speaking ? DUCK_UNDER_SPEECH : 1)],
       [graph.sfx.gain, gains.sfx],
+      ...(other ? [[other.gain, speaking ? other.underSpeech : 1]] : []),
     ];
     for (const [param, value] of targets) {
       if (immediate) param.value = value;
@@ -283,7 +281,8 @@ export function createSound({
     // The room comes later: making it here would hold up the picture at the first tap.
     graph = buildGraph(ctx, { later: true, sfxRoom });
     engine = createMusic(ctx, graph, { themes, seed, now });
-    engine.setTheme(themeForScene(scene));
+    tune(engine, scene);
+    other = beside(ctx, graph.sfx, budget, seed);
     applyGains(true);
     for (const type of GESTURES) win.addEventListener?.(type, onGesture, true);
     return true;
@@ -335,11 +334,15 @@ export function createSound({
       pip.hush(); // what Pip was about to say belongs to the screen before
       scene = name;
       moving(); // a screen or a level comes in
-      engine?.setTheme(themeForScene(name));
+      if (engine) tune(engine, name);
       applyGains();
     },
+    /** What the game's own `tune` goes by has changed. */
+    retune() {
+      if (engine) tune(engine, scene);
+    },
     sfx(name, detail = {}) {
-      moving(); // most sounds come with something that moves
+      if (!standsStill.has(name)) moving(); // most sounds come with something that moves
       if (endsLine.has(name)) pip.hush();
       const sound = soundOf(name);
       if (!ctx || !audible() || !sound) return;
@@ -347,7 +350,7 @@ export function createSound({
         if (detail.keep) waitingSound = { name, detail, until: now() + WAIT_MS };
         return;
       }
-      if (sound.cuts) silence(sound.cuts);
+      if (sound.cuts) turns.cut(sound.cuts);
       play(name, detail);
     },
     /** Pip's chirps for a line. Silent while the device voice reads. */
@@ -376,11 +379,12 @@ export function createSound({
       stopMusic();
       clearSleep();
       for (const type of GESTURES) win?.removeEventListener?.(type, onGesture, true);
-      channels.clear();
+      turns.clear();
       ctx?.close?.()?.catch?.(() => {});
       ctx = null;
       graph = null;
       engine = null;
+      other = null;
     },
   };
 }

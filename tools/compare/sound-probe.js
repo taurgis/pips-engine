@@ -132,6 +132,24 @@ function packed(data) {
 }
 
 /**
+ * Holds on to every node that the context makes. Chromium else clears away one
+ * that has ended at a moment of its own, and what was left of a filter's tail
+ * then differs from one render to the next.
+ */
+function keepNodes(context) {
+  const kept = [];
+  for (const name of Object.getOwnPropertyNames(BaseAudioContext.prototype)) {
+    if (!name.startsWith('create') || name === 'createBuffer' || name === 'createPeriodicWave') continue;
+    const make = context[name].bind(context);
+    context[name] = (...args) => {
+      const node = make(...args);
+      kept.push(node);
+      return node;
+    };
+  }
+}
+
+/**
  * For every theme a scene that plays it: a game may name its scenes by the theme or by a number.
  */
 const scenesOf = (THEMES, themeForScene) => Object.keys(THEMES).map((id) => ({
@@ -151,6 +169,7 @@ async function render({ createAudio, SOUND_NAMES, THEMES, themeForScene, speechB
   });
   const { events, seconds } = script({ audio, names: [...SOUND_NAMES], scenes: scenesOf(THEMES, themeForScene), speechBus, more });
   ctx = new OfflineAudioContext(2, seconds * RATE, RATE);
+  keepNodes(ctx);
   const holdAt = ctx.suspend.bind(ctx);
   const goOn = ctx.resume.bind(ctx);
   // To the game this is a context that runs and takes no notice of being put to sleep.
