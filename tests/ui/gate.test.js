@@ -33,6 +33,19 @@ function open(context) {
   };
 }
 
+/** The clocks of a test: the timers, the date, and the one that only goes forward. */
+function clocks(context) {
+  let passed = 1000;
+  context.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 10_000_000 });
+  context.mock.method(performance, 'now', () => passed);
+  return {
+    tick(ms) {
+      passed += ms;
+      context.mock.timers.tick(ms);
+    },
+  };
+}
+
 /** One wrong answer in a dialog that is closed again. */
 function failOnce(context) {
   const sum = open(context);
@@ -43,7 +56,7 @@ function failOnce(context) {
 }
 
 test('three wrong answers spread over three dialogs give the wait, which counts down', (context) => {
-  context.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 1_000_000 });
+  const clock = clocks(context);
   assert.match(failOnce(context), /Try again! \(2 left\)/);
   assert.match(failOnce(context), /\(1 left\)/);
   assert.match(failOnce(context), /Try again in 30\ss/);
@@ -55,14 +68,26 @@ test('three wrong answers spread over three dialogs give the wait, which counts 
   sum.keyboard(...sum.right(), 'Enter');
   assert.equal(sum.seen.passed, false, 'even the right answer has to wait');
 
-  context.mock.timers.tick(10_000);
+  clock.tick(10_000);
   assert.match(sum.note(), /in 20\ss/);
-  context.mock.timers.tick(GATE_COOLDOWN_MS - 10_000);
+  clock.tick(GATE_COOLDOWN_MS - 10_000);
   assert.equal(sum.note(), '');
   assert.equal(sum.key('ok').disabled, false);
   sum.type(sum.right());
   assert.equal(sum.seen.passed, true);
   assert.equal(sum.seen.closed, true);
+});
+
+test('setting the clock back does not make the wait longer', (context) => {
+  const clock = clocks(context);
+  for (let i = 0; i < 3; i += 1) failOnce(context);
+  context.mock.timers.setTime(10_000_000 - 3_600_000);
+  const sum = open(context);
+  assert.match(sum.note(), /in 30\ss/);
+  clock.tick(GATE_COOLDOWN_MS);
+  assert.equal(sum.key('ok').disabled, false);
+  sum.type(sum.right());
+  assert.equal(sum.seen.passed, true);
 });
 
 test('a right answer starts the count again', (context) => {

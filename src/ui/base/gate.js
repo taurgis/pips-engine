@@ -14,6 +14,9 @@ import {
 } from './parental-gate.js';
 import './register.js';
 
+/** The wait is counted on a clock that nobody can set back. */
+const now = () => globalThis.performance.now();
+
 /**
  * Wrong answers, the wait and the open question, kept between dialogs: closing
  * and opening again changes none of them.
@@ -74,7 +77,7 @@ export function openGate({ onPass, onClose }) {
 
   /** While the wait runs, the keys are off and the seconds count down. */
   function wait() {
-    const left = lockSecondsLeft(state, Date.now());
+    const left = lockSecondsLeft(state, now());
     // A button that is turned off would lose the focus to the page.
     if (left > 0 && keys.includes(/** @type {HTMLButtonElement} */ (document.activeElement))) answer.focus();
     for (const key of keys) key.disabled = left > 0;
@@ -91,7 +94,7 @@ export function openGate({ onPass, onClose }) {
   function submit() {
     if (!typed) return;
     const right = isCorrect(challenge, typed);
-    const attempt = registerAttempt(state, right, Date.now());
+    const attempt = registerAttempt(state, right, now());
     state = attempt.state;
     challenge = null;
     if (right) {
@@ -106,7 +109,7 @@ export function openGate({ onPass, onClose }) {
   }
 
   function press(key) {
-    if (lockSecondsLeft(state, Date.now()) > 0) return;
+    if (lockSecondsLeft(state, now()) > 0) return;
     if (key === 'ok') {
       submit();
       return;

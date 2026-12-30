@@ -52,5 +52,13 @@
       "levels": [1, 55, 135]
     },
     "clarity": [11, 36, 66, 96, 126, 156, 186]
+  },
+  "pips-pocket-forts": {
+    "onlyNamed": true
+  },
+  "pips-post": {
+    "branch": "develop",
+    "pullRequests": false,
+    "onlyNamed": true
   }
 }

@@ -2,6 +2,20 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.46.1
+
+No look changes. Faults that a look through the engine found are mended. A game that takes this version and changes nothing has them all; a game whose privacy page names the four weeks of play time changes that sentence.
+
+- `platform/back-navigation.js`: a layer that closed and another that opened before `history.go` had answered could make one later Back take two steps, out of the game. The history is now left alone until the answer is there.
+- `platform/store.js`: a page of before an update, still open in another tab, wrote away the fields that it did not know. It now writes them back as they stood. This helps from the next version that adds a field.
+- `platform/store.js`: a restored copy no longer sets back the time that was played today. What the device counted today stays.
+- `platform/play-log.js`: a clock that was far ahead once emptied the history for parents. The last 28 days **with play** are kept, not 28 days of the calendar. The page shows the same as before.
+- `audio/read-aloud.js`: on a device without any voice the read-aloud button stayed and did nothing. After a wait it is no longer offered, until a voice is listed. A button that is already on the screen stays until that screen is left.
+- `look/warm.js`: a fault while preparing a level could leave the board hidden.
+- `ui/base/dialog.js`: of two dialogs over each other, only the upper one hears Escape and Tab, and a dialog that opens another when it closes leaves the focus with it.
+- `ui/base/gate.js`: the wait after wrong answers is counted on `performance.now()`, so setting the clock back no longer makes it hours.
+- `app/menus.js`: when a level could not be made ready, Play answers the next tap again.
+
 ## 0.46.0
 
 Commit `3f7dfa0`. **Looks**, only in a game that takes part: the grown-ups corner gets a first part, "How it is going", and on a phone its parts are one row of drawings. A game that takes this version and changes nothing stays as it is. How a game takes part: [`docs/how-to.md`](docs/how-to.md), "A game says how it is going".

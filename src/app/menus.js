@@ -100,6 +100,10 @@ export function createMenus({
     const turn = ++asked;
     wait.then(() => {
       if (turn === asked) open();
+    }, (error) => {
+      // Play answers the next tap again, and the fault goes where all faults go.
+      if (turn === asked) opening = false;
+      window.setTimeout(() => { throw error; });
     });
   }
 

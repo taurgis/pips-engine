@@ -8,11 +8,16 @@
  * - No URL is ever passed to the history, so the address stays as it is.
  * - Closing a layer from the game calls `history.go`; the `popstate` that
  *   follows is ignored, also when another layer opens in the same moment.
+ * - `history.go` answers later. Until it has, the history is left alone: a
+ *   layer that opens in between gets its entry when the answer is there.
  * - Forward to a layer that was closed bounces back, so nothing behind the
  *   grown-ups' sum opens again.
  */
 
 export const NAV_STATE_KEY = '__pipNav';
+
+/** A browser that never answers `history.go` is not waited for longer than this. */
+const ANSWER_MS = 2000;
 
 function makeSessionId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -30,6 +35,8 @@ function buildHistoryState(baseState, session, depth, id) {
  * @param {object} [options]
  * @param {Window|object} [options.win] window-like EventTarget (`addEventListener`/`removeEventListener`)
  * @param {History|object} [options.history] history-like object (`state`, `pushState`, `replaceState`, `go`)
+ * @param {(fn: () => void, ms: number) => any} [options.setTimer] injectable for tests
+ * @param {(id: any) => void} [options.clearTimer]
  */
 export function createBackNavigation(options = {}) {
   const win = options.win !== undefined ? options.win : (typeof window !== 'undefined' ? window : null);
@@ -41,12 +48,15 @@ export function createBackNavigation(options = {}) {
     && typeof hist.go === 'function',
   );
 
+  const setTimer = options.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
+  const clearTimer = options.clearTimer ?? ((id) => clearTimeout(id));
   const sessionId = makeSessionId();
   /** @type {Array<{ id: string, kind: string, onBack: () => void }>} */
   const stack = [];
   let nextSeq = 1;
   let syncedDepth = 0;
   let pendingProgrammaticPop = 0;
+  let answerTimer = null;
   let syncScheduled = false;
   let disposed = false;
 
@@ -68,19 +78,37 @@ export function createBackNavigation(options = {}) {
     }
   };
 
+  const stopWaiting = () => {
+    if (answerTimer !== null) clearTimer(answerTimer);
+    answerTimer = null;
+  };
+
+  /** Moves through the history. The answer is a `popstate`, later. */
+  const travel = (delta) => {
+    pendingProgrammaticPop += 1;
+    try {
+      hist.go(delta);
+    } catch {
+      pendingProgrammaticPop = Math.max(0, pendingProgrammaticPop - 1);
+      return;
+    }
+    stopWaiting();
+    answerTimer = setTimer(() => {
+      answerTimer = null;
+      pendingProgrammaticPop = 0;
+      syncNow();
+    }, ANSWER_MS);
+  };
+
   const syncNow = () => {
     syncScheduled = false;
-    if (disposed || !canUseHistory) return;
+    // Not while an answer is on its way: an entry pushed now would land beside where the history is going.
+    if (disposed || !canUseHistory || pendingProgrammaticPop > 0) return;
     const targetDepth = stack.length;
     const delta = targetDepth - syncedDepth;
     if (delta < 0) {
-      pendingProgrammaticPop += 1;
       syncedDepth = targetDepth;
-      try {
-        hist.go(delta);
-      } catch {
-        pendingProgrammaticPop = Math.max(0, pendingProgrammaticPop - 1);
-      }
+      travel(delta);
     } else if (delta > 0) {
       for (let depth = syncedDepth + 1; depth <= targetDepth; depth++) {
         safePush(depth, stack[depth - 1].id);
@@ -118,7 +146,7 @@ export function createBackNavigation(options = {}) {
     const id = `nav-${nextSeq++}`;
     const entry = { id, kind, onBack };
     stack.push(entry);
-    if (canUseHistory) {
+    if (canUseHistory && !pendingProgrammaticPop) {
       if (stack.length > syncedDepth) {
         safePush(stack.length, id);
         syncedDepth = stack.length;
@@ -142,7 +170,7 @@ export function createBackNavigation(options = {}) {
     if (!stack.length) return push(kind, onBack);
     const id = `nav-${nextSeq++}`;
     stack[stack.length - 1] = { id, kind, onBack };
-    if (canUseHistory) {
+    if (canUseHistory && !pendingProgrammaticPop) {
       if (stack.length === syncedDepth) {
         safeReplace(stack.length, id);
       } else if (stack.length > syncedDepth) {
@@ -168,6 +196,10 @@ export function createBackNavigation(options = {}) {
     // Re-entrancy guard: ignore popstate fired by our own programmatic history.go().
     if (pendingProgrammaticPop > 0) {
       pendingProgrammaticPop -= 1;
+      if (!pendingProgrammaticPop) {
+        stopWaiting();
+        syncNow();
+      }
       return;
     }
 
@@ -178,14 +210,7 @@ export function createBackNavigation(options = {}) {
     // bounce back immediately without re-opening closed modals or gated pages.
     if (fromThisSession && navState.depth > syncedDepth) {
       const overshoot = navState.depth - syncedDepth;
-      if (canUseHistory && overshoot > 0) {
-        pendingProgrammaticPop += 1;
-        try {
-          hist.go(-overshoot);
-        } catch {
-          pendingProgrammaticPop = Math.max(0, pendingProgrammaticPop - 1);
-        }
-      }
+      if (canUseHistory && overshoot > 0) travel(-overshoot);
       return;
     }
 
@@ -222,6 +247,7 @@ export function createBackNavigation(options = {}) {
     get top() { return stack.length ? stack[stack.length - 1] : null; },
     dispose() {
       disposed = true;
+      stopWaiting();
       if (win && typeof win.removeEventListener === 'function') {
         win.removeEventListener('popstate', onPopState);
       }

@@ -1,6 +1,7 @@
 /**
  * @file The days before today, for the page "How it is going" in the grown-ups corner: how long was
- * played, and how many levels (rounds, days) were finished. Four weeks, on this device only.
+ * played, and how many levels (rounds, days) were finished. The last 28 days on which was played, on this
+ * device only; the page shows those of the last four weeks.
  *
  * Today stays in `playToday`. A day goes into the log once, when the first second of a later day is
  * counted, so there is nothing to keep in step. Nothing here changes the save: each function returns
@@ -10,7 +11,7 @@
 import { isObject } from './save-fields.js';
 import { localDay } from './play-time.js';
 
-/** So many days are kept, today among them. */
+/** So many days with play are kept, and the page shows so many days of the calendar. */
 export const LOG_DAYS = 28;
 export const WEEK_DAYS = 7;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -49,10 +50,10 @@ export function fileDay(save, now = new Date(), counts = 'levels') {
   const { playLog, playToday } = save;
   const day = localDay(now);
   if (!playLog || !playToday?.day || playToday.day === day) return {};
-  const oldest = dayBefore(now, LOG_DAYS - 1);
   const all = { ...playLog, [playToday.day]: [playToday.seconds, playToday[counts]] };
-  // A day after today comes from a clock that was wrong.
-  return { playLog: cleanLog(Object.fromEntries(Object.entries(all).filter(([name]) => name >= oldest && name < day))) };
+  // A day after today comes from a clock that was wrong. No day goes for being old: a clock that is far
+  // ahead once would take them all.
+  return { playLog: cleanLog(Object.fromEntries(Object.entries(all).filter(([name]) => name < day))) };
 }
 
 /**

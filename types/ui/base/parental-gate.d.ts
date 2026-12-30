@@ -45,18 +45,18 @@ export function isCorrect(challenge: GateChallenge, typed: string): boolean;
 /**
  * @typedef {Object} GateState
  * @property {number} fails - Wrong answers since the last cooldown/success.
- * @property {number} lockedUntil - Epoch ms until which the keypad is locked.
+ * @property {number} lockedUntil - Until when the keypad is locked, in ms of the clock that `now` is of.
  */
 /** @returns {GateState} */
 export function createGateState(): GateState;
-/** @param {GateState} state @param {number} now @returns {number} Seconds left (0 when open). */
+/** @param {GateState} state @param {number} now ms, of a clock that only goes forward @returns {number} Seconds left (0 when open). */
 export function lockSecondsLeft(state: GateState, now: number): number;
 /**
  * Record one attempt. Three wrong answers lock the gate for a short cooldown.
  *
  * @param {GateState} state
  * @param {boolean} ok
- * @param {number} now - Epoch ms.
+ * @param {number} now - ms, of the same clock as for `lockSecondsLeft`.
  * @returns {{ state: GateState, locked: boolean, triesLeft: number }}
  */
 export function registerAttempt(state: GateState, ok: boolean, now: number): {
@@ -74,7 +74,7 @@ export type GateState = {
      */
     fails: number;
     /**
-     * - Epoch ms until which the keypad is locked.
+     * - Until when the keypad is locked, in ms of the clock that `now` is of.
      */
     lockedUntil: number;
 };

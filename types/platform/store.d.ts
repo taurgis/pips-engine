@@ -62,7 +62,8 @@ export function createStore<S extends Record<string, any>>({ key, game, version,
     /** Text that an adult can keep, and give to `importSave()` later. @param {S} [next] */
     exportSave: (next?: S) => string;
     /**
-     * Crash reports need a yes on this device, so an import never switches them on.
+     * Crash reports need a yes on this device, so an import never switches them on. Nor does it give back
+     * the time that was played today: what this device counted today stays.
      *
      * @param {string} text
      * @returns {{ status: 'ok', save: S } | { status: 'invalid'|'storage_failed', save?: undefined }}

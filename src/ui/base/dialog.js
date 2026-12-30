@@ -1,6 +1,7 @@
 /**
  * @file The one dialog shell: backdrop, card, close button, Escape, focus trap
- * and focus back to the opener. Taken from Pip's Pocket Forts.
+ * and focus back to the opener. Taken from Pip's Pocket Forts. Of two dialogs
+ * over each other only the upper one hears the keyboard.
  */
 
 import { iconMarkup } from './icons.js';
@@ -14,7 +15,8 @@ function isVisibleFocusable(el) {
   return true;
 }
 
-let openCount = 0;
+/** The open dialogs, the upper one last. @type {object[]} */
+const open = [];
 
 /**
  * What a game adds to every dialog, the ones the engine opens too.
@@ -35,7 +37,7 @@ export function dressDialogs(next) {
 }
 
 /** A dialog lies over the screens: what is under it can rest and leaves the focus alone. */
-export const isDialogOpen = () => openCount > 0;
+export const isDialogOpen = () => open.length > 0;
 
 /**
  * Open a modal dialog using the shared core chrome and keyboard focus trap.
@@ -88,6 +90,7 @@ export function openDialog({
   const closeButton = card.querySelector('.modal-close');
   let closed = false;
   let unwatch = () => {};
+  const me = {};
 
   /** @returns {HTMLElement[]} */
   function focusables() {
@@ -98,16 +101,23 @@ export function openDialog({
   function close(options) {
     if (closed) return;
     closed = true;
-    openCount -= 1;
+    open.splice(open.indexOf(me), 1);
     overlay.remove();
     unwatch();
     doc.removeEventListener('keydown', handleKeyDown, true);
+    const left = open.length;
+    const focusBack = () => {
+      if (opener && opener.isConnected !== false) opener.focus?.();
+    };
+    // Before `onClose`, so that a dialog that it opens comes back to the opener too.
+    focusBack();
     onClose?.(options);
-    if (opener && opener.isConnected !== false) opener.focus?.();
+    // It may have drawn the screen anew, but a dialog that it opened keeps the focus.
+    if (open.length === left) focusBack();
   }
 
   function handleKeyDown(event) {
-    if (closed) return;
+    if (closed || open[open.length - 1] !== me) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -145,7 +155,7 @@ export function openDialog({
 
   doc.body.appendChild(overlay);
   if (dress.watch) unwatch = dress.watch(overlay, card, doc);
-  openCount += 1;
+  open.push(me);
   doc.addEventListener('keydown', handleKeyDown, true);
 
   const focusInitial = () => {

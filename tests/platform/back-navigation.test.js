@@ -7,8 +7,10 @@ import { createBackNavigation, NAV_STATE_KEY } from '../../src/platform/back-nav
  * `history.go(delta)` moves the pointer and dispatches `popstate` asynchronously
  * (in a microtask), matching Chromium/Safari/Firefox event semantics.
  */
-function createMockBrowser({ initialUrl = '/a-game/?pip-proof=1', initialState = null } = {}) {
+function createMockBrowser({ initialUrl = '/a-game/?pip-proof=1', initialState = null, slow = false } = {}) {
   const listeners = new Map();
+  /** `slow`: traversals that were asked for and not yet made, as in a real browser. */
+  const asked = [];
   const entries = [{ state: initialState, url: initialUrl }];
   let index = 0;
   let exited = false;
@@ -55,6 +57,10 @@ function createMockBrowser({ initialUrl = '/a-game/?pip-proof=1', initialState =
         return;
       }
       if (next >= entries.length) return;
+      if (slow) {
+        asked.push(next);
+        return;
+      }
       index = next;
       const state = entries[index].state;
       Promise.resolve().then(() => win.dispatchPopState(state));
@@ -86,7 +92,16 @@ function createMockBrowser({ initialUrl = '/a-game/?pip-proof=1', initialState =
     for (let i = 0; i < 4; i++) await Promise.resolve();
   }
 
+  /** The browser makes the oldest traversal it was asked for. */
+  function answer() {
+    if (!asked.length) return false;
+    index = asked.shift();
+    win.dispatchPopState(entries[index].state);
+    return true;
+  }
+
   return {
+    answer,
     win,
     history,
     calls,
@@ -291,3 +306,77 @@ test('a level that pushes its entry again stays protected after its dialog close
   }
 });
 
+
+test('a layer that opens before history.go has answered takes its own step back, not two', async () => {
+  const browser = createMockBrowser({ slow: true });
+  const nav = createBackNavigation({ win: browser.win, history: browser.history });
+  const events = [];
+  try {
+    const closeMap = nav.push('map', () => events.push('map'));
+    closeMap();
+    await browser.flush();
+    // The browser has not moved yet, and the settings open.
+    const closeSettings = nav.push('settings', () => events.push('settings'));
+    browser.answer();
+    await browser.flush();
+    assert.equal(browser.index, 1, 'one entry for the one layer that is open');
+    assert.equal(browser.history.state[NAV_STATE_KEY].depth, 1);
+
+    closeSettings();
+    await browser.flush();
+    browser.answer();
+    assert.equal(browser.index, 0);
+    assert.equal(browser.exited, false, 'the game did not leave itself');
+    assert.deepEqual(events, []);
+
+    // And a level is still protected by one step.
+    nav.push('game', () => events.push('game'));
+    browser.userBack();
+    assert.deepEqual(events, ['game']);
+    assert.equal(browser.exited, false);
+  } finally {
+    nav.dispose();
+  }
+});
+
+test('two layers close one after the other while the browser is still on its way', async () => {
+  const browser = createMockBrowser({ slow: true });
+  const nav = createBackNavigation({ win: browser.win, history: browser.history });
+  try {
+    const closeMap = nav.push('map', () => {});
+    const closeCard = nav.push('card', () => {});
+    closeCard();
+    await browser.flush();
+    closeMap();
+    await browser.flush();
+    assert.deepEqual(browser.calls.go, [-1], 'one traversal at a time');
+    browser.answer();
+    browser.answer();
+    assert.deepEqual(browser.calls.go, [-1, -1]);
+    assert.equal(browser.index, 0);
+    assert.equal(browser.exited, false);
+  } finally {
+    nav.dispose();
+  }
+});
+
+test('a browser that never answers is not waited for', async () => {
+  const browser = createMockBrowser({ slow: true });
+  const timers = [];
+  const nav = createBackNavigation({
+    win: browser.win,
+    history: browser.history,
+    setTimer: (fn) => timers.push(fn),
+    clearTimer: () => {},
+  });
+  try {
+    nav.push('map', () => {})();
+    await browser.flush();
+    nav.push('settings', () => {});
+    assert.equal(browser.calls.pushState, 1, 'held back');
+    timers.at(-1)();
+    assert.equal(browser.calls.pushState, 2);
+  } finally {
+    nav.dispose();
+  }
+});

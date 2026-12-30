@@ -27,13 +27,17 @@ export function warmDraw(renderer, scene, camera, part) {
     if (child.count === 0) change(child, 'count', 1);
     if (child.geometry?.drawRange.count === 0) change(child.geometry.drawRange, 'count', 3);
   }
-  renderer.setScissorTest(true);
-  renderer.setScissor(0, 0, 1, 1);
-  renderer.shadowMap.needsUpdate = true;
-  renderer.render(scene, camera);
-  renderer.setScissorTest(false);
-  // Backwards: a mesh that holds the part was hidden first and then shown.
-  for (const step of undo.reverse()) step();
+  try {
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+  } finally {
+    // Also after a fault, or the board would stay hidden and be drawn into one pixel.
+    renderer.setScissorTest(false);
+    // Backwards: a mesh that holds the part was hidden first and then shown.
+    for (const step of undo.reverse()) step();
+  }
 }
 
 /** Time for the page between two steps, after it has had a frame. */

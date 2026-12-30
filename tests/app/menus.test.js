@@ -170,3 +170,19 @@ test('with holdStage, the figures of the start screen wait while a level is made
   view.update(3);
   assert.deepEqual(made, [1, 3]);
 });
+
+test('a level that could not be made ready: Play answers the next tap', async (context) => {
+  const thrown = [];
+  const before = globalThis.window;
+  globalThis.window = /** @type {any} */ ({ ...before, setTimeout: (run) => { try { run(); } catch (error) { thrown.push(error.message); } } });
+  context.after(() => { globalThis.window = before; });
+  let tries = 0;
+  const { home, seen } = setUp({ soundChosen: true }, {}, {
+    prepare: () => { tries += 1; return tries === 1 ? Promise.reject(new Error('no pictures')) : null; },
+  });
+  home().onPlay(1);
+  await new Promise((done) => setImmediate(done));
+  assert.deepEqual([seen.played, thrown], [[], ['no pictures']]);
+  home().onPlay(1);
+  assert.deepEqual(seen.played, [1]);
+});

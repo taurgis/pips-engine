@@ -2,6 +2,8 @@
  * @file Read-aloud through the device's own `speechSynthesis` voices. No
  * recordings, and only voices that run on the device: an online voice would send
  * the line to a server. Without such a voice for the language nothing is offered.
+ * A device that keeps listing no voices at all has none: after a wait, or a line that
+ * could not be read, nothing is offered until it lists one.
  * With the game's sound off nothing is read either.
  *
  * A place without `speechSynthesis`, such as an Android WebView, can hand
@@ -35,6 +37,8 @@ export const READ_RATE = 0.85;   // slower than normal for early readers
 const READ_PITCH = 1.08;
 const MAX_READ_CHARS = 400;
 const VOICE_WAIT_MS = 1000;
+/** So long a list of voices may take to fill, after something first wanted to offer reading. */
+const VOICE_PROBE_MS = 5000;
 const WATCHDOG_MS_PER_CHAR = 160;
 const WATCHDOG_BUFFER_MS = 5000;
 
@@ -114,6 +118,8 @@ export class LineReader {
     this.Utterance = Utterance || null;
     this.current = null;
     this._pending = null;
+    this._voiceless = false;
+    this._probe = null;
     this._previousHandler = undefined;
     this._watchdog = null;
     this._voiceWaitMs = voiceWaitMs;
@@ -151,11 +157,21 @@ export class LineReader {
 
   get supported() { return Boolean(this.synth && this.Utterance); }
 
+  /** The device's list is still empty after a wait: it has no voice. */
+  _noteVoiceless() {
+    if (this._voiceless) return;
+    try {
+      if ((this.synth.getVoices() || []).length) return;
+    } catch { /* a list that cannot be read is none */ }
+    this._voiceless = true;
+    for (const listener of this.voiceListeners) listener();
+  }
+
   /**
    * Can a line in `locale` be spoken? False without speechSynthesis or when the
    * device lists voices but none of its own for this language. An empty voice list means
    * "not loaded yet" (Chrome/Safari fill it asynchronously), so we stay hopeful
-   * and re-check on `voiceschanged`.
+   * and re-check on `voiceschanged`; when it stays empty, the device has no voice.
    *
    * @param {string} locale
    * @returns {boolean}
@@ -164,7 +180,10 @@ export class LineReader {
     if (!this.supported) return false;
     let voices = [];
     try { voices = this.synth.getVoices() || []; } catch { return false; }
-    return voices.length === 0 || Boolean(pickVoice(voices, locale));
+    if (voices.length) return Boolean(pickVoice(voices, locale));
+    if (this._voiceless) return false;
+    this._probe ??= this._setTimer(() => this._noteVoiceless(), VOICE_PROBE_MS);
+    return true;
   }
 
   voiceFor(locale) {
@@ -247,7 +266,10 @@ export class LineReader {
     let voices = [];
     try { voices = this.synth.getVoices() || []; } catch { return false; }
     if (voices.length === 0) {
-      if (!this._supportsVoiceEvents) return false;
+      if (!this._supportsVoiceEvents) {
+        this._noteVoiceless();
+        return false;
+      }
       // iOS Safari drops speech that starts outside a user gesture. The line
       // below may only start after voiceschanged/a timer, so unlock speech now,
       // inside the tap, with a silent utterance.
@@ -264,6 +286,7 @@ export class LineReader {
           }
           return;
         }
+        this._noteVoiceless();
         pending.onUnavailable?.();
       }, this._voiceWaitMs);
       return true;
@@ -284,6 +307,7 @@ export class LineReader {
   /** Lets go of the device's voice list. */
   dispose() {
     this.cancel();
+    if (this._probe != null) this._clearTimer(this._probe);
     if (!this.synth) return;
     try {
       this.synth.removeEventListener?.('voiceschanged', this._onVoicesChanged);

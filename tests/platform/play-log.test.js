@@ -29,11 +29,27 @@ test('a game of days files its days', () => {
   assert.deepEqual(fileDay(save({ day: '2026-12-29', seconds: 60, days: 2 }), at('2026-12-30'), limits.counts).playLog, { '2026-12-29': [60, 2] });
 });
 
-test('nothing older than four weeks stays, and nothing from a clock that was ahead', () => {
-  const log = { '2026-12-02': [60, 1], '2026-12-03': [60, 1], '2027-03-01': [60, 1] };
+test('the last 28 days with play stay, and nothing from a clock that was ahead', () => {
+  const october = Array.from({ length: 28 }, (_, i) => [`2026-10-${String(i + 1).padStart(2, '0')}`, [60, 1]]);
+  const log = { ...Object.fromEntries(october), '2027-03-01': [60, 1] };
   const { playLog } = fileDay(save({ day: '2026-12-29', seconds: 60, levels: 1 }, log), at('2026-12-30'));
-  assert.deepEqual(Object.keys(playLog), ['2026-12-03', '2026-12-29']);
-  assert.equal(playedDays({ playLog }, LOG_DAYS, at('2026-12-30'))[0].day, '2026-12-03');
+  assert.deepEqual(Object.keys(playLog), [...october.slice(1).map(([day]) => day), '2026-12-29']);
+  const shown = playedDays({ playLog }, LOG_DAYS, at('2026-12-30')).filter(({ minutes }) => minutes);
+  assert.deepEqual(shown.map(({ day }) => day), ['2026-12-29'], 'the page shows the last four weeks of the calendar');
+});
+
+test('a clock that is far ahead once does not empty the history', () => {
+  const log = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`2026-12-${String(i + 1).padStart(2, '0')}`, [600, 3]]));
+  let now = { ...save({ day: '2026-12-21', seconds: 300, levels: 2 }, log) };
+  const tick = (day) => {
+    const date = at(day);
+    now = { ...now, ...fileDay(now, date), playToday: levelLimits.add(now, 60, date) };
+  };
+  tick('2027-06-01');
+  tick('2027-06-02');
+  tick('2026-12-22');
+  assert.equal(Object.keys(now.playLog).length, 21, 'all days up to the wrong date, none of the wrong ones');
+  assert.equal(playedDays(now, 7, at('2026-12-22'))[5].minutes, 5);
 });
 
 test('the week ends today and has the days without play too, over a change of the clock', () => {

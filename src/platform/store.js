@@ -8,6 +8,9 @@
  * Every byte of an old save stays valid, and a new one is what an older version of the game wrote:
  * the order of the fields is part of the checksum, and that order is the order in which `sanitize`
  * makes them.
+ *
+ * A page of before an update may still be open. It does not know the fields that the new version added,
+ * and writes them back as they stood, after its own.
  */
 import { localDay } from './play-time.js';
 import { isObject } from './save-fields.js';
@@ -52,7 +55,7 @@ export function createStore({
   let unwritten = null;
   const seal = (data) => checksum(game === null ? JSON.stringify(data) : `${game}:${JSON.stringify(data)}`);
 
-  /** The last texts that were read or written, with what they say. */
+  /** The last texts that were read or written, with what they say and how it stands in them. */
   const opened = new Map();
 
   function note(text, found) {
@@ -61,19 +64,35 @@ export function createStore({
     opened.set(text, found);
   }
 
-  function envelope(save) {
+  /** The fields of `stored` that this version of the game does not know: a newer one wrote them. */
+  function unknown(stored, data) {
+    const has = (object, name) => Object.prototype.hasOwnProperty.call(object, name);
+    const extra = Object.keys(stored).filter((name) => !has(data, name));
+    if (!extra.length) return null;
+    try {
+      // What it understands is not unknown, also when this save leaves it out.
+      const known = pack(sanitize(unpack(stored)));
+      return Object.fromEntries(extra.filter((name) => !has(known, name)).map((name) => [name, stored[name]]));
+    } catch {
+      return null;
+    }
+  }
+
+  /** @param {any} save @param {any} [before] the data of the text that this one replaces */
+  function envelope(save, before) {
     const clean = sanitize(save);
     for (;;) {
-      const data = pack(clean);
+      const packed = pack(clean);
+      const data = before ? { ...packed, ...unknown(before, packed) } : packed;
       const text = JSON.stringify({ ...(game !== null && { game }), version, checksum: seal(data), data });
       if (text.length <= longest || !shorten(clean, text.length - longest)) {
-        note(text, { data: clean, newer: false });
+        note(text, { data: clean, newer: false, stored: data });
         return text;
       }
     }
   }
 
-  /** @returns {{ data: any, newer: boolean }} `data` null: the text cannot be trusted */
+  /** @returns {{ data: any, newer: boolean, stored?: any }} `data` null: the text cannot be trusted */
   function judge(text) {
     const nothing = { data: null, newer: false };
     try {
@@ -83,7 +102,7 @@ export function createStore({
       if (!('checksum' in parsed)) return beforeEnvelopes(parsed) ? { data: parsed, newer: false } : nothing;
       if (game !== null && parsed.game !== game) return nothing;
       if (parsed.version !== version || !isObject(parsed.data) || parsed.checksum !== seal(parsed.data)) return nothing;
-      return { data: unpack(parsed.data), newer: false };
+      return { data: unpack(parsed.data), newer: false, stored: parsed.data };
     } catch {
       return nothing;
     }
@@ -131,14 +150,21 @@ export function createStore({
    * @returns {boolean} false when it was not stored: the browser would not, or a newer save is there
    */
   function saveStore(next) {
-    const text = envelope(next);
+    let previous = null;
     try {
-      const previous = storage().getItem(key);
-      if (open(previous).newer) {
-        unwritten = next;
-        return false;
-      }
-      if (parse(previous)) {
+      previous = storage().getItem(key);
+    } catch {
+      unwritten = next;
+      return false;
+    }
+    if (open(previous).newer) {
+      unwritten = next;
+      return false;
+    }
+    const sound = Boolean(parse(previous));
+    const text = envelope(next, open(sound ? previous : read(backupKey)).stored);
+    try {
+      if (sound) {
         try {
           storage().setItem(backupKey, previous);
         } catch {
@@ -188,7 +214,7 @@ export function createStore({
     storageWorks() {
       if (unwritten || newerSave()) return false;
       try {
-        storage().setItem(key, storage().getItem(key) ?? envelope(loadStore()));
+        storage().setItem(key, storage().getItem(key) ?? envelope(loadStore(), open(read(backupKey)).stored));
         return true;
       } catch {
         return false;
@@ -197,7 +223,8 @@ export function createStore({
     /** Text that an adult can keep, and give to `importSave()` later. @param {S} [next] */
     exportSave: (next = unwritten ?? loadStore()) => envelope(forCopy(next)),
     /**
-     * Crash reports need a yes on this device, so an import never switches them on.
+     * Crash reports need a yes on this device, so an import never switches them on. Nor does it give back
+     * the time that was played today: what this device counted today stays.
      *
      * @param {string} text
      * @returns {{ status: 'ok', save: S } | { status: 'invalid'|'storage_failed', save?: undefined }}
@@ -207,7 +234,9 @@ export function createStore({
     importSave(text) {
       const imported = parse(text);
       if (!imported) return { status: 'invalid' };
-      const next = { ...imported, crashReports: imported.crashReports && loadStore().crashReports };
+      const current = loadStore();
+      const next = /** @type {any} */ ({ ...imported, crashReports: imported.crashReports && current.crashReports });
+      if (current.playToday?.day === localDay()) next.playToday = current.playToday;
       const before = unwritten;
       if (saveStore(next)) return { status: 'ok', save: next };
       // The copy that was refused is not this visit's progress.

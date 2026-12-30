@@ -241,3 +241,28 @@ test('a closed reader stops its line, reads nothing more and lets go of the voic
   assert.equal(cancelled, 0, 'and the sound no longer asks it to stop');
   unsubscribe();
 });
+
+test('a device that keeps listing no voices has none: the button goes, until a voice is listed', () => {
+  const { synth, timers, env } = fakeSpeech([]);
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true }, env);
+  let told = 0;
+  reader.onVoices(() => { told += 1; });
+  assert.equal(reader.canSpeak(), true, 'the list may still be filling');
+  assert.equal(reader.canSpeak(), true);
+  assert.equal(timers.length, 1, 'one wait');
+  timers[0]();
+  assert.deepEqual([reader.canSpeak(), reader.hasVoice(), told], [false, false, 1]);
+  synth.voices = [xander];
+  synth.changed();
+  assert.deepEqual([reader.canSpeak(), told], [true, 2]);
+});
+
+test('a line that waited for voices in vain takes the button away at once', () => {
+  const { timers, env } = fakeSpeech([]);
+  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true }, env);
+  let told = 0;
+  reader.onVoices(() => { told += 1; });
+  reader.speak('Hallo.');
+  timers[0]();
+  assert.deepEqual([reader.canSpeak(), told], [false, 1]);
+});
