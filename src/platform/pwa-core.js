@@ -5,11 +5,20 @@
  * no dialog open, or when someone taps Update. It never reloads under a child's
  * eyes, and never throws away what a grown-up was typing.
  *
+ * An iPad may stop a hidden page between the change of worker and the reload.
+ * The page of before then goes on when the app is taken up again, while the
+ * worker and the server have the files of the new version: what it still has to
+ * fetch is gone, or in a form it cannot read. So such a page also reloads just
+ * after it is seen again on the start screen, where nobody has begun anything,
+ * and a game that fetches files later calls `makeRoom()` before it opens a level.
+ *
  * Free of Vite's virtual modules, so that tests can run it with stand-ins.
  */
 
 /** After tapping Update, reload at the latest after this many ms. */
 const RELOAD_FALLBACK_MS = 2500;
+/** An app that came back in sight less than this ago is only just being taken up. */
+const JUST_BACK_MS = 5000;
 /** How often an open app looks for a new version. */
 export const UPDATE_CHECK_MS = 30 * 60 * 1000;
 
@@ -37,7 +46,9 @@ export async function requestPersistentStorage(nav) {
  * @param {() => void} [options.onUpdateReady] a new version waits for a tap or a quiet moment
  * @param {() => boolean} [options.canApply] false while a level or a dialog is open
  * @param {Object} [platform] the browser, or stand-ins in a test
- * @returns {{ applyUpdate(): void }} `applyUpdate` is the Update button
+ * @returns {{ applyUpdate(): void, makeRoom(): boolean }} `applyUpdate` is the
+ *   Update button. `makeRoom` reloads when a new version has taken over from this
+ *   page, and says whether it does: then nothing more has to be opened
  */
 export function startUpdates(
   { registerSW, onUpdateReady, canApply = () => true },
@@ -47,14 +58,18 @@ export function startUpdates(
     location = window.location,
     setIntervalFn = setInterval,
     setTimeoutFn = setTimeout,
+    now = Date.now,
   } = {},
 ) {
   let updateWaiting = false;
   let reloadWaiting = false;
   let registration = null;
   let told = false;
+  let applying = false;
+  let back = -Infinity;
 
   const quiet = () => doc.visibilityState === 'hidden' && canApply();
+  const justBack = () => doc.visibilityState !== 'hidden' && now() - back < JUST_BACK_MS && canApply();
 
   requestPersistentStorage(nav);
 
@@ -71,15 +86,24 @@ export function startUpdates(
     tell();
   }
 
+  /** A new version took over that this page did not ask for: another tab did. */
+  function takenOver() {
+    if (applying || reloadWaiting) return;
+    updateWaiting = false;
+    if (quiet() || justBack()) location.reload();
+    else holdBack();
+  }
+
   /** @param {boolean} asked true when someone tapped Update */
   function apply(asked) {
     updateWaiting = false;
+    applying = true;
     let done = false;
     const reload = () => {
       if (done) return;
       done = true;
       // The app may be in sight again by now, or a level may be open.
-      if (asked || quiet()) location.reload();
+      if (asked || quiet() || justBack()) location.reload();
       else holdBack();
     };
     // An installed app on iOS can miss the plugin's own reload, so reload on the
@@ -104,12 +128,7 @@ export function startUpdates(
       updateWaiting = true;
       tell();
     },
-    // Another tab applied the new version.
-    onNeedReload() {
-      updateWaiting = false;
-      if (quiet()) location.reload();
-      else holdBack();
-    },
+    onNeedReload: takenOver,
     onRegisteredSW(_url, registered) {
       if (!registered) return;
       registration = registered;
@@ -127,15 +146,25 @@ export function startUpdates(
     },
   });
 
-  doc.addEventListener('visibilitychange', () => {
-    if (!quiet()) return;
-    if (reloadWaiting) {
-      reloadWaiting = false;
-      location.reload();
-    } else if (updateWaiting) {
-      apply(false);
-    }
+  // The plugin does not tell of every change of worker. The first one of all takes over a page of its own version.
+  let had = Boolean(nav.serviceWorker?.controller);
+  nav.serviceWorker?.addEventListener('controllerchange', () => {
+    if (had) takenOver();
+    had = true;
   });
 
-  return { applyUpdate: () => apply(true) };
+  function makeRoom() {
+    if (!reloadWaiting) return false;
+    reloadWaiting = false;
+    location.reload();
+    return true;
+  }
+
+  doc.addEventListener('visibilitychange', () => {
+    if (doc.visibilityState !== 'hidden') back = now();
+    if (quiet() || justBack()) makeRoom();
+    if (updateWaiting && quiet()) apply(false);
+  });
+
+  return { applyUpdate: () => apply(true), makeRoom };
 }

@@ -25,6 +25,7 @@ test('in an app there are no reports, nothing to install, no new version and no 
   reports.watch({ target: { addEventListener() { throw new Error('must not listen'); } } })();
   assert.equal(app.createInstall().way(), 'installed');
   assert.doesNotThrow(() => app.startUpdates({}).applyUpdate());
+  assert.equal(app.startUpdates({}).makeRoom(), false);
   assert.equal(await app.requestPersistentStorage({}), false);
   assert.equal(app.linksOut, false);
   assert.equal(web.linksOut, true);
