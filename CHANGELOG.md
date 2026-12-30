@@ -11,6 +11,21 @@ No look changes and no sound changes. A game with more to hear than themes, effe
 - `audio/effect-turns.js`: how effects take turns, moved out of `sound.js`.
 - `compare:sound` is steady for a long script such as Sunfair's: the page holds on to its audio nodes, and a second that comes out in two ways is rendered again.
 
+## 0.41.0
+
+Commit `8ebe63f`. No look changes: nothing in `src/` is different. A game's commit hook can run what belongs to a change instead of all its tests ([`docs/how-to.md`](docs/how-to.md), "A game takes the quick check"). A game that takes this version and changes nothing stays as it is.
+
+- `tools/check/quick.mjs` (`quickCli`): lint, types and dead code, and the tests of what changed since the base branch: those of the folder and those that import a changed file.
+- `testing/part.mjs` (`partOnly`, `casesOf`): a long test file takes a part of its cases when nothing that it measures changed, and is left out when it cannot.
+- The test of dialogs on the back button (`ui/base/layer.js`) is here now; a game drops its copy.
+
+## 0.40.0
+
+Commit `c726710`. No look changes: a game that takes this version and changes nothing asks the same question as before. For a game that teaches the sums the parental gate asks, there is a harder one.
+
+- `ui/base/parental-gate.js`: `hardChallenge` asks 13 to 19 or 23 to 29, times 6 to 9, in words. A game calls `setChallenge(hardChallenge)` once, at its start, and `ui/base/gate.js` asks it through `nextChallenge()`.
+- `testing/sums.js`: `everySum()`, every question the gate can ask. `answerGate` of `testing/browser/gate.mjs`, the settings harness and `compare:screens` find the harder ones too.
+
 ## 0.39.1
 
 No look changes. A finger that came down on a button during its wait no longer presses it when a slow device hears of the tap after the wait is over (`ui/play/settle.js`). Games take this version, not 0.39.0.

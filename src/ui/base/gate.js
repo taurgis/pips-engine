@@ -9,7 +9,7 @@ import { openDialog } from './dialog.js';
 import { el } from './dom.js';
 import { icon } from './icons.js';
 import {
-  challengeWords, createGateState, GATE_MAX_DIGITS, isCorrect, lockSecondsLeft, makeChallenge,
+  challengeWords, createGateState, GATE_MAX_DIGITS, isCorrect, lockSecondsLeft, nextChallenge,
   registerAttempt, toAsciiDigits,
 } from './parental-gate.js';
 import './register.js';
@@ -66,7 +66,7 @@ export function openGate({ onPass, onClose }) {
   const show = () => { answer.textContent = typed || '?'; };
 
   function ask() {
-    challenge ??= makeChallenge();
+    challenge ??= nextChallenge();
     // The "?" stays on the line of the "=".
     sum.textContent = `${challengeWords(challenge, getLocale()).words} =\u00a0?`;
     show();

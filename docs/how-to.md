@@ -24,6 +24,7 @@
 | What a game's `main.js` wires up: the frame loop, play time, a lost context, the button sound, the saved choices | `src/app/` | `tests/app/`; the game's browser tests |
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
+| The quick check before a commit: which tests belong to a change | `tools/check/quick.mjs`, `testing/part.mjs` | `tests/tooling/quick.test.js`; `npm run quick` in a game |
 | The test kit of a game: helpers, fakes, rules and browser tests | `testing/` | `tests/testing/`; `npm run verify` and `npm run e2e` in a game |
 | A game's page and build: the script for old browsers, the manifest, the icons and pictures, how loud it sounds | `tools/page/`, `tools/brand/`, `tools/sound/` | `tests/testing/page.test.js`; compare `dist/` and the pictures in a game |
 | The workflow that the games run on GitHub | `.github/workflows/game.yml` | a pull request of a game |
@@ -148,6 +149,31 @@ Steps 1 to 3 of "A game takes the engine", and then these files of the game beco
 Then: **the check is as strict as before.** Give each one something it must refuse (a `structuredClone` in `src/`, a `localStorage` in `app/`, a wrong type in a file that names the contracts, a licence that is not on the list), see it fail, and take it out again. The bytes of `dist/privacy.html`, with and without a Sentry address, are the same as before.
 
 `.oxlintrc.json` itself stays in each game: a config that `extends` one in a package loses `env`, `ignorePatterns` and the set of plugins.
+
+## A game takes the quick check
+Steps 1 to 3 of "A game takes the engine". Its commit hook then runs lint, types, dead code and the tests that belong to the change, in place of all of them.
+
+**First look that GitHub runs everything** on every pull request and push: the job `checks` of the shared workflow runs `npm run verify`. A game without that keeps its hook.
+
+1. `tools/quick.mjs` calls `quickCli` of `pips-engine/check/quick.mjs`, and `package.json` gets `"quick": "node tools/quick.mjs"`:
+
+```js
+import { quickCli } from 'pips-engine/check/quick.mjs';
+
+quickCli({ root: new URL('../', import.meta.url), long: [] });
+```
+
+| Argument | Without it | What a game gives |
+| --- | --- | --- |
+| `base` | `origin/main` | the branch that work starts from, such as `origin/develop` |
+| `everything` | the contracts, `src/shared/`, the packages, `vite.config.js`, `tests/helpers/` | a change in one of these runs every test |
+| `always` | `tests/tooling/` | the tests that run every time |
+| `long` | none | test files that take long, each alone or as `[file, [starts of the paths it measures]]`, see below |
+
+2. `.githooks/pre-commit` ends with `exec npm run --silent quick`.
+3. **Long test files.** A file of more than about ten seconds goes in `long`. When neither the file, a helper beside it nor anything under the paths it names changed, it is **left out** here, unless it asks for a part: `casesOf(import.meta.url, LEVELS)` of `pips-engine/testing/part.mjs` gives every tenth case, and `{ skip: partOnly(import.meta.url) && 'runs in npm run verify and on GitHub' }` leaves one test out. Give the longest files a part, so that their subject is still tried. A part must hold every assertion: one that counts over all cases asks less of a part, or is skipped. Name few paths: a file that runs whole takes its time on every change under them, and GitHub tries all anyway.
+4. Which tests a change runs: those in the folder of the same name (`src/render/scene/x.js` has `tests/render/scene/`), or in the nearest one above that has tests, and every test that imports the file.
+5. **Proof:** an empty change of one file is through the hook in about a minute. A mistake put on purpose in `src/shared/` and one in a screen both stop the hook.
 
 ## A game takes the shared workflow
 The game's `.github/workflows/deploy.yml` keeps its name and its `on:` (which branch, which paths, a run by hand), and its jobs become one call, pinned to a commit of the engine:
@@ -301,6 +327,7 @@ Steps 1 to 4 of "A game takes the engine", and then the files of `src/i18n/`, `s
 1. **Words.** The engine registers its own texts. Where a game says something its own way, it keeps only that, in `own-messages.js`, and its `messages.js` is `mergeMessages(shared, own)`, registered again under the same name (`base`, `prompts`, `settings`). Two settings texts are always a game's own: `resetQuestion` and `installSubtitle`.
 2. **Style sheets.** `ui/base/index.css` imports the engine's `fonts`, `buttons`, `dialog`, `focus` and `turn`. The files that have `gate`, `settings` and `prompts` import theirs. `variables.css` may say `--turn-words`, `--turn-arrow` and `--gate-pad-low` for itself. The skin stays the game's: `variables.css`, `base.css`, `brand.css`, `settings.css`, `corner.css`.
 3. **What a game's dialogs have of their own** goes to `dressDialogs({ bar, watch })` in its `ui/base/dialog.js`, its drawings to `addIcons` in `ui/base/icons.js`, the drawing above a notice to `showNotice(key, { emblem })`.
+   **A game that teaches the sums the gate asks** (6 to 9 times 6 to 9, or a plus sum to 116) calls `setChallenge(hardChallenge)` of `ui/base/parental-gate.js` once, at its start.
 4. **Around the settings**: `createSettings(root, callbacks, { overlayClass, opened, partShown })`.
    The engine keeps the title, Back and the close button in sight and draws the sign that there is more below (`ui/base/more-below.js`): a game has no rules of its own for them. For its other dialogs a game may hand `watchMore` to `dressDialogs({ watch })` and import `more-below.css`, as Burrow does.
    On their pages, all optional: `extraClear: true` for a game with that setting; `switches(save, change)`, the game's own, each `{ key, drawing, label, help, on, state, onToggle }` with the words already looked up and `drawing` a name of `ui/base/icons.js` (a game adds its own with `addIcons`); `qualities`, a list of `{ id, text }` with `text` a message key, in place of Auto, High, Balanced and Battery saver; `breaks`, what a break can be counted to (0 is off). A game whose store can meet a save of a newer version gives `callbacks.newerSave()` and the word `settings.newerSave`.
