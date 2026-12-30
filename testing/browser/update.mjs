@@ -187,6 +187,18 @@ export function updateTests({ folder, saveKey, save, kept, others, settings = nu
   takenOverTest(base);
 }
 
+/**
+ * The start screen has fetched what it gets ready for later. Chromium lets no new worker take over while the old one
+ * still brings a file, and it may then hold on to the old one for minutes.
+ */
+async function atRest(page) {
+  let last = Date.now();
+  const more = () => { last = Date.now(); };
+  page.on('request', more);
+  while (Date.now() - last < 2500) await page.waitForTimeout(100);
+  page.off('request', more);
+}
+
 /** An iPad stops the page before it can reload; it goes on when the app is taken up again, under the new worker. */
 function takenOverTest(base) {
   test('a page that was stopped before it could reload is the new version when it is seen again', { timeout: 120_000 }, async () => {
@@ -203,6 +215,7 @@ function takenOverTest(base) {
       await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
       await page.reload();
       await page.waitForSelector(key('play'));
+      await atRest(page);
       site.folder = next;
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((found) => found.update()));
       await page.waitForSelector(key('update'));
