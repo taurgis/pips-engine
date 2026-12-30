@@ -151,7 +151,8 @@ export function createSettings(_root, callbacks, look = {}) {
     detail: () => (current() === 'progress' ? detail : ''),
     openDetail(id) {
       detail = id;
-      enter('progress');
+      // Back brings the focus to the tile that was tapped.
+      enter('progress', `progress-${id}`);
     },
     part: () => part,
     showPart(id, focus = false) {
@@ -224,22 +225,30 @@ export function createSettings(_root, callbacks, look = {}) {
     if (!body.contains(document.activeElement)) dialog.closeButton?.focus();
   }
 
-  function enter(view) {
-    const layer = { view, leave: null };
+  const refocus = (key) => {
+    if (key) body?.querySelector(`[data-key="${key}"]`)?.focus();
+  };
+
+  /** @param {string} view @param {string} [from] the button to go back to */
+  function enter(view, from) {
+    const layer = { view, from, leave: null };
     layers.push(layer);
     layer.leave = callbacks.onLayer('settings-page', () => {
       layers = layers.filter((other) => other !== layer);
       note = '';
       show();
+      refocus(from);
     });
     show();
   }
 
   /** Back to the page below, by the game's own button. */
   function up() {
-    layers.pop()?.leave();
+    const layer = layers.pop();
+    layer?.leave();
     if (current() === 'main') unlocked = false;
     show();
+    refocus(layer?.from);
   }
 
   function openShell() {

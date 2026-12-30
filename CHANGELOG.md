@@ -2,6 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.44.0
+
+**Looks**, only in a game that takes part: the grown-ups corner gets a first part, "How it is going", and on a phone its parts are one row of drawings. A game that takes this version and changes nothing stays as it is. How a game takes part: [`docs/how-to.md`](docs/how-to.md), "A game says how it is going".
+
+- `platform/play-log.js`: the days before today, four weeks of them (`cleanLog`, `fileDay`, `playedDays`, `mergeLog`). A game whose save has `playLog` keeps them.
+- `ui/settings/corner-progress.js` and `progress.css`: the page. Tiles to see in one look, details behind a tap. A game gives `progress()`; `ui/settings/progress-journey.js` makes it for a game of levels.
+- Starting over in a game with `playLog` also empties the counters of a day that is over.
+- `testing/fake-dom.js` takes a string in `append` and has a `style`; `testing/settings.js` takes `progress`.
+
 ## 0.43.0
 
 No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.

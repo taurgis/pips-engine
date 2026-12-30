@@ -44,6 +44,12 @@ test('anything in a save gives a safe log', () => {
   assert.deepEqual(cleanLog({ no: [1, 1], '2026-12-01': 'x', '2026-12-03': [-4, 2], '2026-12-02': [61.7, 'x'] }), { '2026-12-02': [61, 0] });
 });
 
+test('two tabs: starting again in one is not undone by the other', () => {
+  const log = { '2026-12-28': [60, 1] };
+  assert.deepEqual(mergeLog(log, log, {}), {});
+  assert.deepEqual(mergeLog(log, { ...log, '2026-12-29': [90, 1] }, {}), { '2026-12-29': [90, 1] });
+});
+
 test('two tabs: a day that both have filed counts once', () => {
   assert.deepEqual(mergeLog({}, { '2026-12-28': [60, 1], '2026-12-29': [300, 2] }, { '2026-12-29': [200, 1] }), { '2026-12-28': [60, 1], '2026-12-29': [300, 2] });
 });

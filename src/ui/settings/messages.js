@@ -8,9 +8,6 @@ import west from './messages-west.js';
 
 export default {
   nl: {
-    progress: 'Zo gaat het', progressWeek: 'Laatste 7 dagen', progressMonth: 'Laatste 4 weken', progressPlayed: 'Gespeeld',
-    progressNoDays: 'Niet gespeeld', progressAsk: 'Samen doen', progressHere: 'Blijft op dit toestel',
-    progressPrivate: 'Dit blijft op dit toestel. Kijk gerust samen met je kind.',
     title: 'Instellingen',
     back: 'Terug',
     language: 'Taal',
@@ -96,9 +93,6 @@ export default {
     extraClearHelp: 'Rustigere achtergrond en dikkere randen, zodat alles beter opvalt.',
   },
   en: {
-    progress: 'How it is going', progressWeek: 'Last 7 days', progressMonth: 'Last 4 weeks', progressPlayed: 'Played',
-    progressNoDays: 'Not played', progressAsk: 'Do together', progressHere: 'Stays on this device',
-    progressPrivate: 'This stays on this device. Feel free to look at it with your child.',
     title: 'Settings',
     back: 'Back',
     language: 'Language',

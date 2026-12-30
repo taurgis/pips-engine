@@ -67,8 +67,11 @@ export function playedDays(save, days = WEEK_DAYS, now = new Date(), counts = 'l
     .map((day) => ({ day, minutes: Math.floor((known[day]?.[0] ?? 0) / 60), finished: known[day]?.[1] ?? 0 }));
 }
 
-/** Two tabs, one log: a day that both have filed is the same day, so the longer one stands. */
-export function mergeLog(_base, ours = {}, theirs = {}) {
-  const longer = (day) => ((ours[day]?.[0] ?? 0) > (theirs[day]?.[0] ?? 0) ? ours[day] : theirs[day]);
-  return cleanLog(Object.fromEntries(Object.keys({ ...theirs, ...ours }).map((day) => [day, longer(day)])));
+/**
+ * Two tabs, one log. What this tab filed since `base` is added; a day that both have filed is the same day,
+ * so the longer one stands. A day that the other tab erased, by starting again, stays erased.
+ */
+export function mergeLog(base = {}, ours = {}, theirs = {}) {
+  const filed = Object.entries(ours).filter(([day, [seconds]]) => seconds !== base[day]?.[0] && !(theirs[day]?.[0] >= seconds));
+  return cleanLog({ ...theirs, ...Object.fromEntries(filed) });
 }

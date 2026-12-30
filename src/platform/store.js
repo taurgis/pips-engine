@@ -9,6 +9,7 @@
  * the order of the fields is part of the checksum, and that order is the order in which `sanitize`
  * makes them.
  */
+import { localDay } from './play-time.js';
 import { isObject } from './save-fields.js';
 
 /** FNV-1a. It notices a half-written or damaged save; it is not for security. */
@@ -20,6 +21,9 @@ export function checksum(text) {
   }
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
+
+/** Today's counters of no day at all, in the order they were in. */
+const emptied = (playToday) => Object.fromEntries(Object.keys(playToday).map((name) => [name, name === 'day' ? '' : 0]));
 
 /**
  * `key`: the save; the backup is `<key>.backup`. `game`: in every copy and part of its checksum, so that
@@ -215,7 +219,9 @@ export function createStore({
     },
     /** Progress is gone; the grown-up's choices and today's play time stay. @param {S} current @returns {S} */
     resetProgress(current) {
-      const next = { ...current, ...fresh() };
+      const next = /** @type {any} */ ({ ...current, ...fresh() });
+      // A day that is over is progress too: it would still stand on the page for grown-ups.
+      if (next.playLog && next.playToday?.day && next.playToday.day !== localDay()) next.playToday = emptied(next.playToday);
       saveStore(next);
       return next;
     },

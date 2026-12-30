@@ -20,8 +20,11 @@ export function playedDays(save: any, days?: number, now?: Date, counts?: string
     minutes: number;
     finished: number;
 }[];
-/** Two tabs, one log: a day that both have filed is the same day, so the longer one stands. */
-export function mergeLog(_base: any, ours?: {}, theirs?: {}): PlayLog;
+/**
+ * Two tabs, one log. What this tab filed since `base` is added; a day that both have filed is the same day,
+ * so the longer one stands. A day that the other tab erased, by starting again, stays erased.
+ */
+export function mergeLog(base?: {}, ours?: {}, theirs?: {}): PlayLog;
 /** So many days are kept, today among them. */
 export const LOG_DAYS: 28;
 export const WEEK_DAYS: 7;

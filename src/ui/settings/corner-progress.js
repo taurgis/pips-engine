@@ -5,11 +5,14 @@
  * No score, no percentage, no comparison and no time per sum or level: docs/research/parents.md.
  */
 
-import { getLocale, t } from '../../i18n/index.js';
+import { getLocale, registerMessages, t } from '../../i18n/index.js';
 import { LOG_DAYS, playedDays } from '../../platform/play-log.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { button, help, subheading } from './parts.js';
+import messages from './progress-messages.js';
+
+registerMessages('parents', messages);
 
 /**
  * A road is drawn as small blocks. A row is a name with something at its end.
@@ -89,11 +92,11 @@ function weekTile(screen, days) {
     onClick: () => screen.openDetail('week'),
     children: [
       el('span', { class: 'progress-top' }, [
-        el('span', { class: 'progress-word', text: t('settings.progressWeek') }),
+        el('span', { class: 'progress-word', text: t('parents.week') }),
         ...(on ? [el('span', { class: 'progress-sum' }, duration(minutes))] : []),
         arrow(),
       ]),
-      on ? bars(days, false) : el('span', { class: 'progress-none', text: t('settings.progressNoDays') }),
+      on ? bars(days, false) : el('span', { class: 'progress-none', text: t('parents.noDays') }),
     ],
   });
 }
@@ -104,7 +107,7 @@ const askTile = (screen, ask) => button({
   onClick: () => screen.openDetail('ask'),
   children: [
     icon('read', 'settings'),
-    el('span', { class: 'progress-say' }, [el('small', { text: t('settings.progressAsk') }), el('span', { text: ask.text })]),
+    el('span', { class: 'progress-say' }, [el('small', { text: t('parents.ask') }), el('span', { text: ask.text })]),
     arrow(),
   ],
 });
@@ -124,7 +127,7 @@ export function progressPart(screen) {
       ...tiles.map((one, i) => tile(screen, one, tiles.length % 2 === 1 && i === tiles.length - 1)),
       ...(ask ? [askTile(screen, ask)] : []),
     ]),
-    privately('settings.progressHere'),
+    privately('parents.here'),
   ];
 }
 
@@ -153,10 +156,10 @@ const detail = ({ title, rows, chips, help: about }) => [
 /** The name of the open tile, for the top of the dialog. @param {any} screen */
 export function detailTitle(screen) {
   const id = screen.detail();
-  if (id === 'week') return t('settings.progressPlayed');
-  if (id === 'ask') return t('settings.progressAsk');
+  if (id === 'week') return t('parents.played');
+  if (id === 'ask') return t('parents.ask');
   const one = screen.progress().tiles.find((other) => other.id === id);
-  return one?.title ?? one?.text ?? t('settings.progress');
+  return one?.title ?? one?.text ?? t('parents.title');
 }
 
 /** What a tap on a tile opens. @param {any} screen */
@@ -169,17 +172,17 @@ export function progressDetail(screen) {
     return [
       ...(total(last).on ? [bars(last, true)] : []),
       el('ul', { class: 'progress-rows' }, [
-        stretch(t('settings.progressWeek'), last),
-        stretch(t('settings.progressMonth'), all),
+        stretch(t('parents.week'), last),
+        stretch(t('parents.month'), all),
       ]),
-      privately('settings.progressPrivate'),
+      privately('parents.private'),
     ];
   }
   if (id === 'ask') {
     return [
       el('p', { class: 'progress-question', text: ask.text }),
       help(ask.more),
-      privately('settings.progressPrivate'),
+      privately('parents.private'),
     ];
   }
   const one = tiles.find((other) => other.id === id);

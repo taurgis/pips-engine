@@ -24,7 +24,7 @@ import { button } from './parts.js';
  */
 export const PARTS = [
   // Only in a game that says how it is going.
-  { id: 'progress', drawing: 'progress', title: 'settings.progress', view: progressPart, needs: 'progress' },
+  { id: 'progress', drawing: 'progress', title: 'parents.title', view: progressPart, needs: 'progress' },
   { id: 'time', drawing: 'clock', title: 'settings.time', view: timePart },
   { id: 'game', drawing: 'spark', title: 'settings.game', view: gamePart },
   { id: 'saves', drawing: 'save', title: 'settings.saves', view: savesPart },

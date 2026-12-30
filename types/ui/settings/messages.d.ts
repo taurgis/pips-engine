@@ -1361,14 +1361,6 @@ declare const _default: {
         extraClearHelp: string;
     };
     nl: {
-        progress: string;
-        progressWeek: string;
-        progressMonth: string;
-        progressPlayed: string;
-        progressNoDays: string;
-        progressAsk: string;
-        progressHere: string;
-        progressPrivate: string;
         title: string;
         back: string;
         language: string;
@@ -1466,14 +1458,6 @@ declare const _default: {
         extraClearHelp: string;
     };
     en: {
-        progress: string;
-        progressWeek: string;
-        progressMonth: string;
-        progressPlayed: string;
-        progressNoDays: string;
-        progressAsk: string;
-        progressHere: string;
-        progressPrivate: string;
         title: string;
         back: string;
         language: string;

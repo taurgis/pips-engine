@@ -45,10 +45,13 @@ export function settingsHarness({ createSettings, getLocale, setLocale, save: sh
     key('ok').click();
   }
 
-  /** `newer` is a warning about a save of a newer version, `look` what a game gives of its own. */
+  /**
+   * `newer` is a warning about a save of a newer version, `look` what a game gives of its own,
+   * `progress` what it says on "How it is going".
+   */
   function setUp({
     save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true, voice = true,
-    way = 'browser', offline = false, privacy = '', newer, look,
+    way = 'browser', offline = false, privacy = '', newer, look, progress,
   } = {}) {
     const document = installDom(dom);
     setLocale(locale);
@@ -70,6 +73,7 @@ export function settingsHarness({ createSettings, getLocale, setLocale, save: sh
       },
       storageWorks: () => stores,
       ...(newer === undefined ? {} : { newerSave: () => newer }),
+      ...(progress === undefined ? {} : { progress }),
       hasVoice: () => app.voice,
       onVoices(listener) { voicesArrive = listener; },
       onSfx(name) { app.sounds.push(name); },

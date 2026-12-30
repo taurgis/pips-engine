@@ -15,6 +15,14 @@ class Node {
     this.offsetTop = 0;
   }
 
+  /** Somewhere to write a style to; `fake-browser.js` lays its own over this. */
+  get style() {
+    this.styles ??= { setProperty(name, value) { this[name] = value; } };
+    return this.styles;
+  }
+
+  set style(value) { this.styles = value; }
+
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   getAttribute(name) { return this.attributes.get(name) ?? null; }
   removeAttribute(name) { this.attributes.delete(name); }
@@ -31,7 +39,9 @@ class Node {
   }
   click() { if (!this.disabled) this.dispatch('click'); }
 
-  appendChild(child) {
+  appendChild(added) {
+    // `append` takes a string too: it becomes a node of its text.
+    const child = typeof added === 'string' ? Object.assign(new Node('#text'), { textContent: added }) : added;
     child.parent = this;
     this.children.push(child);
     return child;

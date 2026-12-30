@@ -133,6 +133,21 @@ A game pins the engine by its commit, so a version needs nothing done by hand. A
 9. The flat Pip on a button: `pipFace({ className, extras })` from `pips-engine/ui/pip-face/pip-face.js`; a script that bakes an icon or writes a `<symbol>` takes `pipFaceMarkup(extras)` and `PIP_BOX`. What only one game draws on him goes in as `extras`. The game's own drawing and its test then go.
 8. `npm run compare -- <main> <branch> <game>`: not one pixel differs.
 
+## A game says how it is going
+The first part of the grown-ups corner, for a parent: what was played in the last seven days, two things of the game itself, and a question to ask the child. The rules of the page are in [`parents.md`](parents.md): no score, no percentage, no time per level.
+
+| Where in the game | What |
+| --- | --- |
+| `platform/store.js` | a field `playLog: cleanLog(raw.playLog)`, last in `sanitize()`, and `playLog: {}` in `fresh()`. `cleanLog` of `platform/play-log.js`. An old save needs no new version |
+| `app/merge-saves.js` | `playLog: mergeLog` |
+| Where the settings are made | `more: { progress: () => ... }` of `createAround`. Without it the corner is as it was, and the button to it says nothing new |
+| The settings' style sheets | `pips-engine/ui/settings/progress.css` |
+| A game of days (`counts: 'days'`) | `counts: 'days'` in the settings' `look` too |
+
+`progress()` returns `tiles` and `ask`, every text in the language of now (`Progress` in `ui/settings/corner-progress.js`). A game of levels calls `journeyProgress({ places, clever, about, ask })` of `ui/settings/progress-journey.js` and gives only what is its own: the places, what was said at the clever moments, one line on what a child thinks about, and a question. Namespace `parents` holds the engine's words: a game registers its own under another name.
+
+The page must be looked at, empty and full, at 320x568, 375x667, 667x375 and 1024x768, in the longest languages and from right to left. The game's privacy page names what is now kept.
+
 ## A game takes the checks
 Steps 1 to 3 of "A game takes the engine", and then these files of the game become a few lines each, at the paths they had. The game hands in its own `acorn` and `typescript`, so their versions stay its own.
 

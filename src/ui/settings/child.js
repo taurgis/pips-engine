@@ -39,7 +39,7 @@ const group = (name, title, children) => el('section', { class: `settings-group 
 
 /**
  * @param {{ save(): Object, change(patch: Object): void, hasVoice(): boolean,
- *           moreSwitches?(): import('./switches.js').Switch[],
+ *           moreSwitches?(): import('./switches.js').Switch[], progress?: () => unknown,
  *           openVolume(): void, openLanguages(): void, openGrownups(): void }} screen
  * @returns {HTMLElement[]}
  */
@@ -75,7 +75,8 @@ export function childView(screen) {
       drawing: 'lock',
       className: 'settings-grownups',
       arrow: false,
-      label: [el('span', { text: t('base.grownups') }), el('small', { text: t('settings.cornerHint') })],
+      // The child may know that a grown-up can see how it is going, so the button says it.
+      label: [el('span', { text: t('base.grownups') }), el('small', { text: t(screen.progress ? 'parents.cornerHint' : 'settings.cornerHint') })],
       onClick: screen.openGrownups,
     }),
   ];
