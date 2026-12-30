@@ -25,7 +25,7 @@
 | The test that draws | `tests/draw/` | `npm run draw`; see below |
 | The checks of a game: licences, the iOS 15 floor, lint rules, type check, the privacy page | `tools/check/` | `tests/tooling/checks.test.js`; `npm run verify` in a game |
 | The quick check before a commit: which tests belong to a change | `tools/check/quick.mjs`, `testing/part.mjs` | `tests/tooling/quick.test.js`; `npm run quick` in a game |
-| The test kit of a game: helpers, fakes, rules and browser tests | `testing/` | `tests/testing/`; `npm run verify` and `npm run e2e` in a game |
+| The test kit of a game: helpers, fakes, rules and browser tests | `testing/` | `tests/testing/`, `tests/browser/`; `npm run verify` and `npm run e2e` in a game |
 | A game's page and build: the script for old browsers, the manifest, the icons and pictures, how loud it sounds | `tools/page/`, `tools/brand/`, `tools/sound/` | `tests/testing/page.test.js`; compare `dist/` and the pictures in a game |
 | The workflow that the games run on GitHub | `.github/workflows/game.yml` | a pull request of a game |
 | The package a game gets | `package.json`, `types/` (`npm run types`) | `tests/tooling/package.test.js` |
@@ -243,6 +243,16 @@ The screens that every game has: start, map, settings and a level, on a small ph
 4. `screens: true` in the call of the shared workflow.
 
 WebKit on Linux is not an iPad: it says that the screens come up in Safari's engine without an error, not how they look or how fast.
+
+## A game measures its words
+A word that is wider than its button in one of sixteen languages is easy to miss. `pips-engine/testing/browser/words.mjs` finds it; the screens, the languages and the way there are the game's, in a test of its own.
+
+1. `tightWords(page, { places, room, headroom })` gives one line for each word that does not fit: cut off, past the edge of its place or of the screen, or broken across two lines in the middle. `places` is a CSS selector of the boxes that words must stay in (without it `button, h1, h2, h3`). `room` and `headroom` ask for space to the sides and to the top and bottom, where a button has a ring.
+2. A break at a space, a hyphen or a soft hyphen counts as meant, and so does one where `hyphens: auto` is set.
+3. `SMALL_SCREENS` are the sizes to look at, and `differingLanguages(locales, words)` leaves out the languages that only show the English words.
+4. What it finds is mended in the game: a shorter word, a soft hyphen or more room. A change that a child sees goes to the owner first.
+
+It does not see words that are drawn in a canvas, or that lie over one another.
 
 ## A game takes the creatures
 Steps 1 to 4 of "A game takes the engine", and then:

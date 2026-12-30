@@ -62,8 +62,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run draw -- chromium webkit
-      # The screen check of the games (tools/check/screens.mjs), on a page with known faults.
-      - run: node --test tests/browser/screens.mjs
+      # The screen check of the games (tools/check/screens.mjs) and their measure of words that do not fit
+      # (testing/browser/words.mjs), on pages with known faults.
+      - run: node --test tests/browser/screens.mjs tests/browser/words.mjs
 
   deploy:
     needs: [checks, draw]

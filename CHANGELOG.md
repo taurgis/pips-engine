@@ -2,6 +2,12 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.43.0
+
+No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.
+
+- `testing/browser/words.mjs`: `tightWords(page, { places, room, headroom })` names every word that is cut off, stands past the edge of its button or heading or of the screen, or is broken across two lines in the middle. `SMALL_SCREENS`, `settled` and `differingLanguages` go with it.
+
 ## 0.41.0
 
 No look changes: nothing in `src/` is different. A game's commit hook can run what belongs to a change instead of all its tests ([`docs/how-to.md`](docs/how-to.md), "A game takes the quick check"). A game that takes this version and changes nothing stays as it is.
