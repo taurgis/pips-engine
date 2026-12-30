@@ -11,7 +11,7 @@ import { numberWords } from '../../i18n/number-words.js';
 
 const GATE_MAX_TRIES = 3;
 export const GATE_COOLDOWN_MS = 30000;
-/** Longest answer the keypad accepts (sum of two two-digit numbers < 200). */
+/** Longest answer the keypad accepts: the largest is 29 × 9. */
 export const GATE_MAX_DIGITS = 3;
 
 /** Operator words as a grown-up reads a sum aloud ("seven times eight"). */
@@ -52,6 +52,28 @@ export function makeChallenge(rng = Math.random) {
   const b = between(rng, 13, 58);
   return { kind: 'plus', a, b, answer: a + b };
 }
+
+/**
+ * For a game that teaches the sums above: 14 × 7 or 26 × 8. Give it to `setChallenge`.
+ *
+ * @param {() => number} [rng] - Random source in [0, 1) (injectable for tests).
+ * @returns {GateChallenge}
+ */
+export function hardChallenge(rng = Math.random) {
+  const a = between(rng, 13, 19) + (rng() < 0.5 ? 0 : 10);
+  const b = between(rng, 6, 9);
+  return { kind: 'times', a, b, answer: a * b };
+}
+
+let make = makeChallenge;
+
+/** Which question the gate asks, everywhere. Called once by a game, at the start. @param {typeof makeChallenge} next */
+export function setChallenge(next) {
+  make = next;
+}
+
+/** A new question for the gate. @returns {GateChallenge} */
+export const nextChallenge = () => make();
 
 /**
  * The question as words only (no digits), plus the operator word, so that the

@@ -10,6 +10,13 @@ No look changes: nothing in `src/` is different. A game's commit hook can run wh
 - `testing/part.mjs` (`partOnly`, `casesOf`): a long test file takes a part of its cases when nothing that it measures changed, and is left out when it cannot.
 - The test of dialogs on the back button (`ui/base/layer.js`) is here now; a game drops its copy.
 
+## 0.40.0
+
+No look changes: a game that takes this version and changes nothing asks the same question as before. For a game that teaches the sums the parental gate asks, there is a harder one.
+
+- `ui/base/parental-gate.js`: `hardChallenge` asks 13 to 19 or 23 to 29, times 6 to 9, in words. A game calls `setChallenge(hardChallenge)` once, at its start, and `ui/base/gate.js` asks it through `nextChallenge()`.
+- `testing/sums.js`: `everySum()`, every question the gate can ask. `answerGate` of `testing/browser/gate.mjs`, the settings harness and `compare:screens` find the harder ones too.
+
 ## 0.39.1
 
 No look changes. A finger that came down on a button during its wait no longer presses it when a slow device hears of the tap after the wait is over (`ui/play/settle.js`). Games take this version, not 0.39.0.

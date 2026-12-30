@@ -7,6 +7,7 @@
  */
 import { challengeWords } from '../src/ui/base/parental-gate.js';
 import { installDom } from './fake-dom.js';
+import { everySum } from './sums.js';
 
 const SAVE = () => ({
   solved: [1, 2], muted: true, soundChosen: false, mix: { master: 1, music: 1, sfx: 0.8 },
@@ -31,16 +32,9 @@ export function settingsHarness({ createSettings, getLocale, setLocale, save: sh
    * cannot choose it with `Math.random`.
    */
   function solveSum(asked) {
-    for (const [kind, from, to] of [['times', 6, 9], ['plus', 13, 58]]) {
-      for (let a = from; a <= to; a += 1) {
-        for (let b = from; b <= to; b += 1) {
-          if (asked === `${challengeWords({ kind, a, b }, getLocale()).words} =\u00a0?`) {
-            return String(kind === 'times' ? a * b : a + b);
-          }
-        }
-      }
-    }
-    throw new Error(`no sum reads "${asked}"`);
+    const sum = everySum().find((one) => asked === `${challengeWords(one, getLocale()).words} =\u00a0?`);
+    if (!sum) throw new Error(`no sum reads "${asked}"`);
+    return String(sum.answer);
   }
 
   /** Press the digits and OK on the sum's own keys. */
