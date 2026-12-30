@@ -2,9 +2,19 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.47.0
+
+**Looks.** A game that takes this version and changes nothing has the repairs below. A game with a start screen of its own, which takes `createAround` alone, calls `around.warnUnsaved()` when that screen comes.
+
+- `app/around.js`, `ui/prompts/`: when the device can save nothing (full or blocked storage), a card says so once a visit, to a grown-up: what is played now is gone when the game is closed. In 16 languages. `createMenus` shows it by itself.
+- `ui/home/stage.js`: when the picture of the start screen is lost, or cannot be drawn, one notice says so and the buttons stay. Before, a fault without drawings of the game's own went on to the game as an error, and a lost picture stayed blank without a word.
+- `app/loop.js`: a fault in drawing came back with every frame. After three in a row the loop stops drawing until the next start.
+- `look/place.js`: the line of a place is on the shared material only while the board's renderer draws, so a start screen keeps its thin line.
+- `ui/settings/progress.css`: the row of drawings of the grown-ups corner stands 8px apart and uses 8px of the card's side edges, buttons as large as before.
+
 ## 0.46.1
 
-No look changes. Faults that a look through the engine found are mended. A game that takes this version and changes nothing has them all; a game whose privacy page names the four weeks of play time changes that sentence.
+Commit `f434dfa`. No look changes. Faults that a look through the engine found are mended. A game that takes this version and changes nothing has them all; a game whose privacy page names the four weeks of play time changes that sentence.
 
 - `platform/back-navigation.js`: a layer that closed and another that opened before `history.go` had answered could make one later Back take two steps, out of the game. The history is now left alone until the answer is there.
 - `platform/store.js`: a page of before an update, still open in another tab, wrote away the fields that it did not know. It now writes them back as they stood. This helps from the next version that adds a field.

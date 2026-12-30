@@ -7,6 +7,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     en: {
         tired: string;
@@ -16,6 +18,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     de: {
         tired: string;
@@ -25,6 +29,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     fr: {
         tired: string;
@@ -34,6 +40,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     es: {
         tired: string;
@@ -43,6 +51,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     pt: {
         tired: string;
@@ -52,6 +62,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     it: {
         tired: string;
@@ -61,6 +73,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     pl: {
         tired: string;
@@ -70,6 +84,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     tr: {
         tired: string;
@@ -79,6 +95,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     id: {
         tired: string;
@@ -88,6 +106,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     ru: {
         tired: string;
@@ -97,6 +117,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     ar: {
         tired: string;
@@ -106,6 +128,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     hi: {
         tired: string;
@@ -115,6 +139,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     'zh-Hans': {
         tired: string;
@@ -124,6 +150,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     ja: {
         tired: string;
@@ -133,6 +161,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
     ko: {
         tired: string;
@@ -142,6 +172,8 @@ declare const _default: {
         crashOpen: string;
         crashDismiss: string;
         privacyLink: string;
+        unsaved: string;
+        understood: string;
     };
 };
 export default _default;

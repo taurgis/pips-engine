@@ -25,4 +25,5 @@ export type Prompts = {
         onGrownups(): void;
         onNo(): void;
     }) => void;
+    unsaved: () => void;
 };

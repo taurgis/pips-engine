@@ -83,6 +83,7 @@ export function createAround({ back, reader, install, state, playing, sfx, creat
     openSettings: (name: "settings" | "grownups" | "language", options?: {
         part?: string;
     }) => void;
+    warnUnsaved: () => boolean;
     askAboutCrash: () => void;
     crashed(): void;
     /** Playing without answering the question about sound is a no: it comes once. */

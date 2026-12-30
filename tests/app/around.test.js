@@ -116,3 +116,27 @@ test('a new version is noted', () => {
   around.newVersion();
   assert.equal(around.updateReady, true);
 });
+
+test('where nothing can be saved that is said once, on the start screen, before the question about a crash', () => {
+  let said = 0;
+  let works = false;
+  let playing = true;
+  const { options, seen } = fakeScreens({}, { playing: () => playing });
+  const cards = options.createPrompts;
+  options.createPrompts = (callbacks) => ({ ...cards(callbacks), unsaved: () => { said += 1; } });
+  options.store.storageWorks = () => works;
+  const around = createAround(options);
+
+  around.askAboutCrash();
+  assert.equal(said, 0, 'never over a game');
+  playing = false;
+  around.crashed();
+  assert.deepEqual([said, seen.crash], [1, null]);
+  around.askAboutCrash();
+  assert.equal(said, 1);
+  assert.ok(seen.crash, 'the crash is asked about the next time');
+
+  works = true;
+  assert.equal(createAround(options).warnUnsaved(), false);
+  assert.equal(said, 1);
+});

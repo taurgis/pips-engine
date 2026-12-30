@@ -136,3 +136,29 @@ test('a game that judges the device itself hears of each picture, and of each br
   loop.hold(true);
   assert.deepEqual(seen.splice(0), ['paused']);
 });
+
+test('a board that keeps faulting is left alone, until something lay over it', () => {
+  const browser = installBrowser();
+  let tries = 0;
+  let broken = true;
+  let always = 0;
+  const loop = createLoop({
+    board: () => { tries += 1; if (broken) throw new Error('a fault'); },
+    always: () => { always += 1; },
+    onHidden: () => {},
+    onVisible: () => {},
+  });
+  loop.start();
+  let faults = 0;
+  for (let i = 0; i < 8; i += 1) {
+    try { browser.frame(); } catch { faults += 1; }
+  }
+  assert.deepEqual([tries, faults], [3, 3]);
+  assert.equal(always, 5, 'the rest of the screen goes on');
+  loop.cover('home', true);
+  loop.cover('home', false);
+  broken = false;
+  browser.frame();
+  browser.frame();
+  assert.equal(tries, 5);
+});
