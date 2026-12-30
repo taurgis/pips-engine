@@ -1,0 +1,707 @@
+diff --git a/src/app/around.js b/src/app/around.js
+index af0325f..baee198 100644
+--- a/src/app/around.js
++++ b/src/app/around.js
+@@ -4,6 +4,7 @@
+  * screen: `menus.js` lays that on top, and a game with a screen of its own uses this alone.
+  */
+ 
++import { fileDay } from '../platform/play-log.js';
+ import { limitReached } from '../platform/play-time.js';
+ import { openLayer } from '../ui/base/layer.js';
+ 
+@@ -19,7 +20,7 @@ import { openLayer } from '../ui/base/layer.js';
+  * @param {(name: any, detail?: any) => void} deps.sfx
+  * @param {(callbacks: any) => any} deps.createPrompts the cards
+  * @param {(callbacks: any) => any} deps.createSettings the settings screen
+- * @param {{ more(save: any): any }} deps.limits the play limits, for more time today
++ * @param {{ more(save: any): any, counts?: string }} deps.limits the play limits, for more time today
+  * @param {{ exportSave: any, importSave(text: string): { status: string, save?: any }, resetProgress(save: any): any,
+  *   storageWorks: any }} deps.store what the game's `platform/store.js` gives
+  * @param {() => boolean} deps.crashAvailable whether this build can report crashes
+@@ -61,7 +62,7 @@ export function createAround({
+ 
+   /** More play time today, stored at once. */
+   function giveExtraTime() {
+-    state().keep({ playToday: limits.more(state().save) });
++    state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday: limits.more(state().save) });
+     state().store();
+   }
+ 
+diff --git a/src/app/play-time.js b/src/app/play-time.js
+index ae88af1..0c1226e 100644
+--- a/src/app/play-time.js
++++ b/src/app/play-time.js
+@@ -4,6 +4,7 @@
+  */
+ 
+ import { levelLimits } from '../platform/play-limits.js';
++import { fileDay } from '../platform/play-log.js';
+ import { limitReached } from '../platform/play-time.js';
+ 
+ const STORE_EVERY_S = 10;
+@@ -37,7 +38,7 @@ export function createPlayTime(state, limits = levelLimits) {
+      */
+     add(dt) {
+       const before = limitReached(state().save);
+-      state().keep({ playToday: limits.add(state().save, dt) });
++      state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday: limits.add(state().save, dt) });
+       unstored += dt;
+       if (unstored >= STORE_EVERY_S) store();
+       return !before && limitReached(state().save);
+@@ -48,7 +49,7 @@ export function createPlayTime(state, limits = levelLimits) {
+      */
+     done() {
+       const { playToday, rest } = limits.finish(state().save);
+-      state().keep({ playToday });
++      state().keep({ ...fileDay(state().save, new Date(), limits.counts), playToday });
+       store();
+       return rest;
+     },
+diff --git a/src/platform/play-limits.js b/src/platform/play-limits.js
+index 8a1db7d..9f4ff75 100644
+--- a/src/platform/play-limits.js
++++ b/src/platform/play-limits.js
+@@ -17,6 +17,7 @@ import { EXTRA_MINUTES, limitReached, today } from './play-time.js';
+  */
+ export function createPlayLimits({ counts = 'levels' } = {}) {
+   return {
++    counts,
+     /**
+      * Add played seconds. One step counts for at most 5, so that a sleeping
+      * device does not use up the day.
+diff --git a/src/platform/play-log.js b/src/platform/play-log.js
+new file mode 100644
+index 0000000..d4cef64
+--- /dev/null
++++ b/src/platform/play-log.js
+@@ -0,0 +1,74 @@
++/**
++ * @file The days before today, for the page "How it is going" in the grown-ups corner: how long was
++ * played, and how many levels (rounds, days) were finished. Four weeks, on this device only.
++ *
++ * Today stays in `playToday`. A day goes into the log once, when the first second of a later day is
++ * counted, so there is nothing to keep in step. Nothing here changes the save: each function returns
++ * what the game keeps. A game takes part when its save has a field `playLog`.
++ */
++
++import { isObject } from './save-fields.js';
++import { localDay } from './play-time.js';
++
++/** So many days are kept, today among them. */
++export const LOG_DAYS = 28;
++export const WEEK_DAYS = 7;
++const DAY = /^\d{4}-\d{2}-\d{2}$/;
++
++/** @typedef {Record<string, [seconds: number, finished: number]>} PlayLog by local day, the oldest first */
++
++/** @returns {string} the local day so many days before `now` */
++const dayBefore = (now, days) => {
++  const date = new Date(now);
++  // Noon: a day of 23 or 25 hours cannot move it to another date.
++  date.setHours(12, 0, 0, 0);
++  date.setDate(date.getDate() - days);
++  return localDay(date);
++};
++
++const whole = (value, most) => (Number.isFinite(value) ? Math.max(0, Math.min(most, Math.floor(value))) : 0);
++
++/** The field of a save: any value in, a safe log out. @param {unknown} input @returns {PlayLog} */
++export function cleanLog(input) {
++  const days = Object.entries(isObject(input) ? input : {})
++    .filter(([day, kept]) => DAY.test(day) && Array.isArray(kept))
++    .map(([day, kept]) => [day, [whole(kept[0], 86400), whole(kept[1], 9999)]])
++    .filter(([, [seconds]]) => Number(seconds) > 0)
++    .sort(([a], [b]) => (a < b ? -1 : 1));
++  return Object.fromEntries(days.slice(-LOG_DAYS));
++}
++
++/**
++ * Before today's counters are written: the day they were of, if it is over, goes into the log.
++ *
++ * @param {any} save
++ * @param {string} [counts] what a day counts, as `createPlayLimits` says
++ * @returns {{ playLog?: PlayLog }} to keep; empty when nothing changes, or the game keeps no log
++ */
++export function fileDay(save, now = new Date(), counts = 'levels') {
++  const { playLog, playToday } = save;
++  const day = localDay(now);
++  if (!playLog || !playToday?.day || playToday.day === day) return {};
++  const oldest = dayBefore(now, LOG_DAYS - 1);
++  const all = { ...playLog, [playToday.day]: [playToday.seconds, playToday[counts]] };
++  // A day after today comes from a clock that was wrong.
++  return { playLog: cleanLog(Object.fromEntries(Object.entries(all).filter(([name]) => name >= oldest && name < day))) };
++}
++
++/**
++ * The days up to today, the oldest first, also those without play.
++ *
++ * @returns {{ day: string, minutes: number, finished: number }[]}
++ */
++export function playedDays(save, days = WEEK_DAYS, now = new Date(), counts = 'levels') {
++  const { playLog = {}, playToday } = save;
++  const known = playToday?.day ? { ...playLog, [playToday.day]: [playToday.seconds, playToday[counts]] } : playLog;
++  return Array.from({ length: days }, (_, i) => dayBefore(now, days - 1 - i))
++    .map((day) => ({ day, minutes: Math.floor((known[day]?.[0] ?? 0) / 60), finished: known[day]?.[1] ?? 0 }));
++}
++
++/** Two tabs, one log: a day that both have filed is the same day, so the longer one stands. */
++export function mergeLog(_base, ours = {}, theirs = {}) {
++  const longer = (day) => ((ours[day]?.[0] ?? 0) > (theirs[day]?.[0] ?? 0) ? ours[day] : theirs[day]);
++  return cleanLog(Object.fromEntries(Object.keys({ ...theirs, ...ours }).map((day) => [day, longer(day)])));
++}
+diff --git a/src/ui/base/icons.js b/src/ui/base/icons.js
+index d37d24f..75029f4 100644
+--- a/src/ui/base/icons.js
++++ b/src/ui/base/icons.js
+@@ -31,6 +31,8 @@ const PATHS = {
+   tick: 'M5 12.5l4.5 4.5L19 7.5',
+   // The parts of the grown-ups corner, drawn as in Pip's Pocket Forts.
+   clock: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',
++  progress: 'M4 20h16M7 20v-6M12 20V9M17 20V4',
++  pencil: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+   person: 'M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 9l7 1.5L19 9M12 10.5V15m0 0-3 6m3-6 3 6',
+   info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v6M12 7.5v.01',
+diff --git a/src/ui/settings/corner-progress.js b/src/ui/settings/corner-progress.js
+new file mode 100644
+index 0000000..a12b45f
+--- /dev/null
++++ b/src/ui/settings/corner-progress.js
+@@ -0,0 +1,187 @@
++/**
++ * @file How it is going: what a grown-up sees of the playing. First one screen of tiles, to see in
++ * one look; a tap on a tile opens its details. The game says what (`progress()`); the days come from the save.
++ *
++ * No score, no percentage, no comparison and no time per sum or level: docs/research/parents.md.
++ */
++
++import { getLocale, t } from '../../i18n/index.js';
++import { LOG_DAYS, playedDays } from '../../platform/play-log.js';
++import { el } from '../base/dom.js';
++import { icon } from '../base/icons.js';
++import { button, help, subheading } from './parts.js';
++
++/**
++ * A road is drawn as small blocks. A row is a name with something at its end.
++ * @typedef {('done'|'busy'|'open')[]} Road
++ * @typedef {{ title?: string, rows?: { text: string, mark?: string, end?: string, tick?: boolean }[],
++ *             chips?: string[], help?: string }} Detail
++ *
++ * `figure` is large: a number, or nothing. `text` is one to three words. `details` is what a tap
++ * opens, with `title` above it (else `text`).
++ * @typedef {{ id: string, drawing: import('../base/icons.js').IconName, figure?: string, text: string, title?: string,
++ *             road?: Road, details: Detail[] }} Tile
++ *
++ * What a game says, every text already in the language of now.
++ * @typedef {{ tiles: Tile[], ask?: { text: string, more: string } }} Progress
++ */
++
++const HOUR = 60;
++const WEEK = 7;
++
++/** @param {string} name @param {'short'|'long'} [unitDisplay] */
++const unit = (name, unitDisplay = 'short') =>
++  new Intl.NumberFormat(getLocale(), { style: 'unit', unit: name, unitDisplay });
++
++/** "52 min", its number large and its unit small. @param {number} value @param {string} name @param {'short'|'long'} [display] */
++const amount = (value, name, display) => el('span', { class: 'progress-amount' },
++  unit(name, display).formatToParts(value).map(({ type, value: text }) => (type === 'integer' ? el('b', { text }) : text)));
++
++const duration = (minutes) => {
++  const hours = Math.floor(minutes / HOUR);
++  const rest = minutes % HOUR;
++  return [...(hours ? [amount(hours, 'hour')] : []), ...(rest || !hours ? [amount(rest, 'minute')] : [])];
++};
++
++const total = (days) => ({
++  on: days.filter(({ minutes }) => minutes > 0).length,
++  minutes: days.reduce((sum, { minutes }) => sum + minutes, 0),
++});
++
++const dayName = (day, weekday) => new Intl.DateTimeFormat(getLocale(), { weekday }).format(new Date(`${day}T12:00:00`));
++
++/** One bar a day with its name; `large` has the minutes too. */
++function bars(days, large) {
++  const most = Math.max(20, ...days.map(({ minutes }) => minutes));
++  return el('ol', { class: `progress-week${large ? ' is-large' : ''}`, 'aria-hidden': String(!large) }, days.map(({ day, minutes }) => {
++    const bar = el('span', { class: 'progress-bar' });
++    bar.style.height = `${Math.round((minutes / most) * 100)}%`;
++    return el('li', { 'aria-label': `${dayName(day, 'long')}: ${unit('minute', 'long').format(minutes)}` }, [
++      el('span', { class: 'progress-room', 'aria-hidden': 'true' }, [
++        ...(large && minutes ? [el('span', { class: 'progress-minutes', text: String(minutes) })] : []),
++        ...(minutes ? [bar] : []),
++      ]),
++      el('span', { class: 'progress-day', 'aria-hidden': 'true', text: dayName(day, 'short') }),
++    ]);
++  }));
++}
++
++const road = (parts) => el('span', { class: 'progress-road', 'aria-hidden': 'true' }, parts.map((state) => el('span', { class: `is-${state}` })));
++
++const arrow = () => icon('chevronNext', 'settings');
++
++const tile = (screen, { id, drawing, figure, text, road: parts }, wide) => button({
++  key: `progress-${id}`,
++  className: `progress-tile is-${id}${wide ? ' is-wide' : ''}`,
++  onClick: () => screen.openDetail(id),
++  children: [
++    el('span', { class: 'progress-top' }, [icon(drawing, 'settings'), ...(figure ? [el('b', { class: 'progress-figure', text: figure })] : []), arrow()]),
++    el('span', { class: 'progress-word', text }),
++    ...(parts ? [road(parts)] : []),
++  ],
++});
++
++function weekTile(screen, days) {
++  const { on, minutes } = total(days);
++  return button({
++    key: 'progress-week',
++    className: 'progress-tile is-week is-wide',
++    onClick: () => screen.openDetail('week'),
++    children: [
++      el('span', { class: 'progress-top' }, [
++        el('span', { class: 'progress-word', text: t('settings.progressWeek') }),
++        ...(on ? [el('span', { class: 'progress-sum' }, duration(minutes))] : []),
++        arrow(),
++      ]),
++      on ? bars(days, false) : el('span', { class: 'progress-none', text: t('settings.progressNoDays') }),
++    ],
++  });
++}
++
++const askTile = (screen, ask) => button({
++  key: 'progress-ask',
++  className: 'progress-tile is-ask is-wide',
++  onClick: () => screen.openDetail('ask'),
++  children: [
++    icon('read', 'settings'),
++    el('span', { class: 'progress-say' }, [el('small', { text: t('settings.progressAsk') }), el('span', { text: ask.text })]),
++    arrow(),
++  ],
++});
++
++const privately = (key) => el('p', { class: 'progress-private' }, [icon('lock', 'settings'), el('span', { text: t(key) })]);
++
++/** @param {any} screen */
++const daysOf = (screen) => playedDays(screen.save(), LOG_DAYS, new Date(), screen.counts);
++
++/** The tiles, all on one screen of a phone. @param {any} screen */
++export function progressPart(screen) {
++  const { tiles, ask } = screen.progress();
++  return [
++    el('div', { class: 'progress-tiles' }, [
++      weekTile(screen, daysOf(screen).slice(-WEEK)),
++      // Two in a row; the last of an odd number takes the whole row.
++      ...tiles.map((one, i) => tile(screen, one, tiles.length % 2 === 1 && i === tiles.length - 1)),
++      ...(ask ? [askTile(screen, ask)] : []),
++    ]),
++    privately('settings.progressHere'),
++  ];
++}
++
++const stretch = (name, days) => {
++  const { on, minutes } = total(days);
++  return el('li', { class: 'progress-row' }, [
++    el('span', { class: 'progress-name', text: name }),
++    el('span', { class: 'progress-end' }, [amount(on, 'day', 'long'), ...duration(minutes)]),
++  ]);
++};
++
++const row = ({ text, mark, end, tick }) => el('li', { class: 'progress-row' }, [
++  el('span', { class: 'progress-name', text }),
++  ...(mark ? [el('span', { class: 'progress-mark', text: mark })] : []),
++  ...(end ? [el('span', { class: 'progress-end', text: end })] : []),
++  ...(tick ? [icon('check', 'settings')] : []),
++]);
++
++const detail = ({ title, rows, chips, help: about }) => [
++  ...(title ? [subheading(title)] : []),
++  ...(rows?.length ? [el('ul', { class: 'progress-rows' }, rows.map(row))] : []),
++  ...(chips?.length ? [el('ul', { class: 'progress-chips' }, chips.map((text) => el('li', { dir: 'auto', text })))] : []),
++  ...(about ? [help(about)] : []),
++];
++
++/** The name of the open tile, for the top of the dialog. @param {any} screen */
++export function detailTitle(screen) {
++  const id = screen.detail();
++  if (id === 'week') return t('settings.progressPlayed');
++  if (id === 'ask') return t('settings.progressAsk');
++  const one = screen.progress().tiles.find((other) => other.id === id);
++  return one?.title ?? one?.text ?? t('settings.progress');
++}
++
++/** What a tap on a tile opens. @param {any} screen */
++export function progressDetail(screen) {
++  const id = screen.detail();
++  const { tiles, ask } = screen.progress();
++  if (id === 'week') {
++    const all = daysOf(screen);
++    const last = all.slice(-WEEK);
++    return [
++      ...(total(last).on ? [bars(last, true)] : []),
++      el('ul', { class: 'progress-rows' }, [
++        stretch(t('settings.progressWeek'), last),
++        stretch(t('settings.progressMonth'), all),
++      ]),
++      privately('settings.progressPrivate'),
++    ];
++  }
++  if (id === 'ask') {
++    return [
++      el('p', { class: 'progress-question', text: ask.text }),
++      help(ask.more),
++      privately('settings.progressPrivate'),
++    ];
++  }
++  const one = tiles.find((other) => other.id === id);
++  return one ? [...(one.road ? [road(one.road)] : []), ...one.details.flatMap(detail)] : [];
++}
+diff --git a/src/ui/settings/grownups.js b/src/ui/settings/grownups.js
+index 651e34b..fd8deb8 100644
+--- a/src/ui/settings/grownups.js
++++ b/src/ui/settings/grownups.js
+@@ -11,6 +11,7 @@ import { icon } from '../base/icons.js';
+ import { aboutPart } from './corner-about.js';
+ import { accessPart } from './corner-access.js';
+ import { gamePart } from './corner-game.js';
++import { progressDetail, progressPart } from './corner-progress.js';
+ import { savesPart } from './corner-saves.js';
+ import { timePart } from './corner-time.js';
+ import { button } from './parts.js';
+@@ -19,9 +20,11 @@ import { button } from './parts.js';
+  * In the order of Pocket Forts. `about` has a name of its own: there is no support link.
+  * Each view takes what it needs from the screen.
+  * @type {{ id: string, drawing: import('../base/icons.js').IconName, title: string,
+- *          view(screen: any): HTMLElement[] }[]}
++ *          view(screen: any): HTMLElement[], needs?: string }[]}
+  */
+ export const PARTS = [
++  // Only in a game that says how it is going.
++  { id: 'progress', drawing: 'progress', title: 'settings.progress', view: progressPart, needs: 'progress' },
+   { id: 'time', drawing: 'clock', title: 'settings.time', view: timePart },
+   { id: 'game', drawing: 'spark', title: 'settings.game', view: gamePart },
+   { id: 'saves', drawing: 'save', title: 'settings.saves', view: savesPart },
+@@ -29,19 +32,22 @@ export const PARTS = [
+   { id: 'about', drawing: 'info', title: 'settings.about', view: aboutPart },
+ ];
+ 
++/** The parts this game has. @param {any} screen */
++export const partsOf = (screen) => PARTS.filter(({ needs }) => !needs || screen[needs]);
++
+ /** Arrow keys walk the parts and open the one they reach, mirrored from right to left. */
+-function onKey(event, index, showPart) {
++function onKey(event, index, showPart, parts) {
+   const forward = document.documentElement.getAttribute('dir') === 'rtl' ? -1 : 1;
+   const step = {
+-    ArrowRight: forward, ArrowLeft: -forward, ArrowDown: 1, ArrowUp: -1, Home: -index, End: PARTS.length - 1 - index,
++    ArrowRight: forward, ArrowLeft: -forward, ArrowDown: 1, ArrowUp: -1, Home: -index, End: parts.length - 1 - index,
+   }[event.key];
+   if (step === undefined) return;
+   event.preventDefault();
+-  showPart(PARTS[(index + step + PARTS.length) % PARTS.length].id, true);
++  showPart(parts[(index + step + parts.length) % parts.length].id, true);
+ }
+ 
+-function tabs(open, showPart) {
+-  return el('div', { class: 'settings-tabs', role: 'tablist', 'aria-label': t('settings.sections') }, PARTS.map((part, index) => {
++function tabs(open, showPart, parts) {
++  return el('div', { class: 'settings-tabs', role: 'tablist', 'aria-label': t('settings.sections') }, parts.map((part, index) => {
+     const chosen = part.id === open;
+     const tab = button({
+       key: `tab-${part.id}`,
+@@ -53,7 +59,7 @@ function tabs(open, showPart) {
+       onClick: () => showPart(part.id),
+       children: [icon(part.drawing, 'settings'), el('span', { text: t(part.title) })],
+     });
+-    tab.addEventListener('keydown', (event) => onKey(event, index, showPart));
++    tab.addEventListener('keydown', (event) => onKey(event, index, showPart, parts));
+     return tab;
+   }));
+ }
+@@ -64,14 +70,15 @@ function tabs(open, showPart) {
+  * @returns {HTMLElement[]}
+  */
+ export function grownupsView(screen) {
+-  const open = PARTS.find((part) => part.id === screen.part()) ?? PARTS[0];
++  const parts = partsOf(screen);
++  const open = parts.find((part) => part.id === screen.part()) ?? parts[0];
+   const note = screen.note();
+-  return [el('div', { class: 'settings-corner' }, [
+-    tabs(open.id, screen.showPart),
++  const detail = Boolean(screen.detail?.());
++  return [el('div', { class: `settings-corner${detail ? ' is-detail' : ''}` }, [
++    tabs(open.id, screen.showPart, parts),
+     el('section', { class: 'settings-part', role: 'tabpanel', 'aria-labelledby': `settings-tab-${open.id}` }, [
+       ...(note ? [el('p', { class: 'settings-status', role: 'status', text: t(`settings.${note}`) })] : []),
+-      el('h3', { text: t(open.title) }),
+-      ...open.view(screen),
++      ...(detail ? progressDetail(screen) : [el('h3', { text: t(open.title) }), ...open.view(screen)]),
+     ]),
+   ])];
+ }
+diff --git a/src/ui/settings/index.js b/src/ui/settings/index.js
+index 9bdb945..7a19243 100644
+--- a/src/ui/settings/index.js
++++ b/src/ui/settings/index.js
+@@ -16,7 +16,8 @@ import { icon } from '../base/icons.js';
+ import { openLayer } from '../base/layer.js';
+ import { watchMore } from '../base/more-below.js';
+ import { childView } from './child.js';
+-import { grownupsView, PARTS } from './grownups.js';
++import { detailTitle } from './corner-progress.js';
++import { grownupsView, partsOf } from './grownups.js';
+ import { languageView } from './language.js';
+ import messages from './messages.js';
+ import { PAGES } from './pages.js';
+@@ -45,6 +46,7 @@ const TITLES = {
+  *   switches?: (save: any, change: (patch: Object) => void) => import('./switches.js').Switch[],
+  *   qualities?: readonly { id: string, text: string }[],
+  *   breaks?: readonly number[],
++ *   counts?: string,
+  *   overlayClass?: string,
+  *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
+  *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
+@@ -74,6 +76,7 @@ const TITLES = {
+  *   onInstallChange: (listener: () => void) => void,
+  *   crashAvailable: () => boolean,
+  *   privacyPage?: () => string,
++ *   progress?: () => import('./corner-progress.js').Progress,
+  *   onExtraTime: () => void,
+  *   onLayer: (kind: string, onBack: () => void) => () => void,
+  *   onClose: () => void,
+@@ -97,7 +100,9 @@ export function createSettings(_root, callbacks, look = {}) {
+   /** Message key to show on the grown-ups page after something was done. */
+   let note = '';
+   /** The part of the grown-ups corner that is open. */
+-  let part = PARTS[0].id;
++  let part = '';
++  /** The tile of "How it is going" whose details are open. */
++  let detail = '';
+   /** Set while this dialog makes room for the sum, which is not a real close. */
+   let stepping = false;
+   /** The first page: the settings, or the picker alone for the start screen's globe. */
+@@ -137,11 +142,20 @@ export function createSettings(_root, callbacks, look = {}) {
+     openVolume: () => enter('volume'),
+     openLanguages: () => enter('language'),
+     openGrownups: () => {
+-      part = PARTS[0].id;
++      part = '';
+       throughGate('grownups');
+     },
++    // What the game says for the page "How it is going"; without it that page is not there.
++    progress: callbacks.progress,
++    counts: look.counts,
++    detail: () => (current() === 'progress' ? detail : ''),
++    openDetail(id) {
++      detail = id;
++      enter('progress');
++    },
+     part: () => part,
+     showPart(id, focus = false) {
++      if (screen.detail()) up();
+       part = id;
+       note = '';
+       render();
+@@ -169,7 +183,7 @@ export function createSettings(_root, callbacks, look = {}) {
+         else up();
+       });
+     }
+-    if (view === 'grownups') return grownupsView(screen);
++    if (view === 'grownups' || view === 'progress') return grownupsView(screen);
+     return PAGES[view].view(screen);
+   }
+ 
+@@ -179,7 +193,8 @@ export function createSettings(_root, callbacks, look = {}) {
+     let view = current();
+     if (!unlocked && !OPEN_VIEWS.includes(view)) view = 'main';
+     const focused = document.activeElement?.getAttribute?.('data-key');
+-    const title = t(TITLES[view] ?? PAGES[view].title);
++    const title = view === 'progress' ? detailTitle(screen) : t(TITLES[view] ?? PAGES[view].title);
++    const corner = view === 'grownups' || view === 'progress';
+     dialog.card.setAttribute('aria-label', title);
+     dialog.closeButton?.setAttribute('aria-label', t('base.close'));
+     const header = el('header', { class: 'settings-head' }, [
+@@ -191,10 +206,10 @@ export function createSettings(_root, callbacks, look = {}) {
+     ]);
+     body.className = `settings settings--${view}`;
+     // The corner keeps one size, so that its parts do not move when another opens.
+-    dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
++    dialog.card.className = `modal-card settings-card${corner ? ' settings-card--corner' : ''}`;
+     // Only the grown-ups corner zooms, and in some games what is behind the sum (the game's own style sheet
+     // and zoom watch read one of these).
+-    dialog.card.toggleAttribute?.('data-grownup', view === 'grownups');
++    dialog.card.toggleAttribute?.('data-grownup', corner);
+     dialog.overlay.setAttribute('data-grownup', String(!OPEN_VIEWS.includes(view)));
+     body.replaceChildren(header, ...content(view));
+     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
+@@ -309,7 +324,7 @@ export function createSettings(_root, callbacks, look = {}) {
+     open(name, options = {}) {
+       if (dialog || gate) return;
+       first = name === 'language' ? 'language' : 'main';
+-      part = PARTS.some((other) => other.id === options.part) ? options.part : PARTS[0].id;
++      part = partsOf(screen).some((other) => other.id === options.part) ? options.part : '';
+       // Asked for the corner alone: without the answer nothing is left open.
+       if (name === 'grownups') throughGate('grownups', finish);
+       else openShell();
+diff --git a/src/ui/settings/messages.js b/src/ui/settings/messages.js
+index 5d40ecc..bba7401 100644
+--- a/src/ui/settings/messages.js
++++ b/src/ui/settings/messages.js
+@@ -8,6 +8,9 @@ import west from './messages-west.js';
+ 
+ export default {
+   nl: {
++    progress: 'Zo gaat het', progressWeek: 'Laatste 7 dagen', progressMonth: 'Laatste 4 weken', progressPlayed: 'Gespeeld',
++    progressNoDays: 'Niet gespeeld', progressAsk: 'Samen doen', progressHere: 'Blijft op dit toestel',
++    progressPrivate: 'Dit blijft op dit toestel. Kijk gerust samen met je kind.',
+     title: 'Instellingen',
+     back: 'Terug',
+     language: 'Taal',
+@@ -93,6 +96,9 @@ export default {
+     extraClearHelp: 'Rustigere achtergrond en dikkere randen, zodat alles beter opvalt.',
+   },
+   en: {
++    progress: 'How it is going', progressWeek: 'Last 7 days', progressMonth: 'Last 4 weeks', progressPlayed: 'Played',
++    progressNoDays: 'Not played', progressAsk: 'Do together', progressHere: 'Stays on this device',
++    progressPrivate: 'This stays on this device. Feel free to look at it with your child.',
+     title: 'Settings',
+     back: 'Back',
+     language: 'Language',
+diff --git a/src/ui/settings/progress.css b/src/ui/settings/progress.css
+new file mode 100644
+index 0000000..118927f
+--- /dev/null
++++ b/src/ui/settings/progress.css
+@@ -0,0 +1,77 @@
++/* How it is going, in the grown-ups corner: tiles to see in one look, and what a tap on one opens.
++ * One hue for what was played; every state has a drawing and a word. */
++
++.progress-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px var(--space-2); }
++.progress-tile.btn { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; min-width: 0; padding: 8px 10px; text-align: start; }
++.progress-tile.is-wide { grid-column: 1 / -1; }
++.progress-tile .settings-icon { width: 24px; height: 24px; }
++.progress-top { display: flex; align-items: center; }
++.progress-top > :last-child, .is-ask > :last-child { width: 18px; height: 18px; margin-inline-start: auto; stroke-width: 3; }
++:root[dir="rtl"] .progress-tile .settings-icon:last-child { transform: scaleX(-1); }
++.progress-figure { margin-inline-start: 8px; font: 900 34px/1.1 var(--display); }
++.progress-word { font-size: 16px; font-weight: 800; line-height: 1.2; word-break: break-word; }
++.progress-tile.is-well > .progress-top > :first-child { stroke-width: 3.2; }
++
++.progress-top > .progress-sum + :last-child { margin-inline-start: 8px; }
++.progress-sum { margin-inline: auto 0; font-size: 15px; }
++.progress-amount { white-space: nowrap; }
++.progress-amount + .progress-amount { margin-inline-start: 6px; }
++.progress-sum b { font: 900 26px/1.1 var(--display); }
++.progress-none { padding: 14px 0; color: var(--ink-soft); font-size: 15px; font-weight: 700; }
++
++.progress-week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0; padding: 0; list-style: none; }
++.progress-week li { display: flex; flex-direction: column; min-width: 0; }
++.progress-room { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 44px; border-bottom: 2px solid var(--ink); }
++.progress-bar { flex: none; width: 24px; max-height: 100%; border-radius: 4px 4px 0 0; background: #2b8a7a; }
++.progress-day { overflow: hidden; padding-top: 3px; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; }
++.progress-week.is-large .progress-room { height: 120px; }
++.progress-week.is-large .progress-bar { max-height: calc(100% - 20px); }
++.progress-minutes { margin-bottom: 2px; font: 800 14px/1.2 var(--display); }
++
++.progress-road { display: flex; margin-top: 6px; }
++.progress-road span { flex: 1; height: 14px; margin-inline-end: 3px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); }
++.progress-road span:last-child { margin-inline-end: 0; }
++.progress-road .is-done { background: var(--ink); }
++.progress-road .is-busy { background: linear-gradient(to top, #2b8a7a 50%, var(--paper) 50%); }
++
++.progress-tile.btn.is-ask { flex-direction: row; align-items: center; background: #dff1ec; }
++.progress-say { display: flex; flex-direction: column; min-width: 0; margin-inline: 10px 6px; font-size: 16px; font-weight: 800; line-height: 1.25; word-break: break-word; }
++.progress-say small { color: var(--ink-soft); font-size: 13px; }
++.is-ask .settings-icon { flex: none; }
++
++.progress-rows { margin: 0; padding: 0; border: 2px solid var(--ink); border-radius: 14px; background: #fff; list-style: none; }
++.progress-row { display: flex; flex-wrap: wrap; align-items: center; min-height: 42px; padding: 6px 12px; font-size: 16px; line-height: 1.3; text-align: start; }
++.progress-row + .progress-row { border-top: 1px solid #d9d3c3; }
++.progress-name { flex: 1 1 90px; min-width: 0; margin-inline-end: 8px; font-weight: 700; word-break: break-word; }
++.progress-mark { padding: 0 8px; border: 2px solid var(--ink); border-radius: 99px; background: var(--sun); font-size: 13px; font-weight: 800; }
++.progress-end { margin-inline-start: 8px; font-size: 15px; }
++.progress-end .progress-amount + .progress-amount { margin-inline-start: 10px; }
++.progress-row .settings-icon { width: 20px; height: 20px; margin-inline-start: 8px; stroke-width: 3; }
++
++.progress-chips { display: flex; flex-wrap: wrap; margin: 0 0 -8px; padding: 0; list-style: none; }
++.progress-chips li { margin: 0 8px 8px 0; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font: 700 17px/1.4 var(--display); }
++.progress-question { margin: 0; padding: var(--space-3); border-radius: var(--radius); background: #dff1ec; font-size: 21px; font-weight: 800; line-height: 1.3; }
++
++.progress-private { display: flex; align-items: center; justify-content: center; margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 600; line-height: 1.3; }
++.progress-private .settings-icon { width: 18px; height: 18px; margin-inline-end: 6px; }
++
++/* Details have the whole card of a phone: Back leads to the tiles. */
++.settings-corner.is-detail .settings-tabs { display: none; }
++
++/* One row of drawings on a phone: the name of the open part stands under it, and each has its name for a screen reader. */
++@media (max-width: 899px), (max-height: 500px) {
++  .settings-corner .settings-tabs { flex-wrap: nowrap; gap: 5px; }
++  .settings-corner .settings-tab { flex: 1 1 0; min-width: 0; padding: 0; }
++  .settings-corner .settings-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++}
++
++@media (min-width: 900px) and (min-height: 501px) {
++  .settings-corner.is-detail .settings-tabs { display: flex; }
++  .progress-tile.btn { padding: 12px 16px; }
++  .progress-room { height: 70px; }
++  .progress-private { justify-content: flex-start; }
++}
++@media (orientation: landscape) and (max-height: 500px) {
++  .progress-tiles { grid-template-columns: repeat(4, 1fr); }
++  .progress-tile.is-week { grid-column: span 2; }
++}
+diff --git a/tests/platform/play-log.test.js b/tests/platform/play-log.test.js
+new file mode 100644
+index 0000000..b249d0e
+--- /dev/null
++++ b/tests/platform/play-log.test.js
+@@ -0,0 +1,49 @@
++/** The days before today, for the grown-ups corner. */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { cleanLog, fileDay, LOG_DAYS, mergeLog, playedDays } from '../../src/platform/play-log.js';
++import { createPlayLimits, levelLimits } from '../../src/platform/play-limits.js';
++
++const at = (text) => new Date(`${text}T15:00:00`);
++const save = (playToday, playLog = {}) => ({ playToday: { bonus: 0, sinceBreak: 0, ...playToday }, playLog });
++
++test('a day goes into the log once, when a later day begins', () => {
++  const before = save({ day: '2026-12-29', seconds: 640, levels: 3 });
++  assert.deepEqual(fileDay(before, at('2026-12-29')), {}, 'the day is not over');
++  const now = at('2026-12-30');
++  const after = { ...before, ...fileDay(before, now), playToday: levelLimits.add(before, 1, now) };
++  assert.deepEqual(after.playLog, { '2026-12-29': [640, 3] });
++  assert.equal(after.playToday.day, '2026-12-30');
++  assert.deepEqual(fileDay(after, now), {});
++});
++
++test('a game without the field keeps no log', () => {
++  assert.deepEqual(fileDay({ playToday: { day: '2026-12-29', seconds: 60, levels: 1 } }, at('2026-12-30')), {});
++});
++
++test('a game of days files its days', () => {
++  const limits = createPlayLimits({ counts: 'days' });
++  assert.deepEqual(fileDay(save({ day: '2026-12-29', seconds: 60, days: 2 }), at('2026-12-30'), limits.counts).playLog, { '2026-12-29': [60, 2] });
++});
++
++test('nothing older than four weeks stays, and nothing from a clock that was ahead', () => {
++  const log = { '2026-12-02': [60, 1], '2026-12-03': [60, 1], '2027-03-01': [60, 1] };
++  const { playLog } = fileDay(save({ day: '2026-12-29', seconds: 60, levels: 1 }, log), at('2026-12-30'));
++  assert.deepEqual(Object.keys(playLog), ['2026-12-03', '2026-12-29']);
++  assert.equal(playedDays({ playLog }, LOG_DAYS, at('2026-12-30'))[0].day, '2026-12-03');
++});
++
++test('the week ends today and has the days without play too, over a change of the clock', () => {
++  const days = playedDays(save({ day: '2026-10-27', seconds: 130, levels: 1 }, { '2026-10-24': [600, 2] }), 7, at('2026-10-27'));
++  assert.deepEqual(days.map(({ day }) => day), ['21', '22', '23', '24', '25', '26', '27'].map((n) => `2026-10-${n}`));
++  assert.deepEqual(days.map(({ minutes }) => minutes), [0, 0, 0, 10, 0, 0, 2]);
++});
++
++test('anything in a save gives a safe log', () => {
++  assert.deepEqual(cleanLog(null), {});
++  assert.deepEqual(cleanLog({ no: [1, 1], '2026-12-01': 'x', '2026-12-03': [-4, 2], '2026-12-02': [61.7, 'x'] }), { '2026-12-02': [61, 0] });
++});
++
++test('two tabs: a day that both have filed counts once', () => {
++  assert.deepEqual(mergeLog({}, { '2026-12-28': [60, 1], '2026-12-29': [300, 2] }, { '2026-12-29': [200, 1] }), { '2026-12-28': [60, 1], '2026-12-29': [300, 2] });
++});

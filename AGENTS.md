@@ -1,6 +1,6 @@
 # Working on Pip's engine
 
-The code that the Pip games share. Read this, then [`docs/how-to.md`](docs/how-to.md), then [`docs/plan.md`](docs/plan.md): what moves in, in which order, and the traps. For a package of the plan, also read the reports in `docs/progress/` that it builds on, and for figures, lines or motion [`docs/accessibility.md`](docs/accessibility.md). You do not need any other conversation.
+The code that the Pip games share. Read this, then [`docs/how-to.md`](docs/how-to.md), then [`docs/plan.md`](docs/plan.md): what moves in, in which order, and the traps. For a package of the plan, also read the reports in `docs/progress/` that it builds on, and for figures, lines or motion [`docs/accessibility.md`](docs/accessibility.md). The page for parents in the grown-ups corner has a plan of its own, [`docs/parents.md`](docs/parents.md). You do not need any other conversation.
 
 ## Set up and commands
 Node 22. Plain JavaScript with JSDoc types, ES2021, for Safari/iOS 15.

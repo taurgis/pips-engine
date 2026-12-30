@@ -1,0 +1,259 @@
+diff --git a/src/app/game.js b/src/app/game.js
+index f3ec78c..1c698bc 100644
+--- a/src/app/game.js
++++ b/src/app/game.js
+@@ -65,9 +65,10 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
+   function give(value, place) {
+     const { sum, step } = letter();
+     if (round.way === 'pick') tried.add(place);
++    const firstTry = round.misses === 0 && !letter().back;
+     const out = answer(round, value, dice);
+     round = out.round;
+-    state.keepSums(step, round.kept[step]);
++    state.keepSums(step, round.kept[step], firstTry ? out.what === 'right' : null);
+     if (out.what === 'right') {
+       waiting = true;
+       sfx('right');
+diff --git a/src/app/menus.js b/src/app/menus.js
+index 21bb646..8d37f9f 100644
+--- a/src/app/menus.js
++++ b/src/app/menus.js
+@@ -3,6 +3,7 @@
+ import { createAround } from 'pips-engine/app/around.js';
+ import { levelLimits } from 'pips-engine/platform/play-limits.js';
+ import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
++import { progressOf } from './progress.js';
+ import { createPrompts } from '../ui/prompts/index.js';
+ import { createSettings } from '../ui/settings/index.js';
+ 
+@@ -36,6 +37,7 @@ export function createMenus({ root, back, install, state, playing, sfx, onClose,
+     // This game sends no crash reports.
+     crashAvailable: () => false,
+     onSettingsClosed: onClose,
++    more: { progress: () => progressOf(state().save) },
+   });
+   around.mountSettings();
+   return around;
+diff --git a/src/app/merge-saves.js b/src/app/merge-saves.js
+index dddda82..bd999cd 100644
+--- a/src/app/merge-saves.js
++++ b/src/app/merge-saves.js
+@@ -4,6 +4,7 @@
+  */
+ 
+ import { createMerge, mergeList, same } from 'pips-engine/app/merge.js';
++import { mergeLog } from 'pips-engine/platform/play-log.js';
+ 
+ /**
+  * Lays a field of one value for each step together, step by step: what this tab did not change goes to
+@@ -23,5 +24,7 @@ export const mergeSaves = createMerge({
+     // The higher number. After starting again in the other tab, only what was played here since.
+     rounds: byStep((base = 0, ours = 0, theirs = 0) => (theirs < base ? theirs + ours - base : Math.max(ours, theirs))),
+     kept: byStep((_base, ours) => ours),
++    recent: byStep((_base, ours) => ours),
++    playLog: mergeLog,
+   },
+ });
+diff --git a/src/app/progress-messages.js b/src/app/progress-messages.js
+new file mode 100644
+index 0000000..dbf4cab
+--- /dev/null
++++ b/src/app/progress-messages.js
+@@ -0,0 +1,29 @@
++/** @file The texts of "How it is going". English and Dutch; tasks T22 to T24 add the other fourteen languages. */
++import { registerMessages } from '../i18n/index.js';
++
++registerMessages('progress', {
++  en: {
++    well: 'Goes well',
++    wellHelp: 'At least 7 of the last 8 sums right at once.',
++    busy: 'Practising',
++    stamp: 'Stamp',
++    back: 'These sums come back',
++    backHelp: 'The game asks them again by itself.',
++    askSum: 'How do you work out {sum}?',
++    askTip: 'Let your child explain it. The game says: “{tip}”',
++    askAny: 'Which sum did you think up something clever for?',
++    askMore: 'Let your child explain it.',
++  },
++  nl: {
++    well: 'Gaat goed',
++    wellHelp: 'Minstens 7 van de laatste 8 sommen meteen juist.',
++    busy: 'Oefent nog',
++    stamp: 'Stempel',
++    back: 'Deze sommen komen terug',
++    backHelp: 'Het spel vraagt ze vanzelf opnieuw.',
++    askSum: 'Hoe reken jij {sum} uit?',
++    askTip: 'Laat je kind het uitleggen. Het spel zegt: “{tip}”',
++    askAny: 'Bij welke som bedacht jij iets slims?',
++    askMore: 'Laat je kind het uitleggen.',
++  },
++});
+diff --git a/src/app/progress.js b/src/app/progress.js
+new file mode 100644
+index 0000000..83b072c
+--- /dev/null
++++ b/src/app/progress.js
+@@ -0,0 +1,60 @@
++/**
++ * @file What the grown-ups corner says about the practising (docs/research/parents.md of pips-engine):
++ * the steps with how they go, the sums that come back, and a question to ask the child. Never a score.
++ */
++
++import { hint } from '../core/hint.js';
++import { AREAS, STEPS, sumOf } from '../core/steps.js';
++import { goesWell } from '../core/recent.js';
++import { t } from '../i18n/index.js';
++import { stepName, sumText, tipText, wholeSum } from '../i18n/sums.js';
++import './progress-messages.js';
++
++/** So many sums are shown: enough to help with, and never a list of everything that went wrong. */
++const MOST_SHOWN = 6;
++
++/** The sums to ask again, those that went wrong last first, one of each step in turn. */
++function comeBack({ kept, step }) {
++  const lists = Object.entries(kept).sort(([a], [b]) => Number(step.includes(b)) - Number(step.includes(a))).map(([, keys]) => [...keys].reverse());
++  const out = [];
++  for (let i = 0; out.length < MOST_SHOWN && lists.some((keys) => i < keys.length); i += 1) {
++    for (const keys of lists) if (i < keys.length && out.length < MOST_SHOWN) out.push(sumOf(keys[i]));
++  }
++  return out.filter(Boolean);
++}
++
++/** "8 + 6", and "7 + ? = 10" when the open place is not at the end. */
++const asked = (sum) => (sum.op === 'fill' ? wholeSum(sum, '?') : sumText({ ...sum, op: ['rest', 'whole'].includes(sum.op) ? 'divide' : sum.op }).before.replace(/ =$/, ''));
++
++/** @param {import('../platform/store.js').Save} save @returns {import('pips-engine/ui/settings/corner-progress.js').Progress} */
++export function progressOf(save) {
++  const touched = STEPS.filter(({ id }) => save.rounds[id] || save.recent[id]);
++  const well = touched.filter(({ id }) => goesWell(save.recent[id]));
++  const busy = touched.filter((step) => !well.includes(step));
++  const byArea = (steps, tick) => [...AREAS].reverse().map(({ id, most }) => ({
++    title: `${t(`sums.area.${id}`)}, ${t('sums.area.upTo', { most })}`,
++    rows: steps.filter((step) => step.area === id).map((step) => ({
++      text: stepName(step.id), tick, ...(save.stamps.includes(step.id) && { mark: t('progress.stamp') }),
++    })),
++  })).filter(({ rows }) => rows.length);
++  const sums = comeBack(save);
++  const [first] = sums;
++  return {
++    tiles: [
++      ...(well.length ? [{
++        id: 'well', drawing: /** @type {const} */ ('check'), figure: String(well.length), text: t('progress.well'),
++        details: [...byArea(well, true), { help: t('progress.wellHelp') }],
++      }] : []),
++      ...(busy.length ? [{
++        id: 'busy', drawing: /** @type {const} */ ('pencil'), figure: String(busy.length), text: t('progress.busy'),
++        details: [
++          ...byArea(busy, false),
++          ...(first ? [{ title: t('progress.back'), chips: sums.map((sum) => wholeSum(sum, sum.answer)), help: t('progress.backHelp') }] : []),
++        ],
++      }] : []),
++    ],
++    ask: first
++      ? { text: t('progress.askSum', { sum: asked(first) }), more: t('progress.askTip', { tip: tipText(hint(first)) }) }
++      : { text: t('progress.askAny'), more: t('progress.askMore') },
++  };
++}
+diff --git a/src/app/state.js b/src/app/state.js
+index 240b471..af959ee 100644
+--- a/src/app/state.js
++++ b/src/app/state.js
+@@ -7,6 +7,7 @@
+ import { applyPreferences } from 'pips-engine/app/preferences.js';
+ import { createState as createSaveState } from 'pips-engine/app/state.js';
+ import { loadStore, readStored, saveStore, watchStore } from '../platform/store.js';
++import { addRecent } from '../core/recent.js';
+ import { stepOf } from '../core/steps.js';
+ import { mergeSaves } from './merge-saves.js';
+ 
+@@ -36,7 +37,10 @@ export function createState(parts, { onApplied, onTakenOver }) {
+     /** @param {string} step @param {import('../contracts.js').Way} way */
+     chose: (step, way) => onFresh(() => ({ step, way })),
+     /** The sums of this step to ask again. @param {string} step @param {string[]} keys */
+-    keepSums: (step, keys) => onFresh(() => ({ kept: { ...state.save.kept, [step]: keys } })),
++    keepSums: (step, keys, atOnce) => onFresh(() => ({
++      kept: { ...state.save.kept, [step]: keys },
++      ...(atOnce !== null && { recent: { ...state.save.recent, [step]: addRecent(state.save.recent[step], atOnce) } }),
++    })),
+     /** A round is done. A mix counts for none of its steps. @param {string} step @param {boolean} stamp */
+     finished(step, stamp) {
+       if (!stepOf(step)) return;
+diff --git a/src/core/recent.js b/src/core/recent.js
+new file mode 100644
+index 0000000..28e1d8e
+--- /dev/null
++++ b/src/core/recent.js
+@@ -0,0 +1,10 @@
++/** The last sums of a step: right at once ('1') or not ('0'), the newest last. Never shown as a number. */
++export const MOST_RECENT = 16;
++/** Fewer say too little. */
++const ENOUGH = 8;
++/** As `outcome().ready` in round.js: seven of eight. */
++const WELL = 7 / 8;
++
++export const addRecent = (recent = '', atOnce) => `${recent}${atOnce ? 1 : 0}`.slice(-MOST_RECENT);
++
++export const goesWell = (recent = '') => recent.length >= ENOUGH && recent.split('1').length - 1 >= recent.length * WELL;
+diff --git a/src/platform/store.js b/src/platform/store.js
+index 92135fa..6a3887d 100644
+--- a/src/platform/store.js
++++ b/src/platform/store.js
+@@ -8,6 +8,7 @@
+  */
+ 
+ import { createFields, isObject } from 'pips-engine/platform/save-fields.js';
++import { cleanLog } from 'pips-engine/platform/play-log.js';
+ import { createStore } from 'pips-engine/platform/store.js';
+ import { MOST_KEPT } from '../core/round.js';
+ import { practiceOf, STEPS, sumOf } from '../core/steps.js';
+@@ -83,6 +84,9 @@ export function sanitize(input) {
+     rounds: perStep(raw.rounds, (n) => (Number.isInteger(n) && n > 0 ? Math.min(n, 99999) : undefined)),
+     // This game has always taken `muted: false` for sound on, with or without `soundChosen`.
+     ...fields.settings({ ...raw, muted: raw.muted !== false, soundChosen: raw.soundChosen === true || raw.muted === false }),
++    // New fields go last: an old save has none of them, and keeps its checksum.
++    recent: perStep(raw.recent, (value) => (typeof value === 'string' && /^[01]{1,16}$/.test(value) ? value : undefined)),
++    playLog: cleanLog(raw.playLog),
+   };
+ }
+ 
+@@ -107,5 +111,5 @@ export const {
+   sanitize,
+   beforeEnvelopes: isOld,
+   // What starting again empties; the grown-up's choices and today's play time stay.
+-  fresh: () => ({ step: '', kept: {}, stamps: [], rounds: {} }),
++  fresh: () => ({ step: '', kept: {}, stamps: [], rounds: {}, recent: {}, playLog: {} }),
+ });
+diff --git a/src/ui/settings/index.js b/src/ui/settings/index.js
+index 94bd5fa..cd2bd4b 100644
+--- a/src/ui/settings/index.js
++++ b/src/ui/settings/index.js
+@@ -7,6 +7,7 @@ import './settings.css';
+ import '../base/dialog.js';
+ import '../base/gate.js';
+ import './corner.css';
++import 'pips-engine/ui/settings/progress.css';
+ import 'pips-engine/ui/settings/volume.css';
+ import { registerMessages } from '../../i18n/index.js';
+ import { createSettings as shared } from 'pips-engine/ui/settings/index.js';
+diff --git a/src/ui/settings/own-messages.js b/src/ui/settings/own-messages.js
+index 3c8b2c0..3b3dd47 100644
+--- a/src/ui/settings/own-messages.js
++++ b/src/ui/settings/own-messages.js
+@@ -3,14 +3,14 @@ export default {
+   nl: {
+     resetQuestion: 'Alle stempels en geoefende sommen verdwijnen. De instellingen blijven.',
+     installSubtitle: 'Speel Pip’s Post net als een echte app, ook offline.',
+-    cornerHint: 'Voor ouders: speeltijd, bewaren.',
++    cornerHint: 'Voor ouders: hoe het gaat, speeltijd.',
+     playTimeHelp: 'Pip wordt pas na een ronde moe, nooit midden in een ronde.',
+     breaks: 'Pauze na zoveel rondes',
+   },
+   en: {
+     resetQuestion: 'All stamps and practised sums go away. The settings stay.',
+     installSubtitle: 'Play Pip’s Post like a real app, even offline.',
+-    cornerHint: 'For parents: time limits, saves.',
++    cornerHint: 'For parents: how it is going, play time.',
+     playTimeHelp: 'Pip only gets tired after a round, never in the middle of one.',
+     breaks: 'Break after this many rounds',
+   },
