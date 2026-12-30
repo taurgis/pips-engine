@@ -9,6 +9,7 @@ No look changes and no sound changes. A game with more to hear than themes, effe
 - `audio/sound.js`: `createSound` takes `still`, `tune`, `busy`, `createBudget` and `beside`, and gives `retune()`.
 - `audio/effects.js`: `stepLength` is exported. `playEffect` takes `important`, and with a budget that says `everyStep` every step takes a voice.
 - `audio/effect-turns.js`: how effects take turns, moved out of `sound.js`.
+- `compare:sound` is steady for a long script such as Sunfair's: the page holds on to its audio nodes, and a second that comes out in two ways is rendered again.
 
 ## 0.39.1
 
