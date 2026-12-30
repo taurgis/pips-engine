@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LOCALE_IDS } from '../../src/i18n/locale-list.js';
 import {
   GATE_COOLDOWN_MS, GATE_MAX_DIGITS, challengeWords, createGateState, isCorrect,
-  lockSecondsLeft, makeChallenge, registerAttempt, toAsciiDigits,
+  hardChallenge, lockSecondsLeft, makeChallenge, nextChallenge, registerAttempt, setChallenge, toAsciiDigits,
 } from '../../src/ui/base/parental-gate.js';
 
 test('challenges are random, fit the keypad and are written without digits', () => {
@@ -40,4 +40,17 @@ test('three wrong answers lock the gate for a short while', () => {
   assert.ok(result.locked);
   assert.equal(lockSecondsLeft(result.state, 1000), GATE_COOLDOWN_MS / 1000);
   assert.equal(lockSecondsLeft(result.state, 1000 + GATE_COOLDOWN_MS), 0);
+});
+
+test('a game that teaches the tables asks a harder question', () => {
+  setChallenge(hardChallenge);
+  for (let i = 0; i < 400; i += 1) {
+    const challenge = nextChallenge();
+    assert.equal(challenge.kind, 'times');
+    assert.equal(challenge.a * challenge.b, challenge.answer);
+    assert.ok(challenge.a > 12 && challenge.a % 10 !== 0 && challenge.b > 5);
+    assert.ok(String(challenge.answer).length <= GATE_MAX_DIGITS);
+    for (const locale of LOCALE_IDS) assert.doesNotMatch(challengeWords(challenge, locale).words, /\d/);
+  }
+  setChallenge(makeChallenge);
 });
