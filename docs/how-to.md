@@ -272,6 +272,11 @@ Steps 1 to 4 above, and then:
 | `sfxRoom` | how much of the effects goes into the room (0.1) |
 | `pipWait` | the longest Pip waits for an effect that tells something, in seconds (2.5) |
 | `createMusic` | only for a music engine of its own on top of the engine's (below) |
+| `still` | the effects of something that moves on by itself: they do not hold up the building of notes (none) |
+| `tune(music, scene)` | sets the music for a scene, when it has more to set than the theme. `retune()` asks for it again, after what it goes by has changed |
+| `busy(scene, moving)` | whether the building of notes has to wait (while something may still move) |
+| `createBudget(clock)` | the voices of the effects (12 notes). With `everyStep`, every step of an effect takes one. It may have `clear()`, called when the sound stops |
+| `beside(ctx, output, budget, seed)` | sounds that go on by themselves, such as the place round the child: `{ gain, underSpeech, tick(lookahead), stop() }` |
 | `env` | for tests |
 
 A game with more in its music than the themes hand in gives `new MusicEngine(ctx, graph, { themes, seed, now, ... })` what differs:
@@ -280,7 +285,7 @@ A game with more in its music than the themes hand in gives `new MusicEngine(ctx
 - A class that extends it says how loud a layer is (`levelOf`), on which bar a new song begins (`startBar`) and what goes on beside the song (`everyStep`).
 - A theme arranged its own way gives `arrange(theme, seed, index)` and `ranges(theme)`, and builds its bars with `openBar` of `audio/music/song.js`. Tunes that take turns call `phraseAt` with `count` and `after`.
 
-A game that owns more than the themes, sounds and sliders, such as what is heard of the place around you, keeps its own way in, and takes the parts it shares from here.
+A game that owns more than the themes, sounds and sliders, such as what is heard of the place around you, keeps its `createAudio` as a thin layer round `createSound`: it gives the arguments above and adds its own calls. Sunfair does that for its park.
 
 2. A sound of the book is `{ trim, plan }`, with what it needs of: `by`, `lead`, `telling`, `dip`, `gap`, `apart`, `channel`, `cuts`, `call`. What each does stands at the top of `audio/effects.js`. `createEffects(SOUNDS)` gives `soundOf` and `effectPlan`; `planLength` and `playEffect` come from the same file.
 3. The recipes import their steps from `pips-engine/audio/steps.js` and their notes from `pips-engine/audio/music/theory.js`.

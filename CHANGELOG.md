@@ -2,6 +2,14 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.42.0
+
+No look changes and no sound changes. A game with more to hear than themes, effects and sliders can take `createSound` too, so it keeps no copy of the engine's sound ([`docs/how-to.md`](docs/how-to.md), "A game takes the sound"). A game that takes this version and changes nothing stays as it is.
+
+- `audio/sound.js`: `createSound` takes `still`, `tune`, `busy`, `createBudget` and `beside`, and gives `retune()`.
+- `audio/effects.js`: `stepLength` is exported. `playEffect` takes `important`, and with a budget that says `everyStep` every step takes a voice.
+- `audio/effect-turns.js`: how effects take turns, moved out of `sound.js`.
+
 ## 0.39.1
 
 No look changes. A finger that came down on a button during its wait no longer presses it when a slow device hears of the tap after the wait is over (`ui/play/settle.js`). Games take this version, not 0.39.0.
