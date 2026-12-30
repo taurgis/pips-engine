@@ -10,9 +10,15 @@ import { createPlaces } from '../../src/look/place.js';
 function setup({ fresh = false } = {}) {
   const drawn = [];
   const mist = [];
+  /** @type {{ width: number, ink: string, dark: number }[]} the actor line as each picture had it */
+  const lines = [];
   const renderer = {
     renderBufferDirect: (camera, scene, geometry, material) => drawn.push(material),
-    render: () => mist.push({ strength: sceneryMist.uMist.value.w, grey: sceneryMist.uMistFade.value.y, box: sceneryMist.uMistBox.value.toArray() }),
+    render: () => {
+      mist.push({ strength: sceneryMist.uMist.value.w, grey: sceneryMist.uMistFade.value.y, box: sceneryMist.uMistBox.value.toArray() });
+      const { uThickness, uInk, uDark } = ink.actor.uniforms;
+      lines.push({ width: uThickness.value, ink: uInk.value.getHexString(), dark: uDark.value });
+    },
     getDrawingBufferSize: (into) => into.set(800, 600),
     getPixelRatio: () => 2,
   };
@@ -24,21 +30,42 @@ function setup({ fresh = false } = {}) {
   const ink = { actor: inkMaterial(0.022, { foot: 0, floor: 0 }), scene: inkMaterial(0.022, { foot: 0, floor: 0 }) };
   const places = createPlaces({ renderer, scene, camera, ink, fresh });
   const draw = (material) => renderer.renderBufferDirect(camera, scene, null, material, new Mesh(), null);
-  return { renderer, scene, camera, sky, ink, places, drawn, mist, draw };
+  /** The actor line in a picture of the board. */
+  const lineNow = () => {
+    renderer.render(scene, camera);
+    return lines.at(-1);
+  };
+  return { renderer, scene, camera, sky, ink, places, drawn, mist, lines, draw, lineNow };
 }
 
 const widthOf = (material) => material.uniforms.uThickness.value;
 
 test('a light floor makes the line darker and thicker, and no place takes it back', () => {
-  const { ink, places } = setup();
+  const { ink, places, lineNow } = setup();
   places.set({ floor: 'light' });
-  assert.ok(widthOf(ink.actor) > 0.035);
-  assert.equal(ink.actor.uniforms.uInk.value.getHexString(), '12353b');
+  const light = lineNow();
+  assert.ok(light.width > 0.035);
+  assert.equal(light.ink, '12353b');
   assert.equal(widthOf(ink.scene), 0.022);
   places.set(null);
-  assert.equal(widthOf(ink.actor), 0.022);
-  assert.equal(ink.actor.uniforms.uInk.value.getHexString(), '2e5a5f');
-  assert.equal(ink.actor.uniforms.uDark.value, 0.055);
+  assert.deepEqual(lineNow(), { width: 0.022, ink: '2e5a5f', dark: 0.055 });
+});
+
+// Every screen of a game shares the line materials, and a start screen has a renderer of its own.
+test('the line of a place is in the pictures of this renderer only: another screen keeps the line as it was', () => {
+  const { ink, places, renderer, camera, lines, lineNow } = setup();
+  const was = () => [widthOf(ink.actor), ink.actor.uniforms.uInk.value.getHexString(), ink.actor.uniforms.uDark.value];
+  places.set({ floor: 'light' });
+  assert.deepEqual(was(), [0.022, '2e5a5f', 0.055], 'as the level is built, before any picture of it');
+  lineNow();
+  assert.deepEqual(was(), [0.022, '2e5a5f', 0.055], 'after a picture of the board');
+  // Whatever else this renderer draws, such as a portrait for a card, has the place's line.
+  renderer.render(new Scene(), camera);
+  assert.ok(lines.at(-1).width > 0.035);
+  // A game may set the line itself: that comes back after a picture, too.
+  ink.actor.uniforms.uThickness.value = 0.03;
+  lineNow();
+  assert.equal(widthOf(ink.actor), 0.03);
 });
 
 test('a dark floor draws a light edge before what wears the actor line, and nothing else', () => {
@@ -123,18 +150,18 @@ test('withMist keeps what a material did to its shader, and keeps its programs a
 });
 
 test('Extra clear thickens the line or the edge and sends the surroundings further back, on the place that is set', () => {
-  const { renderer, scene, camera, ink, places, mist, drawn, draw } = setup();
+  const { renderer, scene, camera, ink, places, mist, drawn, draw, lineNow } = setup();
   places.set({ floor: 'light', mist: { strength: 0.3, grey: 0.15 } });
-  const line = widthOf(ink.actor);
+  const line = lineNow().width;
   places.setExtraClear(true);
-  assert.ok(widthOf(ink.actor) > line * 1.2);
+  assert.ok(lineNow().width > line * 1.2);
   renderer.render(scene, camera);
   assert.deepEqual([mist.at(-1).strength, mist.at(-1).grey], [0.7, 0.8]);
   places.set({ floor: 'light', mist: { color: '#000000', strength: 0.3 }, extraMist: { strength: 0.9, soft: 10 } });
   renderer.render(scene, camera);
   assert.equal(mist.at(-1).strength, 0.9);
   places.set({ floor: 'dark' });
-  assert.equal(widthOf(ink.actor), 0.022);
+  assert.equal(lineNow().width, 0.022);
   drawn.length = 0;
   draw(ink.actor);
   assert.ok(Math.abs(widthOf(drawn[0]) - 0.085) < 0.001);
@@ -145,9 +172,9 @@ test('Extra clear thickens the line or the edge and sends the surroundings furth
 });
 
 test('Extra clear leaves a screen that is no place as it was', () => {
-  const { ink, places } = setup();
+  const { places, lineNow } = setup();
   places.setExtraClear(true);
-  assert.equal(widthOf(ink.actor), 0.022);
+  assert.equal(lineNow().width, 0.022);
   places.set(null);
-  assert.equal(widthOf(ink.actor), 0.022);
+  assert.equal(lineNow().width, 0.022);
 });
