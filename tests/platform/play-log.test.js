@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanLog, fileDay, LOG_DAYS, mergeLog, playedDays } from '../../src/platform/play-log.js';
 import { createPlayLimits, levelLimits } from '../../src/platform/play-limits.js';
+import { localDay } from '../../src/platform/play-time.js';
+import { createStore } from '../../src/platform/store.js';
+import { fakeStore } from './fake-store.js';
 
 const at = (text) => new Date(`${text}T15:00:00`);
 const save = (playToday, playLog = {}) => ({ playToday: { bonus: 0, sinceBreak: 0, ...playToday }, playLog });
@@ -52,4 +55,15 @@ test('two tabs: starting again in one is not undone by the other', () => {
 
 test('two tabs: a day that both have filed counts once', () => {
   assert.deepEqual(mergeLog({}, { '2026-12-28': [60, 1], '2026-12-29': [300, 2] }, { '2026-12-29': [200, 1] }), { '2026-12-28': [60, 1], '2026-12-29': [300, 2] });
+});
+
+test('starting again: a day that is over leaves the page, and today’s time stays', () => {
+  fakeStore();
+  const { resetProgress } = createStore({ key: 'k', game: 'g', sanitize: (input) => /** @type {any} */ (input), fresh: () => ({ playLog: {} }) });
+  const now = new Date();
+  const playToday = { day: localDay(now), seconds: 600, bonus: 0, levels: 1, sinceBreak: 1 };
+  assert.deepEqual(resetProgress({ playToday, playLog: { '2026-12-01': [60, 1] } }), { playToday, playLog: {} });
+  const old = resetProgress({ playToday: { ...playToday, day: '2026-01-01' }, playLog: {} });
+  assert.deepEqual([old.playToday.day, old.playToday.seconds], ['', 600]);
+  assert.equal(playedDays(old).reduce((sum, day) => sum + day.minutes, 0), 0);
 });

@@ -8,7 +8,7 @@ Versions that change a look say so on top, with "looks".
 
 - `platform/play-log.js`: the days before today, four weeks of them (`cleanLog`, `fileDay`, `playedDays`, `mergeLog`). A game whose save has `playLog` keeps them.
 - `ui/settings/corner-progress.js` and `progress.css`: the page. Tiles to see in one look, details behind a tap. A game gives `progress()`; `ui/settings/progress-journey.js` makes it for a game of levels.
-- Starting over in a game with `playLog` also empties the counters of a day that is over.
+- Starting over in a game with `playLog` also forgets the date of a day that is over, so that it leaves the page.
 - `testing/fake-dom.js` takes a string in `append` and has a `style`; `testing/settings.js` takes `progress`.
 
 ## 0.43.0
