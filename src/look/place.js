@@ -7,6 +7,10 @@
  * "Extra clear" (CL4) is a setting a grown-up may turn on: the same place, with a
  * thicker line or edge and with surroundings that step far back and lose most of
  * their colour.
+ *
+ * The line materials are shared by every screen of a game, also by one that draws
+ * with a renderer of its own (a start screen). So the line of a place is on them
+ * only while this renderer draws.
  */
 
 import { Color, Vector2, Vector3 } from 'three';
@@ -113,10 +117,24 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
     return box;
   }
 
+  /** The actor line of the place that is set; null without one.
+   *  @type {{ width: number, ink: Color, dark: number } | null} */
+  let line = null;
+  /** What was on the material before a picture: it goes back after it. */
+  const before = { width: 0, ink: new Color(), dark: 0 };
+
+  /** @param {{ width: number, ink: Color, dark: number }} from */
+  function putLine(from) {
+    const { uThickness, uInk, uDark } = actor.uniforms;
+    uThickness.value = from.width;
+    uInk.value.copy(from.ink);
+    uDark.value = from.dark;
+  }
+
   // The mist is only for pictures of this board: another screen that shares a material stays clear.
   const draw = renderer.render.bind(renderer);
   const asked = { color: '#ffffff', strength: 0, grey: 0, box, soft: 1 };
-  renderer.render = (world, view) => {
+  function drawMisted(world, view) {
     if (!mist || world !== scene) {
       draw(world, view);
       return;
@@ -131,19 +149,37 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
     setMist(asked);
     draw(world, view);
     setMist();
+  }
+  renderer.render = (world, view) => {
+    if (!line) {
+      drawMisted(world, view);
+      return;
+    }
+    const { uThickness, uInk, uDark } = actor.uniforms;
+    before.width = uThickness.value;
+    before.ink.copy(uInk.value);
+    before.dark = uDark.value;
+    putLine(line);
+    try {
+      drawMisted(world, view);
+    } finally {
+      putLine(before);
+    }
   };
 
-  /** @param {'light'|'dark'|undefined} floor @param {NonNullable<Place['line']>} changes @param {boolean} clearer */
-  function setLine(floor, changes, clearer) {
+  /** @param {Place|null} place @param {boolean} clearer */
+  function setLine(place, clearer) {
     if (!actor) return;
     const base = baseOf(actor);
+    const floor = place?.floor;
+    const changes = place?.line ?? {};
     const light = floor === 'light';
-    const { uThickness, uInk, uDark } = actor.uniforms;
     // On a dark floor the light edge grows instead of the line.
-    uThickness.value = (changes.width ?? base.width * (light ? ON_LIGHT.width : 1)) * (clearer && floor !== 'dark' ? EXTRA.line : 1);
-    if (light) uInk.value.set(ON_LIGHT.ink);
-    else uInk.value.copy(base.ink);
-    uDark.value = light ? ON_LIGHT.dark : base.dark;
+    line = place ? {
+      width: (changes.width ?? base.width * (light ? ON_LIGHT.width : 1)) * (clearer && floor !== 'dark' ? EXTRA.line : 1),
+      ink: light ? new Color(ON_LIGHT.ink) : base.ink.clone(),
+      dark: light ? ON_LIGHT.dark : base.dark,
+    } : null;
     edged = floor === 'dark';
     if (!edged) return;
     if (!edge) {
@@ -158,7 +194,7 @@ export function createPlaces({ renderer, scene, camera, ink, fresh = false }) {
   /** @param {Place|null} [place] none: as before, also with "Extra clear" on */
   function set(place) {
     current = place;
-    setLine(place?.floor, place?.line ?? {}, extra && Boolean(place));
+    setLine(place ?? null, extra);
     mist = place?.mist ?? null;
     if (extra && mist) {
       mist = { ...mist, ...place.extraMist };
