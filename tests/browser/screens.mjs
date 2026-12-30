@@ -49,3 +49,11 @@ test('a screen that takes a while is looked at once it is there', async () => {
   assert.match(early.join('\n'), /play 375: letter under 14 px: p/);
   assert.deepEqual(await finds(SLOW, { play: { open: 'play', until: '#home[hidden]' } }), []);
 });
+
+test('a screen that takes more than one button is played to by the game', async () => {
+  const TWO = page(`<button data-key="play" style="width:48px;height:48px;font-size:16px"
+ onclick="this.insertAdjacentHTML('afterend', '<button data-key=&quot;go&quot; style=&quot;width:48px;height:48px;font-size:16px&quot;>On</button><p style=&quot;font-size:12px&quot;>small print</p>')">Go</button>`);
+  const round = { open: async (tab) => { await tab.click('[data-key="play"]'); await tab.click('[data-key="go"]'); } };
+  assert.match((await finds(TWO, { round })).join('\n'), /round 375: letter under 14 px: p/);
+  assert.match((await finds(TWO, { round: { open: async () => { throw new Error('nothing there'); } } })).join('\n'), /could not look: nothing there/);
+});
