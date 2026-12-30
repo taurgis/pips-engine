@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.40.0
+
+No look changes: a game that takes this version and changes nothing asks the same question as before. For a game that teaches the sums the parental gate asks, there is a harder one.
+
+- `ui/base/parental-gate.js`: `hardChallenge` asks 13 to 19 or 23 to 29, times 6 to 9, in words. A game calls `setChallenge(hardChallenge)` once, at its start, and `ui/base/gate.js` asks it through `nextChallenge()`.
+- `testing/sums.js`: `everySum()`, every question the gate can ask. `answerGate` of `testing/browser/gate.mjs`, the settings harness and `compare:screens` find the harder ones too.
+
 ## 0.39.1
 
 No look changes. A finger that came down on a button during its wait no longer presses it when a slow device hears of the tap after the wait is over (`ui/play/settle.js`). Games take this version, not 0.39.0.

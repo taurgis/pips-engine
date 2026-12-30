@@ -20,6 +20,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { everySum } from '../../testing/sums.js';
 import { GAMES } from '../games.mjs';
 import { parkSaves } from './park-save.mjs';
 
@@ -54,14 +55,10 @@ function serve(folder) {
 /** The right answer to the sum on the page, with the words the game itself uses. */
 async function passGate(page, words, lang) {
   const asked = (await page.locator('.gate-sum').textContent()).replace(/\s*=.*$/, '');
-  for (const [kind, from, to] of [['times', 6, 9], ['plus', 13, 58]]) {
-    for (let a = from; a <= to; a += 1) {
-      for (let b = from; b <= to; b += 1) {
-        if (words({ kind, a, b }, lang).words !== asked) continue;
-        for (const digit of String(kind === 'times' ? a * b : a + b)) await page.click(`[data-key="gate-${digit}"]`, { timeout: 10_000 });
-        return page.click('[data-key="gate-ok"]');
-      }
-    }
+  const sum = everySum().find((one) => words(one, lang).words === asked);
+  if (sum) {
+    for (const digit of String(sum.answer)) await page.click(`[data-key="gate-${digit}"]`, { timeout: 10_000 });
+    return page.click('[data-key="gate-ok"]');
   }
   throw new Error(`no sum reads "${asked}"`);
 }

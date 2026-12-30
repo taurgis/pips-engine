@@ -7,6 +7,15 @@
  */
 export function makeChallenge(rng?: () => number): GateChallenge;
 /**
+ * For a game that teaches the sums above: 14 × 7 or 26 × 8. Give it to `setChallenge`.
+ *
+ * @param {() => number} [rng] - Random source in [0, 1) (injectable for tests).
+ * @returns {GateChallenge}
+ */
+export function hardChallenge(rng?: () => number): GateChallenge;
+/** Which question the gate asks, everywhere. Called once by a game, at the start. @param {typeof makeChallenge} next */
+export function setChallenge(next: typeof makeChallenge): void;
+/**
  * The question as words only (no digits), plus the operator word, so that the
  * numbers cannot be copied by a child who has not learned to read them yet.
  *
@@ -56,8 +65,9 @@ export function registerAttempt(state: GateState, ok: boolean, now: number): {
     triesLeft: number;
 };
 export const GATE_COOLDOWN_MS: 30000;
-/** Longest answer the keypad accepts (sum of two two-digit numbers < 200). */
+/** Longest answer the keypad accepts: the largest is 29 × 9. */
 export const GATE_MAX_DIGITS: 3;
+export function nextChallenge(): GateChallenge;
 export type GateState = {
     /**
      * - Wrong answers since the last cooldown/success.
