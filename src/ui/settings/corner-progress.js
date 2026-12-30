@@ -53,10 +53,17 @@ const total = (days) => ({
 
 const dayName = (day, weekday) => new Intl.DateTimeFormat(getLocale(), { weekday }).format(new Date(`${day}T12:00:00`));
 
+/** The names under the bars: short, or one letter where short is a whole word, as in Arabic. */
+function dayNames(days) {
+  const short = days.map(({ day }) => dayName(day, 'short'));
+  return short.some((name) => name.length > 4) ? days.map(({ day }) => dayName(day, 'narrow')) : short;
+}
+
 /** One bar a day with its name; `large` has the minutes too. */
 function bars(days, large) {
+  const names = dayNames(days);
   const most = Math.max(20, ...days.map(({ minutes }) => minutes));
-  return el('ol', { class: `progress-week${large ? ' is-large' : ''}`, 'aria-hidden': String(!large) }, days.map(({ day, minutes }) => {
+  return el('ol', { class: `progress-week${large ? ' is-large' : ''}`, 'aria-hidden': String(!large) }, days.map(({ day, minutes }, i) => {
     const bar = el('span', { class: 'progress-bar' });
     bar.style.height = `${Math.round((minutes / most) * 100)}%`;
     return el('li', { 'aria-label': `${dayName(day, 'long')}: ${unit('minute', 'long').format(minutes)}` }, [
@@ -64,7 +71,7 @@ function bars(days, large) {
         ...(large && minutes ? [el('span', { class: 'progress-minutes', text: String(minutes) })] : []),
         ...(minutes ? [bar] : []),
       ]),
-      el('span', { class: 'progress-day', 'aria-hidden': 'true', text: dayName(day, 'short') }),
+      el('span', { class: 'progress-day', 'aria-hidden': 'true', text: names[i] }),
     ]);
   }));
 }
@@ -79,7 +86,7 @@ const tile = (screen, { id, drawing, figure, text, road: parts }, wide) => butto
   onClick: () => screen.openDetail(id),
   children: [
     el('span', { class: 'progress-top' }, [icon(drawing, 'settings'), ...(figure ? [el('b', { class: 'progress-figure', text: figure })] : []), arrow()]),
-    el('span', { class: 'progress-word', text }),
+    el('span', { class: 'progress-word', dir: 'auto', text }),
     ...(parts ? [road(parts)] : []),
   ],
 });
@@ -107,7 +114,7 @@ const askTile = (screen, ask) => button({
   onClick: () => screen.openDetail('ask'),
   children: [
     icon('read', 'settings'),
-    el('span', { class: 'progress-say' }, [el('small', { text: t('parents.ask') }), el('span', { text: ask.text })]),
+    el('span', { class: 'progress-say' }, [el('small', { text: t('parents.ask') }), el('span', { dir: 'auto', text: ask.text })]),
     arrow(),
   ],
 });
@@ -180,7 +187,7 @@ export function progressDetail(screen) {
   }
   if (id === 'ask') {
     return [
-      el('p', { class: 'progress-question', text: ask.text }),
+      el('p', { class: 'progress-question', dir: 'auto', text: ask.text }),
       help(ask.more),
       privately('parents.private'),
     ];

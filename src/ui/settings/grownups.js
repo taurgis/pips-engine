@@ -76,7 +76,7 @@ export function grownupsView(screen) {
   const detail = Boolean(screen.detail?.());
   return [el('div', { class: `settings-corner${detail ? ' is-detail' : ''}` }, [
     tabs(open.id, screen.showPart, parts),
-    el('section', { class: 'settings-part', role: 'tabpanel', 'aria-labelledby': `settings-tab-${open.id}` }, [
+    el('section', { class: `settings-part settings-part--${open.id}`, role: 'tabpanel', 'aria-labelledby': `settings-tab-${open.id}` }, [
       ...(note ? [el('p', { class: 'settings-status', role: 'status', text: t(`settings.${note}`) })] : []),
       ...(detail ? progressDetail(screen) : [el('h3', { text: t(open.title) }), ...open.view(screen)]),
     ]),

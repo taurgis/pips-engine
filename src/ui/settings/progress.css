@@ -71,7 +71,11 @@
   .progress-room { height: 70px; }
   .progress-private { justify-content: flex-start; }
 }
+/* A phone on its side has room for no heading: the tab and the dialog's title say where this is. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .progress-tiles { grid-template-columns: repeat(4, 1fr); }
+  .progress-tiles { grid-template-columns: repeat(4, 1fr); gap: 8px var(--space-2); }
   .progress-tile.is-week { grid-column: span 2; }
+  .progress-tile.btn { min-height: 44px; padding: 4px 10px; }
+  .progress-room { height: 26px; }
+  .settings-part--progress > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
