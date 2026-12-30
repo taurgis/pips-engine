@@ -14,7 +14,7 @@ export function createPipAhead(options?: NonNullable<Parameters<typeof createPip
         readonly landed: number;
         holds(on: boolean): void;
         setPose(mood: string | null): void;
-        act(how: import("./travel.js").How | null, k?: number, more?: Partial<import("./travel-moves.js").Pose>): void;
+        act(how: import("./travel.js").How | (string & {}) | null, k?: number, more?: Partial<import("./travel-moves.js").Pose> & Record<string, any>): void;
         turnsTo(next: number): void;
         perk(): void;
         poke(on?: number): void;
