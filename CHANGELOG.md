@@ -2,7 +2,7 @@
 
 Versions that change a look say so on top, with "looks".
 
-## 0.44.0
+## 0.45.0
 
 No look changes. An update no longer leaves a page of before running with the files of the new version. An iPad may stop a hidden page between the change of worker and the reload; it then went on when the app was taken up again, and what the game fetches after its start was gone or unreadable. A game that takes this version and changes nothing has the repair.
 
@@ -10,9 +10,16 @@ No look changes. An update no longer leaves a page of before running with the fi
 - `startUpdates` also gives `makeRoom()`: it reloads when a new version has taken over from this page, and says whether it does. A game that fetches files after its start asks it before it opens a level ([`docs/how-to.md`](docs/how-to.md), "A game takes the parts round it").
 - `testing/browser/update.mjs`: `updateTests` plays it.
 
+## 0.44.0
+
+Commit `65c7e77`. No look changes. A fox that travels can do things of the game's own on his way ([`docs/how-to.md`](docs/how-to.md), "A game takes the engine", step 6). A game that takes this version and changes nothing stays as it is.
+
+- `fox/travel-moves.js`: `travelWith(own)` beside `TRAVEL`. Each of `own` gives a sheet for how far through it he is, and `act` calls it by its name; one pose turns into the next as with the others.
+- `act` takes such a name, and hands what the game gives along with it to the sheet.
+
 ## 0.43.0
 
-No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.
+Commit `c381344`. No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.
 
 - `testing/browser/words.mjs`: `tightWords(page, { places, room, headroom })` names every word that is cut off, stands past the edge of its button or heading or of the screen, or is broken across two lines in the middle. `SMALL_SCREENS`, `settled` and `differingLanguages` go with it.
 
