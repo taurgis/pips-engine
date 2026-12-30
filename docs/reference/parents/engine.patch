@@ -165,13 +165,13 @@ index d37d24f..75029f4 100644
    info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v6M12 7.5v.01',
 diff --git a/src/ui/settings/corner-progress.js b/src/ui/settings/corner-progress.js
 new file mode 100644
-index 0000000..cc30188
+index 0000000..a12b45f
 --- /dev/null
 +++ b/src/ui/settings/corner-progress.js
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,187 @@
 +/**
-+ * @file How it is going: what a grown-up sees of the playing. When, what, what comes back, and
-+ * something to ask the child. The game says what (`progress()`); the days come from the save.
++ * @file How it is going: what a grown-up sees of the playing. First one screen of tiles, to see in
++ * one look; a tap on a tile opens its details. The game says what (`progress()`); the days come from the save.
 + *
 + * No score, no percentage, no comparison and no time per sum or level: docs/research/parents.md.
 + */
@@ -180,117 +180,191 @@ index 0000000..cc30188
 +import { LOG_DAYS, playedDays } from '../../platform/play-log.js';
 +import { el } from '../base/dom.js';
 +import { icon } from '../base/icons.js';
-+import { help, subheading } from './parts.js';
++import { button, help, subheading } from './parts.js';
 +
 +/**
-+ * `well`: goes well by itself. `busy`: being practised. `done`: finished.
-+ * @typedef {'well'|'busy'|'done'} State
++ * A road is drawn as small blocks. A row is a name with something at its end.
++ * @typedef {('done'|'busy'|'open')[]} Road
++ * @typedef {{ title?: string, rows?: { text: string, mark?: string, end?: string, tick?: boolean }[],
++ *             chips?: string[], help?: string }} Detail
 + *
-+ * What a game says, every text already in the language of now. A part without anything to say is left out.
-+ * @typedef {{
-+ *   road?: { text: string, parts: ('done'|'busy'|'open')[] },
-+ *   groups?: { title: string, items: { text: string, state: State, extra?: string }[] }[],
-+ *   about?: string,
-+ *   lists?: { title: string, help?: string, items: string[] }[],
-+ *   ask?: string,
-+ * }} Progress
++ * `figure` is large: a number, or nothing. `text` is one to three words. `details` is what a tap
++ * opens, with `title` above it (else `text`).
++ * @typedef {{ id: string, drawing: import('../base/icons.js').IconName, figure?: string, text: string, title?: string,
++ *             road?: Road, details: Detail[] }} Tile
++ *
++ * What a game says, every text already in the language of now.
++ * @typedef {{ tiles: Tile[], ask?: { text: string, more: string } }} Progress
 + */
 +
 +const HOUR = 60;
-+const DRAWINGS = { well: 'check', done: 'check', busy: 'pencil' };
++const WEEK = 7;
 +
-+/** "52 minutes", "2 hours and 10 minutes". */
-+function duration(minutes) {
++/** @param {string} name @param {'short'|'long'} [unitDisplay] */
++const unit = (name, unitDisplay = 'short') =>
++  new Intl.NumberFormat(getLocale(), { style: 'unit', unit: name, unitDisplay });
++
++/** "52 min", its number large and its unit small. @param {number} value @param {string} name @param {'short'|'long'} [display] */
++const amount = (value, name, display) => el('span', { class: 'progress-amount' },
++  unit(name, display).formatToParts(value).map(({ type, value: text }) => (type === 'integer' ? el('b', { text }) : text)));
++
++const duration = (minutes) => {
 +  const hours = Math.floor(minutes / HOUR);
 +  const rest = minutes % HOUR;
-+  const parts = [
-+    ...(hours ? [t('settings.hoursLong', { count: hours })] : []),
-+    ...(rest || !hours ? [t('settings.minutesLong', { count: rest })] : []),
-+  ];
-+  return parts.length > 1 ? t('settings.and', { a: parts[0], b: parts[1] }) : parts[0];
-+}
++  return [...(hours ? [amount(hours, 'hour')] : []), ...(rest || !hours ? [amount(rest, 'minute')] : [])];
++};
 +
-+/** "Played on 4 days, 52 minutes in all." @param {string} key the sentence */
-+function played(days, key) {
-+  const on = days.filter(({ minutes }) => minutes > 0);
-+  if (!on.length) return t('settings.progressNoDays');
-+  return t(key, {
-+    days: t('settings.daysLong', { count: on.length }),
-+    time: duration(on.reduce((sum, { minutes }) => sum + minutes, 0)),
-+  });
-+}
++const total = (days) => ({
++  on: days.filter(({ minutes }) => minutes > 0).length,
++  minutes: days.reduce((sum, { minutes }) => sum + minutes, 0),
++});
 +
-+/** One bar a day, with its minutes above it and its name below. */
-+function week(days) {
++const dayName = (day, weekday) => new Intl.DateTimeFormat(getLocale(), { weekday }).format(new Date(`${day}T12:00:00`));
++
++/** One bar a day with its name; `large` has the minutes too. */
++function bars(days, large) {
 +  const most = Math.max(20, ...days.map(({ minutes }) => minutes));
-+  const name = (day, weekday) => new Intl.DateTimeFormat(getLocale(), { weekday }).format(new Date(`${day}T12:00:00`));
-+  return el('ol', { class: 'progress-week' }, days.map(({ day, minutes }) => {
-+    const bar = el('span', { class: 'progress-bar', 'aria-hidden': 'true' });
++  return el('ol', { class: `progress-week${large ? ' is-large' : ''}`, 'aria-hidden': String(!large) }, days.map(({ day, minutes }) => {
++    const bar = el('span', { class: 'progress-bar' });
 +    bar.style.height = `${Math.round((minutes / most) * 100)}%`;
-+    return el('li', { 'aria-label': `${name(day, 'long')}: ${t('settings.minutesLong', { count: minutes })}` }, [
++    return el('li', { 'aria-label': `${dayName(day, 'long')}: ${unit('minute', 'long').format(minutes)}` }, [
 +      el('span', { class: 'progress-room', 'aria-hidden': 'true' }, [
-+        ...(minutes ? [el('span', { class: 'progress-minutes', text: String(minutes) })] : []),
-+        bar,
++        ...(large && minutes ? [el('span', { class: 'progress-minutes', text: String(minutes) })] : []),
++        ...(minutes ? [bar] : []),
 +      ]),
-+      el('span', { class: 'progress-day', 'aria-hidden': 'true', text: name(day, 'short') }),
++      el('span', { class: 'progress-day', 'aria-hidden': 'true', text: dayName(day, 'short') }),
 +    ]);
 +  }));
 +}
 +
-+const road = ({ text, parts }) => [
-+  help(text),
-+  el('div', { class: 'progress-road', 'aria-hidden': 'true' }, parts.map((state) => el('span', { class: `is-${state}` }))),
-+];
++const road = (parts) => el('span', { class: 'progress-road', 'aria-hidden': 'true' }, parts.map((state) => el('span', { class: `is-${state}` })));
 +
-+const row = ({ text, state, extra }) => el('li', { class: `progress-row is-${state}` }, [
++const arrow = () => icon('chevronNext', 'settings');
++
++const tile = (screen, { id, drawing, figure, text, road: parts }, wide) => button({
++  key: `progress-${id}`,
++  className: `progress-tile is-${id}${wide ? ' is-wide' : ''}`,
++  onClick: () => screen.openDetail(id),
++  children: [
++    el('span', { class: 'progress-top' }, [icon(drawing, 'settings'), ...(figure ? [el('b', { class: 'progress-figure', text: figure })] : []), arrow()]),
++    el('span', { class: 'progress-word', text }),
++    ...(parts ? [road(parts)] : []),
++  ],
++});
++
++function weekTile(screen, days) {
++  const { on, minutes } = total(days);
++  return button({
++    key: 'progress-week',
++    className: 'progress-tile is-week is-wide',
++    onClick: () => screen.openDetail('week'),
++    children: [
++      el('span', { class: 'progress-top' }, [
++        el('span', { class: 'progress-word', text: t('settings.progressWeek') }),
++        ...(on ? [el('span', { class: 'progress-sum' }, duration(minutes))] : []),
++        arrow(),
++      ]),
++      on ? bars(days, false) : el('span', { class: 'progress-none', text: t('settings.progressNoDays') }),
++    ],
++  });
++}
++
++const askTile = (screen, ask) => button({
++  key: 'progress-ask',
++  className: 'progress-tile is-ask is-wide',
++  onClick: () => screen.openDetail('ask'),
++  children: [
++    icon('read', 'settings'),
++    el('span', { class: 'progress-say' }, [el('small', { text: t('settings.progressAsk') }), el('span', { text: ask.text })]),
++    arrow(),
++  ],
++});
++
++const privately = (key) => el('p', { class: 'progress-private' }, [icon('lock', 'settings'), el('span', { text: t(key) })]);
++
++/** @param {any} screen */
++const daysOf = (screen) => playedDays(screen.save(), LOG_DAYS, new Date(), screen.counts);
++
++/** The tiles, all on one screen of a phone. @param {any} screen */
++export function progressPart(screen) {
++  const { tiles, ask } = screen.progress();
++  return [
++    el('div', { class: 'progress-tiles' }, [
++      weekTile(screen, daysOf(screen).slice(-WEEK)),
++      // Two in a row; the last of an odd number takes the whole row.
++      ...tiles.map((one, i) => tile(screen, one, tiles.length % 2 === 1 && i === tiles.length - 1)),
++      ...(ask ? [askTile(screen, ask)] : []),
++    ]),
++    privately('settings.progressHere'),
++  ];
++}
++
++const stretch = (name, days) => {
++  const { on, minutes } = total(days);
++  return el('li', { class: 'progress-row' }, [
++    el('span', { class: 'progress-name', text: name }),
++    el('span', { class: 'progress-end' }, [amount(on, 'day', 'long'), ...duration(minutes)]),
++  ]);
++};
++
++const row = ({ text, mark, end, tick }) => el('li', { class: 'progress-row' }, [
 +  el('span', { class: 'progress-name', text }),
-+  ...(extra ? [el('span', { class: 'progress-extra', text: extra })] : []),
-+  el('span', { class: 'progress-state' }, [icon(DRAWINGS[state], 'settings'), el('span', { text: t(`settings.state_${state}`) })]),
++  ...(mark ? [el('span', { class: 'progress-mark', text: mark })] : []),
++  ...(end ? [el('span', { class: 'progress-end', text: end })] : []),
++  ...(tick ? [icon('check', 'settings')] : []),
 +]);
 +
-+const group = ({ title, items }) => el('div', { class: 'progress-group' }, [
-+  el('h5', { text: title }),
-+  el('ul', {}, items.map(row)),
-+]);
-+
-+const list = ({ title, help: about, items }) => [
-+  subheading(title),
-+  el('ul', { class: 'progress-chips' }, items.map((text) => el('li', { dir: 'auto', text }))),
++const detail = ({ title, rows, chips, help: about }) => [
++  ...(title ? [subheading(title)] : []),
++  ...(rows?.length ? [el('ul', { class: 'progress-rows' }, rows.map(row))] : []),
++  ...(chips?.length ? [el('ul', { class: 'progress-chips' }, chips.map((text) => el('li', { dir: 'auto', text })))] : []),
 +  ...(about ? [help(about)] : []),
 +];
 +
-+/** @param {{ save(): any, progress(): Progress, counts?: string }} screen */
-+export function progressPart(screen) {
-+  const save = screen.save();
-+  const all = playedDays(save, LOG_DAYS, new Date(), screen.counts);
-+  const last = all.slice(-7);
-+  const { road: way, groups = [], about, lists = [], ask } = screen.progress();
-+  const some = way || groups.length;
-+  return [
-+    subheading(t('settings.progressWeek')),
-+    // Seven empty places would look like a reproach.
-+    ...(last.some(({ minutes }) => minutes > 0) ? [week(last)] : []),
-+    help(played(last, 'settings.progressDays')),
-+    ...(all.some(({ minutes }, i) => minutes > 0 && i < LOG_DAYS - 7) ? [help(played(all, 'settings.progressMonth'))] : []),
-+    subheading(t(way ? 'settings.progressRoad' : 'settings.progressWhat')),
-+    ...(some ? [] : [help(t('settings.progressNothing'))]),
-+    ...(way ? road(way) : []),
-+    ...groups.map(group),
-+    ...(about ? [help(about)] : []),
-+    ...lists.filter(({ items }) => items.length).flatMap(list),
-+    ...(ask ? [el('div', { class: 'progress-ask' }, [icon('read', 'settings'), el('div', {}, [subheading(t('settings.progressAsk')), el('p', { text: ask })])])] : []),
-+    el('p', { class: 'settings-help progress-private', text: t('settings.progressPrivate') }),
-+  ];
++/** The name of the open tile, for the top of the dialog. @param {any} screen */
++export function detailTitle(screen) {
++  const id = screen.detail();
++  if (id === 'week') return t('settings.progressPlayed');
++  if (id === 'ask') return t('settings.progressAsk');
++  const one = screen.progress().tiles.find((other) => other.id === id);
++  return one?.title ?? one?.text ?? t('settings.progress');
++}
++
++/** What a tap on a tile opens. @param {any} screen */
++export function progressDetail(screen) {
++  const id = screen.detail();
++  const { tiles, ask } = screen.progress();
++  if (id === 'week') {
++    const all = daysOf(screen);
++    const last = all.slice(-WEEK);
++    return [
++      ...(total(last).on ? [bars(last, true)] : []),
++      el('ul', { class: 'progress-rows' }, [
++        stretch(t('settings.progressWeek'), last),
++        stretch(t('settings.progressMonth'), all),
++      ]),
++      privately('settings.progressPrivate'),
++    ];
++  }
++  if (id === 'ask') {
++    return [
++      el('p', { class: 'progress-question', text: ask.text }),
++      help(ask.more),
++      privately('settings.progressPrivate'),
++    ];
++  }
++  const one = tiles.find((other) => other.id === id);
++  return one ? [...(one.road ? [road(one.road)] : []), ...one.details.flatMap(detail)] : [];
 +}
 diff --git a/src/ui/settings/grownups.js b/src/ui/settings/grownups.js
-index 651e34b..28020d5 100644
+index 651e34b..fd8deb8 100644
 --- a/src/ui/settings/grownups.js
 +++ b/src/ui/settings/grownups.js
 @@ -11,6 +11,7 @@ import { icon } from '../base/icons.js';
  import { aboutPart } from './corner-about.js';
  import { accessPart } from './corner-access.js';
  import { gamePart } from './corner-game.js';
-+import { progressPart } from './corner-progress.js';
++import { progressDetail, progressPart } from './corner-progress.js';
  import { savesPart } from './corner-saves.js';
  import { timePart } from './corner-time.js';
  import { button } from './parts.js';
@@ -344,7 +418,7 @@ index 651e34b..28020d5 100644
      return tab;
    }));
  }
-@@ -64,10 +70,11 @@ function tabs(open, showPart) {
+@@ -64,14 +70,15 @@ function tabs(open, showPart) {
   * @returns {HTMLElement[]}
   */
  export function grownupsView(screen) {
@@ -352,26 +426,34 @@ index 651e34b..28020d5 100644
 +  const parts = partsOf(screen);
 +  const open = parts.find((part) => part.id === screen.part()) ?? parts[0];
    const note = screen.note();
-   return [el('div', { class: 'settings-corner' }, [
+-  return [el('div', { class: 'settings-corner' }, [
 -    tabs(open.id, screen.showPart),
++  const detail = Boolean(screen.detail?.());
++  return [el('div', { class: `settings-corner${detail ? ' is-detail' : ''}` }, [
 +    tabs(open.id, screen.showPart, parts),
      el('section', { class: 'settings-part', role: 'tabpanel', 'aria-labelledby': `settings-tab-${open.id}` }, [
        ...(note ? [el('p', { class: 'settings-status', role: 'status', text: t(`settings.${note}`) })] : []),
-       el('h3', { text: t(open.title) }),
+-      el('h3', { text: t(open.title) }),
+-      ...open.view(screen),
++      ...(detail ? progressDetail(screen) : [el('h3', { text: t(open.title) }), ...open.view(screen)]),
+     ]),
+   ])];
+ }
 diff --git a/src/ui/settings/index.js b/src/ui/settings/index.js
-index 9bdb945..1567718 100644
+index 9bdb945..7a19243 100644
 --- a/src/ui/settings/index.js
 +++ b/src/ui/settings/index.js
-@@ -16,7 +16,7 @@ import { icon } from '../base/icons.js';
+@@ -16,7 +16,8 @@ import { icon } from '../base/icons.js';
  import { openLayer } from '../base/layer.js';
  import { watchMore } from '../base/more-below.js';
  import { childView } from './child.js';
 -import { grownupsView, PARTS } from './grownups.js';
++import { detailTitle } from './corner-progress.js';
 +import { grownupsView, partsOf } from './grownups.js';
  import { languageView } from './language.js';
  import messages from './messages.js';
  import { PAGES } from './pages.js';
-@@ -45,6 +45,7 @@ const TITLES = {
+@@ -45,6 +46,7 @@ const TITLES = {
   *   switches?: (save: any, change: (patch: Object) => void) => import('./switches.js').Switch[],
   *   qualities?: readonly { id: string, text: string }[],
   *   breaks?: readonly number[],
@@ -379,7 +461,7 @@ index 9bdb945..1567718 100644
   *   overlayClass?: string,
   *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
   *   partShown?: (card: HTMLElement, body: HTMLElement) => void,
-@@ -74,6 +75,7 @@ const TITLES = {
+@@ -74,6 +76,7 @@ const TITLES = {
   *   onInstallChange: (listener: () => void) => void,
   *   crashAvailable: () => boolean,
   *   privacyPage?: () => string,
@@ -387,16 +469,18 @@ index 9bdb945..1567718 100644
   *   onExtraTime: () => void,
   *   onLayer: (kind: string, onBack: () => void) => () => void,
   *   onClose: () => void,
-@@ -97,7 +99,7 @@ export function createSettings(_root, callbacks, look = {}) {
+@@ -97,7 +100,9 @@ export function createSettings(_root, callbacks, look = {}) {
    /** Message key to show on the grown-ups page after something was done. */
    let note = '';
    /** The part of the grown-ups corner that is open. */
 -  let part = PARTS[0].id;
 +  let part = '';
++  /** The tile of "How it is going" whose details are open. */
++  let detail = '';
    /** Set while this dialog makes room for the sum, which is not a real close. */
    let stepping = false;
    /** The first page: the settings, or the picker alone for the start screen's globe. */
-@@ -137,9 +139,12 @@ export function createSettings(_root, callbacks, look = {}) {
+@@ -137,11 +142,20 @@ export function createSettings(_root, callbacks, look = {}) {
      openVolume: () => enter('volume'),
      openLanguages: () => enter('language'),
      openGrownups: () => {
@@ -407,10 +491,50 @@ index 9bdb945..1567718 100644
 +    // What the game says for the page "How it is going"; without it that page is not there.
 +    progress: callbacks.progress,
 +    counts: look.counts,
++    detail: () => (current() === 'progress' ? detail : ''),
++    openDetail(id) {
++      detail = id;
++      enter('progress');
++    },
      part: () => part,
      showPart(id, focus = false) {
++      if (screen.detail()) up();
        part = id;
-@@ -309,7 +314,7 @@ export function createSettings(_root, callbacks, look = {}) {
+       note = '';
+       render();
+@@ -169,7 +183,7 @@ export function createSettings(_root, callbacks, look = {}) {
+         else up();
+       });
+     }
+-    if (view === 'grownups') return grownupsView(screen);
++    if (view === 'grownups' || view === 'progress') return grownupsView(screen);
+     return PAGES[view].view(screen);
+   }
+ 
+@@ -179,7 +193,8 @@ export function createSettings(_root, callbacks, look = {}) {
+     let view = current();
+     if (!unlocked && !OPEN_VIEWS.includes(view)) view = 'main';
+     const focused = document.activeElement?.getAttribute?.('data-key');
+-    const title = t(TITLES[view] ?? PAGES[view].title);
++    const title = view === 'progress' ? detailTitle(screen) : t(TITLES[view] ?? PAGES[view].title);
++    const corner = view === 'grownups' || view === 'progress';
+     dialog.card.setAttribute('aria-label', title);
+     dialog.closeButton?.setAttribute('aria-label', t('base.close'));
+     const header = el('header', { class: 'settings-head' }, [
+@@ -191,10 +206,10 @@ export function createSettings(_root, callbacks, look = {}) {
+     ]);
+     body.className = `settings settings--${view}`;
+     // The corner keeps one size, so that its parts do not move when another opens.
+-    dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
++    dialog.card.className = `modal-card settings-card${corner ? ' settings-card--corner' : ''}`;
+     // Only the grown-ups corner zooms, and in some games what is behind the sum (the game's own style sheet
+     // and zoom watch read one of these).
+-    dialog.card.toggleAttribute?.('data-grownup', view === 'grownups');
++    dialog.card.toggleAttribute?.('data-grownup', corner);
+     dialog.overlay.setAttribute('data-grownup', String(!OPEN_VIEWS.includes(view)));
+     body.replaceChildren(header, ...content(view));
+     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
+@@ -309,7 +324,7 @@ export function createSettings(_root, callbacks, look = {}) {
      open(name, options = {}) {
        if (dialog || gate) return;
        first = name === 'language' ? 'language' : 'main';
@@ -420,86 +544,112 @@ index 9bdb945..1567718 100644
        if (name === 'grownups') throughGate('grownups', finish);
        else openShell();
 diff --git a/src/ui/settings/messages.js b/src/ui/settings/messages.js
-index 5d40ecc..93b7126 100644
+index 5d40ecc..bba7401 100644
 --- a/src/ui/settings/messages.js
 +++ b/src/ui/settings/messages.js
-@@ -8,6 +8,14 @@ import west from './messages-west.js';
+@@ -8,6 +8,9 @@ import west from './messages-west.js';
  
  export default {
    nl: {
-+    progress: 'Zo gaat het', progressWeek: 'De laatste 7 dagen', progressWhat: 'Wat er geoefend is', progressRoad: 'Hoe ver je kind is',
-+    progressDays: 'Gespeeld op {days}, samen {time}.', progressNoDays: 'Niet gespeeld.',
-+    progressMonth: 'In vier weken: {days}, samen {time}.', progressNothing: 'Hier komt te staan wat je kind speelt, zodra er iets af is.',
-+    daysLong: { one: '{count} dag', other: '{count} dagen' }, hoursLong: { one: '{count} uur', other: '{count} uur' },
-+    minutesLong: { one: '{count} minuut', other: '{count} minuten' }, and: '{a} en {b}',
-+    state_well: 'Gaat goed', state_busy: 'Oefent nog', state_done: 'Klaar',
-+    progressAsk: 'Leuk om samen te doen',
-+    progressPrivate: 'Dit staat alleen op dit toestel en wordt nergens heen gestuurd. Kijk er gerust samen met je kind naar.',
++    progress: 'Zo gaat het', progressWeek: 'Laatste 7 dagen', progressMonth: 'Laatste 4 weken', progressPlayed: 'Gespeeld',
++    progressNoDays: 'Niet gespeeld', progressAsk: 'Samen doen', progressHere: 'Blijft op dit toestel',
++    progressPrivate: 'Dit blijft op dit toestel. Kijk gerust samen met je kind.',
      title: 'Instellingen',
      back: 'Terug',
      language: 'Taal',
-@@ -93,6 +101,14 @@ export default {
+@@ -93,6 +96,9 @@ export default {
      extraClearHelp: 'Rustigere achtergrond en dikkere randen, zodat alles beter opvalt.',
    },
    en: {
-+    progress: 'How it is going', progressWeek: 'The last 7 days', progressWhat: 'What was practised', progressRoad: 'How far your child is',
-+    progressDays: 'Played on {days}, {time} in all.', progressNoDays: 'Not played.',
-+    progressMonth: 'In four weeks: {days}, {time} in all.', progressNothing: 'What your child plays will stand here, as soon as something is finished.',
-+    daysLong: { one: '{count} day', other: '{count} days' }, hoursLong: { one: '{count} hour', other: '{count} hours' },
-+    minutesLong: { one: '{count} minute', other: '{count} minutes' }, and: '{a} and {b}',
-+    state_well: 'Goes well', state_busy: 'Practising', state_done: 'Finished',
-+    progressAsk: 'Nice to do together',
-+    progressPrivate: 'This is only on this device and is sent nowhere. Feel free to look at it with your child.',
++    progress: 'How it is going', progressWeek: 'Last 7 days', progressMonth: 'Last 4 weeks', progressPlayed: 'Played',
++    progressNoDays: 'Not played', progressAsk: 'Do together', progressHere: 'Stays on this device',
++    progressPrivate: 'This stays on this device. Feel free to look at it with your child.',
      title: 'Settings',
      back: 'Back',
      language: 'Language',
 diff --git a/src/ui/settings/progress.css b/src/ui/settings/progress.css
 new file mode 100644
-index 0000000..337e955
+index 0000000..118927f
 --- /dev/null
 +++ b/src/ui/settings/progress.css
-@@ -0,0 +1,41 @@
-+/* How it is going, in the grown-ups corner. One hue for the days; every state has a drawing and a word. */
+@@ -0,0 +1,77 @@
++/* How it is going, in the grown-ups corner: tiles to see in one look, and what a tap on one opens.
++ * One hue for what was played; every state has a drawing and a word. */
++
++.progress-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px var(--space-2); }
++.progress-tile.btn { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; min-width: 0; padding: 8px 10px; text-align: start; }
++.progress-tile.is-wide { grid-column: 1 / -1; }
++.progress-tile .settings-icon { width: 24px; height: 24px; }
++.progress-top { display: flex; align-items: center; }
++.progress-top > :last-child, .is-ask > :last-child { width: 18px; height: 18px; margin-inline-start: auto; stroke-width: 3; }
++:root[dir="rtl"] .progress-tile .settings-icon:last-child { transform: scaleX(-1); }
++.progress-figure { margin-inline-start: 8px; font: 900 34px/1.1 var(--display); }
++.progress-word { font-size: 16px; font-weight: 800; line-height: 1.2; word-break: break-word; }
++.progress-tile.is-well > .progress-top > :first-child { stroke-width: 3.2; }
++
++.progress-top > .progress-sum + :last-child { margin-inline-start: 8px; }
++.progress-sum { margin-inline: auto 0; font-size: 15px; }
++.progress-amount { white-space: nowrap; }
++.progress-amount + .progress-amount { margin-inline-start: 6px; }
++.progress-sum b { font: 900 26px/1.1 var(--display); }
++.progress-none { padding: 14px 0; color: var(--ink-soft); font-size: 15px; font-weight: 700; }
 +
 +.progress-week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0; padding: 0; list-style: none; }
 +.progress-week li { display: flex; flex-direction: column; min-width: 0; }
-+.progress-room {
-+  display: flex;
-+  flex-direction: column;
-+  align-items: center;
-+  justify-content: flex-end;
-+  height: 84px;
-+  border-bottom: 2px solid var(--ink);
-+}
-+.progress-bar { flex: none; width: 24px; max-height: calc(100% - 20px); border-radius: 4px 4px 0 0; background: #2b8a7a; }
++.progress-room { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 44px; border-bottom: 2px solid var(--ink); }
++.progress-bar { flex: none; width: 24px; max-height: 100%; border-radius: 4px 4px 0 0; background: #2b8a7a; }
++.progress-day { overflow: hidden; padding-top: 3px; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; }
++.progress-week.is-large .progress-room { height: 120px; }
++.progress-week.is-large .progress-bar { max-height: calc(100% - 20px); }
 +.progress-minutes { margin-bottom: 2px; font: 800 14px/1.2 var(--display); }
-+.progress-day { overflow: hidden; padding-top: 4px; font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap; }
 +
-+.progress-road { display: flex; margin: 0; }
++.progress-road { display: flex; margin-top: 6px; }
 +.progress-road span { flex: 1; height: 14px; margin-inline-end: 3px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); }
 +.progress-road span:last-child { margin-inline-end: 0; }
 +.progress-road .is-done { background: var(--ink); }
 +.progress-road .is-busy { background: linear-gradient(to top, #2b8a7a 50%, var(--paper) 50%); }
 +
-+.progress-group h5 { margin: 0 0 4px; color: var(--ink-soft); font-size: 15px; font-weight: 800; }
-+.progress-group ul { margin: 0; padding: 0; border: 2px solid var(--ink); border-radius: 14px; background: #fff; list-style: none; }
-+.progress-row { display: flex; flex-wrap: wrap; align-items: center; padding: 8px 12px; font-size: 15px; line-height: 1.3; text-align: start; }
++.progress-tile.btn.is-ask { flex-direction: row; align-items: center; background: #dff1ec; }
++.progress-say { display: flex; flex-direction: column; min-width: 0; margin-inline: 10px 6px; font-size: 16px; font-weight: 800; line-height: 1.25; word-break: break-word; }
++.progress-say small { color: var(--ink-soft); font-size: 13px; }
++.is-ask .settings-icon { flex: none; }
++
++.progress-rows { margin: 0; padding: 0; border: 2px solid var(--ink); border-radius: 14px; background: #fff; list-style: none; }
++.progress-row { display: flex; flex-wrap: wrap; align-items: center; min-height: 42px; padding: 6px 12px; font-size: 16px; line-height: 1.3; text-align: start; }
 +.progress-row + .progress-row { border-top: 1px solid #d9d3c3; }
 +.progress-name { flex: 1 1 90px; min-width: 0; margin-inline-end: 8px; font-weight: 700; word-break: break-word; }
-+.progress-extra { margin-inline-end: 8px; padding: 0 6px; border: 2px solid var(--ink); border-radius: 99px; background: var(--sun); font-size: 13px; font-weight: 800; }
-+.progress-state { display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; }
-+.progress-state .settings-icon { width: 18px; height: 18px; margin-inline-end: 4px; stroke-width: 3; }
-+.progress-row.is-busy .progress-state { color: var(--ink-soft); }
-+.progress-row.is-busy .settings-icon { stroke-width: 2.2; }
++.progress-mark { padding: 0 8px; border: 2px solid var(--ink); border-radius: 99px; background: var(--sun); font-size: 13px; font-weight: 800; }
++.progress-end { margin-inline-start: 8px; font-size: 15px; }
++.progress-end .progress-amount + .progress-amount { margin-inline-start: 10px; }
++.progress-row .settings-icon { width: 20px; height: 20px; margin-inline-start: 8px; stroke-width: 3; }
 +
 +.progress-chips { display: flex; flex-wrap: wrap; margin: 0 0 -8px; padding: 0; list-style: none; }
 +.progress-chips li { margin: 0 8px 8px 0; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font: 700 17px/1.4 var(--display); }
++.progress-question { margin: 0; padding: var(--space-3); border-radius: var(--radius); background: #dff1ec; font-size: 21px; font-weight: 800; line-height: 1.3; }
 +
-+.progress-ask { display: flex; align-items: flex-start; margin-top: var(--space-1); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: #dff1ec; text-align: start; }
-+.progress-ask .settings-icon { margin-inline-end: var(--space-2); }
-+.progress-ask h4 { margin: 0; }
-+.progress-ask p { margin: 2px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
-+.progress-private { color: var(--ink-soft); font-size: 14px; }
++.progress-private { display: flex; align-items: center; justify-content: center; margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 600; line-height: 1.3; }
++.progress-private .settings-icon { width: 18px; height: 18px; margin-inline-end: 6px; }
++
++/* Details have the whole card of a phone: Back leads to the tiles. */
++.settings-corner.is-detail .settings-tabs { display: none; }
++
++/* One row of drawings on a phone: the name of the open part stands under it, and each has its name for a screen reader. */
++@media (max-width: 899px), (max-height: 500px) {
++  .settings-corner .settings-tabs { flex-wrap: nowrap; gap: 5px; }
++  .settings-corner .settings-tab { flex: 1 1 0; min-width: 0; padding: 0; }
++  .settings-corner .settings-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++}
++
++@media (min-width: 900px) and (min-height: 501px) {
++  .settings-corner.is-detail .settings-tabs { display: flex; }
++  .progress-tile.btn { padding: 12px 16px; }
++  .progress-room { height: 70px; }
++  .progress-private { justify-content: flex-start; }
++}
++@media (orientation: landscape) and (max-height: 500px) {
++  .progress-tiles { grid-template-columns: repeat(4, 1fr); }
++  .progress-tile.is-week { grid-column: span 2; }
++}
 diff --git a/tests/platform/play-log.test.js b/tests/platform/play-log.test.js
 new file mode 100644
 index 0000000..b249d0e

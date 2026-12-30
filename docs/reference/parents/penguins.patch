@@ -35,49 +35,77 @@ index caa5dd3..213e16e 100644
  });
 diff --git a/src/app/progress.js b/src/app/progress.js
 new file mode 100644
-index 0000000..3980275
+index 0000000..0131413
 --- /dev/null
 +++ b/src/app/progress.js
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,69 @@
 +/** @file What the grown-ups corner says about the playing: how far on the journey, what was clever, and a question to ask. */
 +
 +import { registerMessages, t } from '../i18n/index.js';
-+import { LEVELS_PER_PART, levelAt, nextLevel, PARTS, placeOf } from '../shared/campaign.js';
++import { LEVELS_PER_PART, nextLevel, PARTS, placeOf } from '../shared/campaign.js';
 +import { didLine } from '../ui/base/colony-words.js';
 +
 +registerMessages('progress', {
 +  en: {
-+    road: '{done} of the {of} levels solved. Your child is in: {place}.',
-+    all: 'All {of} levels solved.',
-+    about: 'In this game a child thinks ahead: who dives, which side gets heavier, where does everybody slide? Nothing is luck. Trying again costs nothing.',
-+    clever: 'Pip said this to your child',
-+    ask: '“Which way will the floe tip if these three dive?” Let your child say it first, and then try it together.',
++    levels: 'of {of} levels',
++    road: 'Levels',
++    here: 'Here now',
++    about: 'Your child thinks ahead here: who dives, and which way does the floe tip?',
++    clever: { one: 'clever moment', other: 'clever moments' },
++    cleverTitle: 'Clever moments',
++    cleverHelp: 'Pip said this to your child.',
++    ask: 'Which way will the floe tip?',
++    askMore: 'Let your child say it first, and then try it together.',
 +  },
 +  nl: {
-+    road: '{done} van de {of} levels opgelost. Je kind is bij: {place}.',
-+    all: 'Alle {of} levels opgelost.',
-+    about: 'In dit spel denkt een kind vooruit: wie duikt, welke kant wordt zwaarder, waar glijdt iedereen heen? Niets is geluk. Opnieuw proberen kost niets.',
-+    clever: 'Dit zei Pip tegen je kind',
-+    ask: '“Naar welke kant kantelt de schots als deze drie duiken?” Laat je kind het eerst zeggen en probeer het dan samen.',
++    levels: 'van {of} levels',
++    road: 'Levels',
++    here: 'Nu hier',
++    about: 'Je kind denkt hier vooruit: wie duikt, en naar welke kant kantelt de schots?',
++    clever: { one: 'slim moment', other: 'slimme momenten' },
++    cleverTitle: 'Slimme momenten',
++    cleverHelp: 'Dit zei Pip tegen je kind.',
++    ask: 'Naar welke kant kantelt de schots?',
++    askMore: 'Laat je kind het eerst zeggen en probeer het dan samen.',
 +  },
 +});
 +
 +/** @param {import('../platform/store.js').Save} save @returns {import('pips-engine/ui/settings/corner-progress.js').Progress} */
 +export function progressOf({ solved, feats }) {
-+  const of = PARTS.length * LEVELS_PER_PART;
-+  const parts = PARTS.map((_, i) => {
-+    const done = Array.from({ length: LEVELS_PER_PART }, (_none, place) => levelAt(i + 1, place + 1)).filter((id) => solved.includes(id)).length;
-+    return /** @type {const} */ (done === LEVELS_PER_PART ? 'done' : done ? 'busy' : 'open');
-+  });
-+  const next = nextLevel(solved, of);
++  const all = PARTS.length * LEVELS_PER_PART;
++  const next = nextLevel(solved, all);
++  const places = [...new Set(PARTS)].map((place) => ({
++    place,
++    done: solved.filter((id) => placeOf(id) === place).length,
++    of: PARTS.filter((other) => other === place).length * LEVELS_PER_PART,
++  }));
 +  return {
-+    road: {
-+      text: solved.length >= of ? t('progress.all', { of }) : t('progress.road', { done: solved.length, of, place: t(`home.place.${placeOf(next ?? 1)}`) }),
-+      parts,
-+    },
-+    about: t('progress.about'),
-+    lists: [{ title: t('progress.clever'), items: feats.map(didLine) }],
-+    ask: t('progress.ask'),
++    tiles: [
++      {
++        id: 'road',
++        drawing: 'check',
++        figure: String(solved.length),
++        text: t('progress.levels', { of: all }),
++        title: t('progress.road'),
++        road: places.map(({ done, of }) => (done === of ? 'done' : done ? 'busy' : 'open')),
++        details: [{
++          rows: places.filter(({ place, done }) => done || (next && placeOf(next) === place)).map(({ place, done, of }) => ({
++            text: t(`home.place.${place}`), end: `${done} / ${of}`, tick: done === of,
++            ...(next && placeOf(next) === place && { mark: t('progress.here') }),
++          })),
++          help: t('progress.about'),
++        }],
++      },
++      ...(feats.length ? [{
++        id: 'clever',
++        drawing: /** @type {const} */ ('spark'),
++        figure: String(feats.length),
++        text: t('progress.clever', { count: feats.length }),
++        title: t('progress.cleverTitle'),
++        details: [{ chips: feats.map(didLine), help: t('progress.cleverHelp') }],
++      }] : []),
++    ],
++    ask: { text: t('progress.ask'), more: t('progress.askMore') },
 +  };
 +}
 diff --git a/src/platform/store.js b/src/platform/store.js

@@ -24,7 +24,7 @@ Alike in nearly all: when, how much, what, and how far. They differ in whether t
 | In the same study children wanted to know what their parents see; close watching felt like hovering | The same | Say it to the child, and invite both to look |
 | Parents who are nervous about maths take over more, and controlling help went with lower results a year later, most of all for children who already found maths hard | [562 parents of children of about 7](https://experts.illinois.edu/en/publications/parents-math-anxiety-and-their-controlling-and-autonomy-supportiv/). A link, not proof of a cause | No alarm, no red, no "weak". Say that nothing needs to be done |
 | Praise went with more growth in maths between 4 and 5. Correcting did not | [91 families](https://pmc.ncbi.nlm.nih.gov/articles/PMC10552790). A link; kinds of praise could not be told apart | A question to ask the child, not a mistake to correct |
-| Many ask for a dashboard, "very few actually use them" | One maker's opinion (Sago Mini, above), no figures | One short page. It ends with something to do together |
+| Many ask for a dashboard, "very few actually use them" | One maker's opinion (Sago Mini, above), no figures | One screen to see in one look, and details only for who taps. It ends with something to do together |
 | Look past minutes alone: at quality, context and conversation | [American Academy of Pediatrics, June 2026](https://www.healthychildren.org/English/family-life/Media/Pages/helping-kids-thrive-in-a-digital-world-AAP-Policy-Explained.aspx) | Minutes are shown without a target, and without "too much" or "too little" |
 
 ## 3. Privacy

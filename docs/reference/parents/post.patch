@@ -56,37 +56,45 @@ index dddda82..bd999cd 100644
  });
 diff --git a/src/app/progress-messages.js b/src/app/progress-messages.js
 new file mode 100644
-index 0000000..166e186
+index 0000000..dbf4cab
 --- /dev/null
 +++ b/src/app/progress-messages.js
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,29 @@
 +/** @file The texts of "How it is going". English and Dutch; tasks T22 to T24 add the other fourteen languages. */
 +import { registerMessages } from '../i18n/index.js';
 +
 +registerMessages('progress', {
 +  en: {
++    well: 'Goes well',
++    wellHelp: 'At least 7 of the last 8 sums right at once.',
++    busy: 'Practising',
 +    stamp: 'Stamp',
-+    about: '“Goes well”: at least 7 of 8 sums right at once, the last times. A stamp: eight right at once, typed.',
 +    back: 'These sums come back',
-+    backHelp: 'They were not right at once. You need not do anything: the game asks them again by itself.',
-+    askSum: '“How do you work out {sum}?” Let your child explain it. The game says: “{tip}”',
-+    askAny: '“Which sum did you think up the cleverest way for?” Let your child explain it.',
++    backHelp: 'The game asks them again by itself.',
++    askSum: 'How do you work out {sum}?',
++    askTip: 'Let your child explain it. The game says: “{tip}”',
++    askAny: 'Which sum did you think up something clever for?',
++    askMore: 'Let your child explain it.',
 +  },
 +  nl: {
++    well: 'Gaat goed',
++    wellHelp: 'Minstens 7 van de laatste 8 sommen meteen juist.',
++    busy: 'Oefent nog',
 +    stamp: 'Stempel',
-+    about: '“Gaat goed”: de laatste keren minstens 7 van de 8 sommen meteen juist. Een stempel: acht meteen juist, zelf ingevuld.',
-+    back: 'Deze sommen komen nog eens terug',
-+    backHelp: 'Die waren niet meteen juist. Je hoeft niets te doen: het spel vraagt ze vanzelf opnieuw.',
-+    askSum: '“Hoe reken jij {sum} uit?” Laat je kind het uitleggen. Het spel zegt: “{tip}”',
-+    askAny: '“Bij welke som bedacht jij iets slims?” Laat je kind het uitleggen.',
++    back: 'Deze sommen komen terug',
++    backHelp: 'Het spel vraagt ze vanzelf opnieuw.',
++    askSum: 'Hoe reken jij {sum} uit?',
++    askTip: 'Laat je kind het uitleggen. Het spel zegt: “{tip}”',
++    askAny: 'Bij welke som bedacht jij iets slims?',
++    askMore: 'Laat je kind het uitleggen.',
 +  },
 +});
 diff --git a/src/app/progress.js b/src/app/progress.js
 new file mode 100644
-index 0000000..af36a39
+index 0000000..83b072c
 --- /dev/null
 +++ b/src/app/progress.js
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,60 @@
 +/**
 + * @file What the grown-ups corner says about the practising (docs/research/parents.md of pips-engine):
 + * the steps with how they go, the sums that come back, and a question to ask the child. Never a score.
@@ -117,24 +125,34 @@ index 0000000..af36a39
 +
 +/** @param {import('../platform/store.js').Save} save @returns {import('pips-engine/ui/settings/corner-progress.js').Progress} */
 +export function progressOf(save) {
-+  const touched = ({ id }) => save.rounds[id] || save.recent[id];
-+  const groups = [...AREAS].reverse().map(({ id, most }) => ({
++  const touched = STEPS.filter(({ id }) => save.rounds[id] || save.recent[id]);
++  const well = touched.filter(({ id }) => goesWell(save.recent[id]));
++  const busy = touched.filter((step) => !well.includes(step));
++  const byArea = (steps, tick) => [...AREAS].reverse().map(({ id, most }) => ({
 +    title: `${t(`sums.area.${id}`)}, ${t('sums.area.upTo', { most })}`,
-+    items: STEPS.filter((step) => step.area === id && touched(step)).map((step) => ({
-+      text: stepName(step.id),
-+      state: /** @type {const} */ (goesWell(save.recent[step.id]) ? 'well' : 'busy'),
-+      ...(save.stamps.includes(step.id) && { extra: t('progress.stamp') }),
++    rows: steps.filter((step) => step.area === id).map((step) => ({
++      text: stepName(step.id), tick, ...(save.stamps.includes(step.id) && { mark: t('progress.stamp') }),
 +    })),
-+  })).filter(({ items }) => items.length);
++  })).filter(({ rows }) => rows.length);
 +  const sums = comeBack(save);
 +  const [first] = sums;
 +  return {
-+    groups,
-+    ...(groups.length && { about: t('progress.about') }),
-+    lists: [{ title: t('progress.back'), help: t('progress.backHelp'), items: sums.map((sum) => wholeSum(sum, sum.answer)) }],
++    tiles: [
++      ...(well.length ? [{
++        id: 'well', drawing: /** @type {const} */ ('check'), figure: String(well.length), text: t('progress.well'),
++        details: [...byArea(well, true), { help: t('progress.wellHelp') }],
++      }] : []),
++      ...(busy.length ? [{
++        id: 'busy', drawing: /** @type {const} */ ('pencil'), figure: String(busy.length), text: t('progress.busy'),
++        details: [
++          ...byArea(busy, false),
++          ...(first ? [{ title: t('progress.back'), chips: sums.map((sum) => wholeSum(sum, sum.answer)), help: t('progress.backHelp') }] : []),
++        ],
++      }] : []),
++    ],
 +    ask: first
-+      ? t('progress.askSum', { sum: asked(first), tip: tipText(hint(first)) })
-+      : t('progress.askAny'),
++      ? { text: t('progress.askSum', { sum: asked(first) }), more: t('progress.askTip', { tip: tipText(hint(first)) }) }
++      : { text: t('progress.askAny'), more: t('progress.askMore') },
 +  };
 +}
 diff --git a/src/app/state.js b/src/app/state.js
