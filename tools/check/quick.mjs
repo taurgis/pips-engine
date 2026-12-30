@@ -1,8 +1,8 @@
 /**
  * The quick check of a game (`npm run quick`, which its pre-commit hook runs): lint, types and dead code of
- * everything, and the tests that belong to what changed since the base branch. Of a long test file whose own
- * code did not change it runs a part (`testing/part.mjs`). GitHub runs everything, on every pull request and
- * push.
+ * everything, and the tests that belong to what changed since the base branch. A long test file whose own
+ * code did not change runs a part, where it knows how (`testing/part.mjs`), and is left out otherwise. GitHub
+ * runs everything, on every pull request and push.
  *
  * Which tests belong to a changed file: those in the folder of the same name (`src/render/scene/x.js` has
  * `tests/render/scene/`), or in the nearest one above that has tests, and every test that imports the file.
@@ -74,15 +74,23 @@ export function pick(changed, tests, { everything = EVERYTHING, always = ALWAYS,
 }
 
 /**
- * The long test files that run only a part for these changed files. `long` is a list of
- * `[test file, [the starts of the paths it measures]]`. A change of the file, or of a helper beside it, counts
- * as a change of what it measures.
+ * The long test files that are not run whole for these changed files. `long` is a list of test files, each on
+ * its own or as `[test file, [the starts of the paths it measures]]`. A change of the file, or of a helper
+ * beside it, counts as a change of what it measures.
+ *
+ * @param {string[]} changed @param {(string | [string, string[]])[]} long @returns {string[]}
  */
 export function partsOf(changed, long) {
   const beside = (file, test) => file === test || (posix.dirname(file) === posix.dirname(test) && !file.endsWith('.test.js'));
   return long
-    .filter(([test, own]) => !changed.some((file) => beside(file, test) || own.some((start) => file.startsWith(start))))
-    .map(([test]) => test);
+    .map((entry) => (typeof entry === 'string' ? { test: entry, own: [] } : { test: entry[0], own: entry[1] }))
+    .filter(({ test, own }) => !changed.some((file) => beside(file, test) || own.some((start) => file.startsWith(start))))
+    .map(({ test }) => test);
+}
+
+/** Whether a test file can take a part of its cases: it asks `testing/part.mjs`. */
+export function takesPart(root, test) {
+  return importsOf(root, test).some((path) => path.endsWith('/part.mjs')) || /['"]pips-engine\/testing\/part\.mjs['"]/.test(readFileSync(join(root, test), 'utf8'));
 }
 
 /** Every file that differs from where this branch left `base`, committed or not, and the new ones. */
@@ -120,13 +128,16 @@ export function quickCli({ root: url, base = 'origin/main', everything = EVERYTH
   const all = filesIn('tests', ['.test.js']);
   const changed = changedFiles(root, base);
   const chosen = pick(changed, all, { everything, always, imports: (test) => importsOf(root, test) });
-  const parts = partsOf(changed, long).filter((test) => chosen.includes(test));
-  if (parts.length) console.log(`quick: long files that run a part: ${parts.length} (npm run verify runs all of them)`);
+  const short = partsOf(changed, long).filter((test) => chosen.includes(test));
+  const parts = short.filter((test) => takesPart(root, test));
+  const out = short.filter((test) => !parts.includes(test));
+  if (short.length) console.log(`quick: long files that run a part: ${parts.length}, left out: ${out.length} (GitHub runs all of them)`);
+  const running = chosen.filter((test) => !out.includes(test));
   const register = new URL('../../testing/register.mjs', import.meta.url).href;
   // Without a file, `node --test` would look for tests by itself.
-  if (chosen.length) {
-    run(root, `${chosen.length} of ${all.length} test files`, process.execPath,
-      ['--import', register, '--test', '--test-concurrency=4', '--test-reporter=dot', ...chosen], testEnv(parts));
+  if (running.length) {
+    run(root, `${running.length} of ${all.length} test files`, process.execPath,
+      ['--import', register, '--test', '--test-concurrency=4', '--test-reporter=dot', ...running], testEnv(parts));
   }
   console.log(`quick: OK in ${Math.round((Date.now() - started) / 1000)} s`);
 }

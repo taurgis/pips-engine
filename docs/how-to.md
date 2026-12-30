@@ -168,10 +168,10 @@ quickCli({ root: new URL('../', import.meta.url), long: [] });
 | `base` | `origin/main` | the branch that work starts from, such as `origin/develop` |
 | `everything` | the contracts, `src/shared/`, the packages, `vite.config.js`, `tests/helpers/` | a change in one of these runs every test |
 | `always` | `tests/tooling/` | the tests that run every time |
-| `long` | none | `[test file, [starts of the paths it measures]]`, see below |
+| `long` | none | test files that take long, each alone or as `[file, [starts of the paths it measures]]`, see below |
 
 2. `.githooks/pre-commit` ends with `exec npm run --silent quick`.
-3. **Long test files.** A file of more than about ten seconds goes in `long`. When nothing that it measures changed, it takes a part of its cases here: `casesOf(import.meta.url, LEVELS)` of `pips-engine/testing/part.mjs` gives every tenth, and `{ skip: partOnly(import.meta.url) && 'runs in npm run verify and on GitHub' }` leaves a test out. Name under "measures" the files the test is about, not all that it touches: a change elsewhere is still tried on the part, and GitHub tries the rest. A part must still hold every assertion: one that counts over all cases asks less of a part, or is left out.
+3. **Long test files.** A file of more than about ten seconds goes in `long`. When neither the file, a helper beside it nor anything under the paths it names changed, it is **left out** here, unless it asks for a part: `casesOf(import.meta.url, LEVELS)` of `pips-engine/testing/part.mjs` gives every tenth case, and `{ skip: partOnly(import.meta.url) && 'runs in npm run verify and on GitHub' }` leaves one test out. Give the longest files a part, so that their subject is still tried. A part must hold every assertion: one that counts over all cases asks less of a part, or is skipped. Name few paths: a file that runs whole takes its time on every change under them, and GitHub tries all anyway.
 4. Which tests a change runs: those in the folder of the same name (`src/render/scene/x.js` has `tests/render/scene/`), or in the nearest one above that has tests, and every test that imports the file.
 5. **Proof:** an empty change of one file is through the hook in about a minute. A mistake put on purpose in `src/shared/` and one in a screen both stop the hook.
 

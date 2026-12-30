@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { changedFiles, importsOf, partsOf, pick, testsFor } from '../../tools/check/quick.mjs';
+import { changedFiles, importsOf, partsOf, pick, takesPart, testsFor } from '../../tools/check/quick.mjs';
 import { casesOf, partOnly } from '../../testing/part.mjs';
 
 const TESTS = [
@@ -96,13 +96,22 @@ test('the changed files are those since the branch left its base, committed or n
   assert.deepEqual(changedFiles(root, 'no-such-branch').sort(), ['edited.js', 'new.js']);
 });
 
-test('a long test file runs a part, unless what it measures, the file or a helper beside it changed', () => {
-  const long = [['tests/render/swim/clip.test.js', ['tools/clip/', 'src/render/swim/gap']], ['tests/core/rules.test.js', []]];
-  const all = long.map(([file]) => file);
+test('a long test file is not run whole, unless what it measures, the file or a helper beside it changed', () => {
+  const long = [['tests/render/swim/clip.test.js', ['tools/clip/', 'src/render/swim/gap']], 'tests/core/rules.test.js'];
+  const all = ['tests/render/swim/clip.test.js', 'tests/core/rules.test.js'];
   assert.deepEqual(partsOf(['src/shared/floe.js'], long), all);
   assert.deepEqual(partsOf(['src/render/swim/gap.js'], long), ['tests/core/rules.test.js']);
   assert.deepEqual(partsOf(['tests/core/rules.test.js'], long), ['tests/render/swim/clip.test.js']);
   assert.deepEqual(partsOf(['tests/render/swim/fake.js'], long), ['tests/core/rules.test.js']);
+});
+
+test('a long file that asks for its part runs one, the others are left out', (t) => {
+  const root = folder(t, {
+    'tests/a.test.js': "import { casesOf } from 'pips-engine/testing/part.mjs';\n",
+    'tests/b.test.js': "import { partOnly } from './helpers/part.mjs';\n",
+    'tests/c.test.js': "import { d } from '../src/d.js';\n",
+  });
+  assert.deepEqual(['tests/a.test.js', 'tests/b.test.js', 'tests/c.test.js'].map((file) => takesPart(root, file)), [true, true, false]);
 });
 
 test('a test file takes a part of its cases only when the quick check asks it to', (t) => {
