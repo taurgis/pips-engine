@@ -2,9 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.43.0
+
+No look changes: nothing in `src/` is different. A game's browser tests can ask which words do not fit ([`docs/how-to.md`](docs/how-to.md), "A game measures its words"). A game that takes this version and changes nothing stays as it is.
+
+- `testing/browser/words.mjs`: `tightWords(page, { places, room, headroom })` names every word that is cut off, stands past the edge of its button or heading or of the screen, or is broken across two lines in the middle. `SMALL_SCREENS`, `settled` and `differingLanguages` go with it.
+
 ## 0.42.0
 
-No look changes and no sound changes. A game with more to hear than themes, effects and sliders can take `createSound` too, so it keeps no copy of the engine's sound ([`docs/how-to.md`](docs/how-to.md), "A game takes the sound"). A game that takes this version and changes nothing stays as it is.
+Commit `634b674`. No look changes and no sound changes. A game with more to hear than themes, effects and sliders can take `createSound` too, so it keeps no copy of the engine's sound ([`docs/how-to.md`](docs/how-to.md), "A game takes the sound"). A game that takes this version and changes nothing stays as it is.
 
 - `audio/sound.js`: `createSound` takes `still`, `tune`, `busy`, `createBudget` and `beside`, and gives `retune()`.
 - `audio/effects.js`: `stepLength` is exported. `playEffect` takes `important`, and with a budget that says `everyStep` every step takes a voice.

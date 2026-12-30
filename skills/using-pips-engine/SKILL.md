@@ -26,7 +26,7 @@ The engine on `main` may be ahead of the pin. A file, argument or section that e
 | `pips-engine/audio/` | `src/audio/` | music, effects, Pip's voice, reading aloud |
 | `pips-engine/feel/` | `src/feel/` | the party at a win, touch marks, wave between levels |
 | `pips-engine/app/`, `platform/`, `shared/` | `src/app/`, `src/platform/`, `src/shared/` | wiring, the save, install and updates, the journey through levels |
-| `pips-engine/testing/` | `testing/` | test helpers, fakes, rules and browser tests |
+| `pips-engine/testing/` | `testing/` | test helpers, fakes, rules, browser tests and the measure of words that do not fit |
 | `pips-engine/check/`, `page/`, `brand/`, `sound/` | `tools/` | licences, iOS 15 floor, lint rules, the quick check before a commit, page, icons, pictures |
 | `.github/workflows/deploy.yml` | `.github/workflows/game.yml` | the checks and publish jobs, called at a commit of the engine |
 
