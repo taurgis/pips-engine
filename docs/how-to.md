@@ -714,6 +714,7 @@ The "give" of GF3, a squash of what is touched, comes with A1.
 - At `cover` seconds of `'in'` every pixel is covered. The next level is made behind it, and the picture stands still while that is done.
 - What can be drawn once (a mat, a wall of earth) is drawn once, in `scene` or before, and then only copied: it runs on an iPad Air 2.
 - Safari 15 has no `ctx.roundRect` and no `ctx.filter`.
+- `feel/ease.js` has the eases, and `world/random.js` numbers that are the same every time.
 
 ## Traps
 - **The engine has no script named `prepare`, `build`, `install`, `preinstall`, `postinstall` or `prepack`.** With one of these npm installs the engine's tools and runs it inside every game. A test guards it.
