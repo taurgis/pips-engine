@@ -33,7 +33,7 @@ Under it one line: it stays on this device. Nothing played: "Not played" in plac
 | Part | Where |
 | --- | --- |
 | The days: `cleanLog`, `fileDay`, `playedDays`, `mergeLog` | `platform/play-log.js`, new |
-| Today stays in `playToday`. When a later day begins, the day that is over goes into `playLog: { "2026-12-29": [seconds, finished] }`; 28 days stay | `app/play-time.js` and `app/around.js` call `fileDay` |
+| Today stays in `playToday`. When a later day begins, the day that is over goes into `playLog: { "2026-12-29": [seconds, finished] }`; the last 28 days with play stay | `app/play-time.js` and `app/around.js` call `fileDay` |
 | The page | `ui/settings/corner-progress.js`, `progress.css` |
 | The details | a layer of its own (`openDetail`), so that the back button of the device leads to the tiles. A phone hides the row of parts there |
 | What the game says: `progress()` gives `tiles` (`drawing`, `figure`, `text`, `road`, `details`) and `ask` (`text`, `more`), in the language of now | a callback of the settings (`more` of `createAround`) |

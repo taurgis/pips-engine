@@ -77,6 +77,8 @@ export class LineReader {
         onUnavailable: () => void;
         timer: any;
     };
+    _voiceless: boolean;
+    _probe: any;
     _previousHandler: any;
     _watchdog: any;
     _voiceWaitMs: number;
@@ -87,11 +89,13 @@ export class LineReader {
     voiceListeners: Set<any>;
     _onVoicesChanged: () => void;
     get supported(): boolean;
+    /** The device's list is still empty after a wait: it has no voice. */
+    _noteVoiceless(): void;
     /**
      * Can a line in `locale` be spoken? False without speechSynthesis or when the
      * device lists voices but none of its own for this language. An empty voice list means
      * "not loaded yet" (Chrome/Safari fill it asynchronously), so we stay hopeful
-     * and re-check on `voiceschanged`.
+     * and re-check on `voiceschanged`; when it stays empty, the device has no voice.
      *
      * @param {string} locale
      * @returns {boolean}

@@ -38,6 +38,18 @@ test('a mesh that holds the warmed part, such as a bush round its ink line, is s
   assert.deepEqual([bush.visible, ink.visible], [true, true]);
 });
 
+test('a fault while drawing leaves all as it was too', () => {
+  const scene = new Scene();
+  const other = new Mesh(new BoxGeometry(), look);
+  const part = new Mesh(new BoxGeometry(), look);
+  scene.add(other, part);
+  let scissor = false;
+  const broken = { ...renderer(() => { throw new Error('a fault'); }), setScissorTest: (on) => { scissor = on; } };
+
+  assert.throws(() => warmDraw(broken, scene, null, part), /a fault/);
+  assert.deepEqual([other.visible, part.frustumCulled, scissor], [true, true, false]);
+});
+
 /** Frames and timers that the test moves on. */
 function browser() {
   const frames = [];

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFields, isObject } from '../../src/platform/save-fields.js';
+import { localDay } from '../../src/platform/play-time.js';
 import { checksum, createStore } from '../../src/platform/store.js';
 import { fakeStore } from './fake-store.js';
 
@@ -329,4 +330,60 @@ test('another storage than the browser’s can be given', () => {
   assert.deepEqual(api.loadStore().solved, [1]);
   assert.equal(browser.map.size, 0);
   assert.equal(held.size, 1);
+});
+
+/** The same game one version later: with a field of its own more, last. */
+const newer = () => createStore({
+  key: KEY, game: 'pips-kites', sanitize: (input) => ({ ...sanitize(input), days: isObject(input) && isObject(input.days) ? input.days : {} }),
+  fresh: () => ({ solved: [] }),
+});
+
+test('a page of before an update leaves the fields it does not know as they were', () => {
+  const storage = fakeStore();
+  const after = newer();
+  after.saveStore({ ...after.loadStore(), solved: [1], days: { '2026-12-01': [600, 3] } });
+  const before = store();
+  for (const list of [[1, 2], [1, 2, 3]]) assert.equal(before.saveStore(solved(before, list)), true);
+  assert.deepEqual(after.loadStore().days, { '2026-12-01': [600, 3] });
+  assert.deepEqual(after.loadStore().solved, [1, 2, 3]);
+  storage.map.set(KEY, 'half');
+  assert.deepEqual(after.loadStore().days, { '2026-12-01': [600, 3] }, 'also in the backup');
+  before.saveStore(solved(before, [4]));
+  assert.deepEqual(after.loadStore().days, { '2026-12-01': [600, 3] }, 'also when only the backup was sound');
+});
+
+test('a field that this version knows and leaves out is not written back', () => {
+  const storage = fakeStore();
+  const api = createStore({
+    key: KEY, game: 'pips-kites', fresh: () => ({}),
+    sanitize: (input) => ({ ...sanitize(input), ...(isObject(input) && input.note ? { note: String(input.note) } : {}) }),
+  });
+  api.saveStore({ ...api.loadStore(), note: 'once' });
+  api.saveStore({ ...api.loadStore(), note: '' });
+  assert.equal('note' in JSON.parse(storage.map.get(KEY)).data, false);
+});
+
+test('a restored copy does not give back the time that was played today', () => {
+  fakeStore();
+  const api = store();
+  const today = localDay();
+  const counted = (seconds) => ({ day: today, seconds, bonus: 0, levels: 2, sinceBreak: 2 });
+  api.saveStore({ ...solved(api, [1]), playToday: counted(60) });
+  const copy = api.exportSave();
+  api.saveStore({ ...solved(api, [1, 2]), playToday: counted(1800) });
+  const restored = api.importSave(copy);
+  assert.equal(restored.status, 'ok');
+  assert.deepEqual(restored.save.solved, [1]);
+  assert.equal(restored.save.playToday.seconds, 1800);
+  assert.equal(api.loadStore().playToday.seconds, 1800);
+});
+
+test('a device with no play today takes what the copy says', () => {
+  fakeStore();
+  const api = store();
+  api.saveStore({ ...solved(api, [1]), playToday: { day: localDay(), seconds: 60, bonus: 0, levels: 1, sinceBreak: 1 } });
+  const copy = api.exportSave();
+  fakeStore();
+  const other = store();
+  assert.equal(other.importSave(copy).save?.playToday.seconds, 60);
 });

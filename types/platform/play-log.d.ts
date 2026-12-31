@@ -25,7 +25,7 @@ export function playedDays(save: any, days?: number, now?: Date, counts?: string
  * so the longer one stands. A day that the other tab erased, by starting again, stays erased.
  */
 export function mergeLog(base?: {}, ours?: {}, theirs?: {}): PlayLog;
-/** So many days are kept, today among them. */
+/** So many days with play are kept, and the page shows so many days of the calendar. */
 export const LOG_DAYS: 28;
 export const WEEK_DAYS: 7;
 /**
