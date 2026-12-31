@@ -20,6 +20,11 @@ const STEP_MORE = 0.45;
 const FLOOR = 0.034;
 /** How quickly a lifted paw, or the tilt of one that stands, goes to what is asked, per second. */
 const FOLLOW = 26;
+/** A paw held higher than this, as to wave or point, while he stays on the floor, goes to what is asked at
+ *  no more than `FASTEST` model units a second, and all the way down before it steps: asked down at once, as
+ *  at the end of a wave, it would be there in three pictures, or halt in the air for a step. */
+const HIGH = 0.12;
+const FASTEST = 2.4;
 
 const { cos, exp, hypot, max, min, PI, sin } = Math;
 
@@ -47,10 +52,13 @@ export function createSteps() {
         const k = 1 - exp(-dt * FOLLOW);
         paw.f += (f - paw.f) * k;
         paw.t += (t - paw.t) * k;
-        if (loose || y > FLOOR) {
-          paw.x += (x - paw.x) * k;
-          paw.y += (y - paw.y) * k;
-          paw.z += (z - paw.z) * k;
+        const high = !loose && paw.y > HIGH;
+        if (loose || y > FLOOR || high) {
+          const far = hypot(x - paw.x, y - paw.y, z - paw.z) * k;
+          const part = high && far > FASTEST * dt ? (k * FASTEST * dt) / far : k;
+          paw.x += (x - paw.x) * part;
+          paw.y += (y - paw.y) * part;
+          paw.z += (z - paw.z) * part;
           paw.part = 1;
         } else {
           const off = hypot(x - paw.x, z - paw.z);
