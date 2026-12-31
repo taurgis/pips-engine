@@ -705,9 +705,15 @@ How it feels is described in [`game-feel.md`](game-feel.md). Every part is taken
 | `feel/camera.js` | `createCameraMoves(camera, () => engine)`. `lean(1.06)` at a win, `glide(() => fit())` when the card asks for room, `stop()` before any other fit, `update(dt)` before the fit's own each frame. Not in calm motion |
 | `feel/hurry.js` | `createHurry()` in the board: `start(secondsLeft)`, and the movement's clock goes on by `step(dt)`. `createWaiting({ down, move, up })` in the game: while something moves, a finger goes there; `next()` once all rests. A button waits with `later`. Not in calm motion, and what is new in a level is shown at its own pace once |
 | `feel/touch.js`, `touch.css` | `createTouchMarks({ sound, calm })`. `ring(x, y)` only where a touch has no answer of its own, `tick()` where it has no sound of its own |
-| `feel/passage.js`, `passage.css` | `createPassage({ colours, calm })`. `go(makeNextLevel)` for "Play" and "Next", never for "Again" or a step back; `drop()` when the child goes elsewhere; `busy` for the browser tests, which have to wait for it |
+| `feel/passage.js`, `passage.css` | `createPassage({ colours, calm })` for the wave, or `createPassage({ look, calm })` for a picture of the game's own (below). `go(makeNextLevel)` for "Play" and "Next", never for "Again" or a step back; `drop()` when the child goes elsewhere; `busy` for the browser tests, which have to wait for it |
 
 The "give" of GF3, a squash of what is touched, comes with A1.
+
+**A passage of the game's own.** Each game has a passage that fits its world. It gives `createPassage` a `look`: `cover` and `leave` in seconds, `colour` for calm motion, `ratio` (canvas pixels per CSS pixel, 1.5 unless it says), and `scene(ctx, width, height)`, which gives back `paint(phase, seconds)` for `'in'` and `'out'`. Three things hold:
+
+- At `cover` seconds of `'in'` every pixel is covered. The next level is made behind it, and the picture stands still while that is done.
+- What can be drawn once (a mat, a wall of earth) is drawn once, in `scene` or before, and then only copied: it runs on an iPad Air 2.
+- Safari 15 has no `ctx.roundRect` and no `ctx.filter`.
 
 ## Traps
 - **The engine has no script named `prepare`, `build`, `install`, `preinstall`, `postinstall` or `prepack`.** With one of these npm installs the engine's tools and runs it inside every game. A test guards it.

@@ -2,7 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.49.0
+
+A game can draw its own passage between two levels. No look changes for a game that does nothing: the wave is as it was.
+
+- `feel/passage.js`: `createPassage({ look, calm })` draws what the game gives it on a canvas over the screen, and keeps the timing: covered, the next level made behind it, gone. `look` is `{ cover, leave, colour, ratio?, scene(ctx, width, height) }`; `scene` gives back `paint(phase, seconds)`. Calm motion fades `colour`. Without a canvas the colour covers. The element keeps the class `pip-wave`, so the tests and calm-motion rules of the games stand.
+
 ## 0.48.0
+
+Commit `1dbc03d`.
 
 **Looks.** Pip moves differently between two things: nothing for a game to do but take the version.
 

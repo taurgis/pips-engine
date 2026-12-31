@@ -69,3 +69,86 @@ test('calm motion is a short fade', () => {
   assert.equal(tick(), FADE.cover * 1000);
   made.dispose();
 });
+
+/** A passage that a game draws, with the frames and the clock in hand. */
+function drawn({ calm = false, scene } = {}) {
+  const { doc } = fakeDom();
+  const parent = doc.createElement('body');
+  const create = doc.createElement.bind(doc);
+  doc.createElement = (tag) => {
+    const node = create(tag);
+    if (tag === 'canvas') node.getContext = () => ({ setTransform() {}, clearRect() {} });
+    return node;
+  };
+  /** @type {(() => void)[]} */
+  const timers = [];
+  /** @type {(() => void)[]} */
+  const frames = [];
+  let time = 0;
+  /** @type {[string, number][]} */
+  const painted = [];
+  const look = {
+    cover: 0.4, leave: 0.5, colour: '#102030',
+    scene: scene ?? (() => (phase, seconds) => painted.push([phase, seconds])),
+  };
+  const made = createPassage({
+    parent: /** @type {any} */ (parent), look, calm: () => calm,
+    later: (run) => timers.push(run), frame: (run) => frames.push(run), now: () => time,
+  });
+  const node = parent.children[0];
+  const turn = (/** @type {number} */ ms = 0) => {
+    time += ms;
+    for (const run of frames.splice(0)) run();
+  };
+  return { made, node, painted, frames, timers, turn, tick: () => timers.shift()() };
+}
+
+test("a game's own passage is drawn frame by frame, and whole when the screen is made", () => {
+  const { made, node, painted, frames, turn, tick } = drawn();
+  assert.equal(node.className, 'pip-wave has-look');
+  let before = null;
+  made.go(() => { before = painted.at(-1); });
+  assert.equal(node.className, 'pip-wave has-look is-in');
+  turn(200);
+  assert.deepEqual(painted.at(-1), ['in', 0.2]);
+  tick();
+  assert.deepEqual(before, ['in', 0.4], 'covered before the next screen is made');
+  turn();
+  turn();
+  assert.equal(node.className, 'pip-wave has-look is-out');
+  turn(250);
+  assert.deepEqual(painted.at(-1), ['out', 0.25]);
+  turn(900);
+  assert.deepEqual(painted.at(-1), ['out', 0.5]);
+  assert.equal(frames.length, 0, 'no frame is asked for when it is over');
+  tick();
+  assert.equal(node.className, 'pip-wave has-look');
+  assert.equal(made.busy, false);
+});
+
+test("calm, a game's own passage is its colour alone", () => {
+  const { made, node, painted, turn, tick } = drawn({ calm: true });
+  made.go(() => {});
+  assert.equal(node.style.background, '#102030');
+  tick();
+  turn();
+  turn();
+  tick();
+  assert.deepEqual(painted, []);
+  assert.equal(node.style.background, '');
+});
+
+test('a picture that cannot be drawn leaves the colour, and the level comes', () => {
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const { made, node, tick } = drawn({ scene: () => { throw new Error('no canvas'); } });
+    let swapped = 0;
+    made.go(() => { swapped += 1; });
+    assert.equal(node.style.background, '#102030');
+    tick();
+    assert.equal(swapped, 1);
+  } finally {
+    console.warn = warn;
+  }
+});
