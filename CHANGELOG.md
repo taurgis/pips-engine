@@ -6,7 +6,7 @@ Versions that change a look say so on top, with "looks".
 
 A richer light that a game can ask for, motes, and a soft shade on the ground. No look changes for a game that asks for nothing.
 
-- `look/rich-light.js`: the toon light with a coloured shade, a darker foot with the ground's colour thrown back up, and a narrow rim of the sky, each part apart. `installRichLight(look)` gives it to the whole page, before the first draw. `createRichLight(look, { renderer }).wear(target)` gives it to chosen materials only, on one renderer if asked; `on` switches it and `change` gives new numbers without a new shader.
+- `look/rich-light.js`: the toon light with a coloured shade, a darker foot with the ground's colour thrown back up, and a narrow rim of the sky, each part apart. `installRichLight(look)` gives it to the whole page, before the first draw. `createRichLight(look, { renderer }).wear(target)` gives it to chosen materials only, on one renderer if asked; `show` switches it, whole or per part, and `change` gives new numbers, without a new shader.
 - `look/motes.js`: `createMotes(options)`, dust in the sun or sparks at night in one draw; `update(time, { calm })`, and in calm motion they stand still.
 - `look/contact.js`: `contactShade({ lean, dark, depthTest })`, a soft shade that multiplies what lies under a thing.
 

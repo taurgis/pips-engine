@@ -1,11 +1,15 @@
 /**
- * The numbers a shader reads, per part. With `on` false they leave the light as it is.
+ * The numbers a shader reads, per part. A part that is not shown leaves the light as it is.
  *
  * @param {RichLight} look
- * @param {boolean} [on]
+ * @param {boolean|{ shade?: boolean, ground?: boolean, rim?: boolean }} [shown]
  * @returns {{ define: string, values: Record<string, Vector3|Vector4|number> }[]}
  */
-export function richNumbers(look: RichLight, on?: boolean): {
+export function richNumbers(look: RichLight, shown?: boolean | {
+    shade?: boolean;
+    ground?: boolean;
+    rim?: boolean;
+}): {
     define: string;
     values: Record<string, Vector3 | Vector4 | number>;
 }[];
@@ -30,8 +34,11 @@ export function createRichLight(look: RichLight, { renderer }?: {
 }): {
     /** @template T @param {T} target a material, or an object and what is in it @returns {T} */
     wear<T>(target: T): T;
-    /** False leaves those who wear it as they were, without a new shader. */
-    on: boolean;
+    /**
+     * False, or a part set to false, leaves those who wear it as they were there, without a new shader.
+     * @param {Parameters<typeof richNumbers>[1]} next
+     */
+    show(next: Parameters<typeof richNumbers>[1]): void;
     /** New numbers for parts it already has, such as a floor that moved with the screen. @param {RichLight} next */
     change(next: RichLight): void;
 };

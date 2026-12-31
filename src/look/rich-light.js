@@ -41,16 +41,18 @@ function towards(hex, amount, k) {
 const times = (hex, amount) => towards(hex, amount, 1);
 
 /**
- * The numbers a shader reads, per part. With `on` false they leave the light as it is.
+ * The numbers a shader reads, per part. A part that is not shown leaves the light as it is.
  *
  * @param {RichLight} look
- * @param {boolean} [on]
+ * @param {boolean|{ shade?: boolean, ground?: boolean, rim?: boolean }} [shown]
  * @returns {{ define: string, values: Record<string, Vector3|Vector4|number> }[]}
  */
-export function richNumbers(look, on = true) {
+export function richNumbers(look, shown = true) {
+  const is = (part) => (typeof shown === 'boolean' ? shown : shown[part] !== false);
   const parts = [];
   if (look.shade) {
     const p = { ...DEFAULTS.shade, ...look.shade };
+    const on = is('shade');
     parts.push({ define: 'PIP_SHADE', values: {
       pipCool: on ? towards(p.cool, p.gain, p.k) : WHITE.clone(),
       pipWarm: on ? towards(p.warm, p.sun, p.k) : WHITE.clone(),
@@ -58,6 +60,7 @@ export function richNumbers(look, on = true) {
   }
   if (look.ground) {
     const p = { ...DEFAULTS.ground, ...look.ground };
+    const on = is('ground');
     parts.push({ define: 'PIP_GROUND', values: {
       pipBounce: times(p.bounce, 1),
       pipGround: new Vector4(p.floor, p.high, on ? p.dark : 1, on ? p.mix : 0),
@@ -65,6 +68,7 @@ export function richNumbers(look, on = true) {
   }
   if (look.rim) {
     const p = { ...DEFAULTS.rim, ...look.rim };
+    const on = is('rim');
     parts.push({ define: 'PIP_RIM', values: {
       pipSky: times(p.sky, on ? p.k : 0),
       pipEdge: new Vector3(p.from, p.to, p.wash),
@@ -108,7 +112,8 @@ export function installRichLight(look) {
 export function createRichLight(look, { renderer } = {}) {
   installToonShading();
   let numbers = look;
-  let on = true;
+  /** @type {Parameters<typeof richNumbers>[1]} */
+  let shown = true;
   /** @type {Record<string, { value: any }>} shared by all who wear it */
   const uniforms = {};
   const defines = [];
@@ -125,7 +130,7 @@ export function createRichLight(look, { renderer } = {}) {
   const worn = new WeakSet();
 
   function write() {
-    for (const { values } of richNumbers(numbers, on)) {
+    for (const { values } of richNumbers(numbers, shown)) {
       for (const [name, value] of Object.entries(values)) {
         if (typeof value === 'number') uniforms[name].value = value;
         else uniforms[name].value.copy(value);
@@ -158,13 +163,14 @@ export function createRichLight(look, { renderer } = {}) {
       else node.traverse((child) => [child.material].flat().forEach(dress));
       return target;
     },
-    /** False leaves those who wear it as they were, without a new shader. */
-    set on(next) {
-      if (on === Boolean(next)) return;
-      on = Boolean(next);
+    /**
+     * False, or a part set to false, leaves those who wear it as they were there, without a new shader.
+     * @param {Parameters<typeof richNumbers>[1]} next
+     */
+    show(next) {
+      shown = next;
       write();
     },
-    get on() { return on; },
     /** New numbers for parts it already has, such as a floor that moved with the screen. @param {RichLight} next */
     change(next) {
       numbers = {

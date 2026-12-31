@@ -50,8 +50,10 @@ test('who wears it keeps what it did before, and takes new numbers without a new
   assert.equal(shader.uniforms.pipGround.value.x, 2);
   light.change({ ground: { floor: 5 } });
   assert.equal(shader.uniforms.pipGround.value.x, 5);
-  light.on = false;
+  light.show({ ground: false });
   assert.deepEqual(shader.uniforms.pipGround.value.toArray().slice(2), [1, 0]);
+  light.show({ rim: false });
+  assert.equal(shader.uniforms.pipGround.value.z, 0.62);
 });
 
 test('for the whole page the numbers are built in, and give way to what a material wears', () => {
