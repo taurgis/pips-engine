@@ -2,7 +2,16 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.48.0
+
+**Looks.** Pip moves differently between two things: nothing for a game to do but take the version.
+
+- `fox/solve.js`: a knee or an elbow no longer whips across its leg when he sits down, gets up, cheers, points or climbs. It keeps to the side a fox has it on, and is worked out as for a leg that is never folded up further than a fox can. Where the paws are does not change. A still pose changes only where a knee or elbow was bent the wrong way or nearly straight along his back: coming down from a hop, holding something down, and a little on a ladder and in the bow.
+- `fox/steps.js`: a paw held high, as after a wave, comes down in one movement in about a fifth of a second instead of three pictures.
+
 ## 0.47.0
+
+Commit `766470e`.
 
 **Looks.** A game that takes this version and changes nothing has the repairs below. A game with a start screen of its own, which takes `createAround` alone, calls `around.warnUnsaved()` when that screen comes.
 

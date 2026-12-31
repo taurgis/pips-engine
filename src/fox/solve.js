@@ -35,6 +35,42 @@ function bend(root, end, a, b, pole) {
   return [root[0] + dx * along + px * off, root[1] + dy * along + py * off, root[2] + dz * along + pz * off];
 }
 
+/** At least this much of the way a knee or elbow points is square to its leg, on the side it belongs. */
+const SQUARE = 0.3;
+
+/**
+ * Which way a knee or elbow points. A knee points along his back and an elbow against it. Where a leg comes to
+ * lie along his back that says nothing, and past it the joint would snap to the other side of the leg in one
+ * picture: there it keeps to the side that a fox's knee and elbow are on, whatever he does.
+ * @param {V} root @param {V} end @param {number} out how far it sticks out @param {number} uy @param {number} uz his back
+ * @param {1|-1} way 1 for a knee, -1 for an elbow @returns {V}
+ */
+function pointing(root, end, out, uy, uz, way) {
+  const [dy, dz] = [end[1] - root[1], end[2] - root[2]];
+  const long = sqrt(dy * dy + dz * dz) || 1;
+  // Square to the leg, on its front.
+  const [wy, wz] = [dz / long, -dy / long];
+  const more = max(0, SQUARE - (uy * wy + uz * wz));
+  return [out, (uy + wy * more) * way, (uz + wz * more) * way];
+}
+
+/**
+ * A real fox never folds a leg up, and a leg drawn through its own hip or shoulder turns half round in a
+ * picture or two, its knee or elbow whipping across. So a knee is worked out as for a hock that stays this far
+ * under the hip, and an elbow as for a wrist this far ahead of the shoulder; further off, the limit falls away
+ * fast, as a square, and asks nothing. Only the knee or elbow goes by it: the paw and what it hangs on stay
+ * where they are asked, so that no step is dragged.
+ */
+const UNDER = 0.08;
+const AHEAD = 0.075;
+const UNDER_OPENS = 8;
+const AHEAD_OPENS = 8;
+
+/** The hock as the knee sees it. @param {V} hip @param {V} hock @returns {V} */
+const openHind = (hip, [x, y, z]) => [x, min(y, hip[1] + UNDER_OPENS * (z - hip[2]) ** 2 - UNDER), z];
+/** The wrist as the elbow sees it. @param {V} sh @param {V} wrist @returns {V} */
+const openFront = (sh, [x, y, z]) => [x, y, max(z, sh[2] + AHEAD - AHEAD_OPENS * (y - sh[1]) ** 2)];
+
 /** How much longer than it is a leg may be drawn: more looks strange. */
 const STRETCH = 1.1;
 
@@ -67,7 +103,7 @@ export function solve(s) {
     J[name] = [s[`${key}x`], s[`${key}y`], s[`${key}z`]];
   }
   // Which way his back runs: elbows point back along it, knees forward.
-  const [, ay, az] = [0, J.chest[1] - J.pelvis[1], J.chest[2] - J.pelvis[2]];
+  const [ay, az] = [J.chest[1] - J.pelvis[1], J.chest[2] - J.pelvis[2]];
   const length = sqrt(ay * ay + az * az) || 1;
   const [uy, uz] = [ay / length, az / length];
   for (const [side, x] of SIDES) {
@@ -84,8 +120,9 @@ export function solve(s) {
     J[`ht${side}`] = add(hp, tipped(TOE, s[`h${side}t`]));
     within(J, sh, `ca${side}`, [`fp${side}`, `ft${side}`], (FRONT[0] + FRONT[1]) * STRETCH);
     within(J, hip, `hk${side}`, [`hp${side}`, `ht${side}`], (HIND[0] + HIND[1]) * STRETCH);
-    J[`el${side}`] = bend(sh, J[`ca${side}`], FRONT[0], FRONT[1], [s.elbow * x, -uy, -uz]);
-    J[`kn${side}`] = bend(hip, J[`hk${side}`], HIND[0], HIND[1], [s.knee * x, uy, uz]);
+    const [wrist, hock] = [openFront(sh, J[`ca${side}`]), openHind(hip, J[`hk${side}`])];
+    J[`el${side}`] = bend(sh, wrist, FRONT[0], FRONT[1], pointing(sh, wrist, s.elbow * x, uy, uz, -1));
+    J[`kn${side}`] = bend(hip, hock, HIND[0], HIND[1], pointing(hip, hock, s.knee * x, uy, uz, 1));
   }
   J.tail = [add(J.pelvis, [s.t0x, s.t0y, s.t0z])];
   for (let i = 1; i < 6; i++) {
