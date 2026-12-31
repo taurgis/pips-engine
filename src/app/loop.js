@@ -1,10 +1,14 @@
 /**
  * @file The frame loop. It stops while the page is hidden, stops drawing the
  * board while something covers it, and draws it only as often as what moves on it
- * needs (`look/pace.js`).
+ * needs (`look/pace.js`). A board that keeps faulting is left alone, until the page
+ * was hidden or something lay over it.
  */
 
 import { createPace } from '../look/pace.js';
+
+/** So many pictures in a row may fault. Each fault goes where all faults go. */
+const MOST_FAULTS = 3;
 
 /**
  * @param {Object} hooks
@@ -30,6 +34,8 @@ export function createLoop({
   let frame = 0;
   let last = 0;
   let held = false;
+  /** Pictures of the board in a row that were not finished. */
+  let faults = 0;
 
   function tick(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
@@ -40,15 +46,19 @@ export function createLoop({
   }
 
   function draw(now) {
+    if (faults >= MOST_FAULTS) return;
     const { lively = false, calm } = motion();
     const since = pace.frame(now, { lively, calm, beat: beat() });
     if (since === null) return;
+    faults += 1;
     board(since, lively);
+    faults = 0;
     drawn(now, lively);
   }
 
   function run() {
     if (frame || held || document.hidden) return;
+    faults = 0;
     last = window.performance.now();
     pace.reset(last);
     frame = window.requestAnimationFrame(tick);
@@ -88,6 +98,7 @@ export function createLoop({
     cover(name, covered) {
       if (covered) covers.add(name);
       else if (covers.delete(name) && !covers.size) {
+        faults = 0;
         pace.reset(window.performance.now());
         paused();
       }

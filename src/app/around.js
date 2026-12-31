@@ -1,6 +1,6 @@
 /**
  * @file What lies over any game: the cards, more play time behind the sum, opening the settings, the question
- * after a crash, "tired", a copy kept and put back, starting again and a new version. It knows nothing of a start
+ * after a crash, the word that nothing can be saved, "tired", a copy kept and put back, starting again and a new version. It knows nothing of a start
  * screen: `menus.js` lays that on top, and a game with a screen of its own uses this alone.
  */
 
@@ -38,6 +38,8 @@ export function createAround({
   privacyPage, onSoundOn = () => sfx('button', { keep: true }), onForget = () => {}, onForgotten = () => {},
   layer = back.push, onOpenSettings = () => {}, onSettingsClosed = () => {}, more = {},
 }) {
+  /** It was said that nothing can be saved: once a visit is enough. */
+  let warned = false;
   /** A crash that no grown-up has been asked about yet. */
   let crashed = false;
   let updateReady = false;
@@ -99,7 +101,17 @@ export function createAround({
     });
   }
 
+  /** Where the browser keeps nothing, the start screen says so. @returns {boolean} it says so now */
+  function warnUnsaved() {
+    if (warned || playing() || !prompts.unsaved || store.storageWorks()) return false;
+    warned = true;
+    prompts.unsaved();
+    return true;
+  }
+
+  /** What there is to say on the start screen: first that nothing is saved, and at a later visit the crash. */
   function askAboutCrash() {
+    if (warnUnsaved()) return;
     const { crashReports, crashPromptDismissed } = state().save;
     // Never over an open level: the question waits for the start screen.
     if (!crashed || playing() || crashReports || crashPromptDismissed) return;
@@ -161,6 +173,7 @@ export function createAround({
     allow,
     mountSettings,
     openSettings,
+    warnUnsaved,
     askAboutCrash,
     crashed() {
       crashed = true;

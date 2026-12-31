@@ -3,13 +3,16 @@
  * and what a game shows on its other screens. It is made once and moves between
  * them, and it is drawn only while one of them is up with nothing over it: every
  * frame while the view says it is lively, 30 times a second otherwise, and only
- * when the picture changed.
+ * when the picture changed. A fault while drawing ends the canvas and not the
+ * game. A picture that the browser takes away and does not give back is said.
  */
 
+import { watchContext } from '../../app/recovery.js';
 import { createPace } from '../../look/pace.js';
 import { isCalm } from '../base/calm.js';
 import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
+import { showNotice } from '../base/notice.js';
 
 /**
  * What a game draws in the canvas. Only `resize`, `update` and `setCalm` are needed.
@@ -32,13 +35,16 @@ import { el } from '../base/dom.js';
  * @property {(view: any) => void} [placed] told when the picture was laid out anew or moved
  */
 
+/** As long as `app/recovery.js` waits for the picture to come back. */
+const PATIENCE_MS = 4000;
+
 /**
  * @param {(canvas: HTMLCanvasElement) => any} createView
  * @param {() => void} [onSettled] called once, when the figures have all come in
  * @param {Object} [options]
  * @param {boolean} [options.flat] the game has drawings of its own for where it cannot draw, now or any more: the
- *   element that holds the canvas then gets the class `is-flat`, a fault while drawing ends the canvas and not the
- *   game, and a page that was hidden is drawn again
+ *   element that holds the canvas then gets the class `is-flat`, nothing is said about a picture that is gone, and
+ *   a page that was hidden is drawn again
  */
 export function createStageHost(createView, onSettled, { flat = false } = {}) {
   let canvas = null;
@@ -57,6 +63,10 @@ export function createStageHost(createView, onSettled, { flat = false } = {}) {
   let placed = null;
   let top = null;
   let told = false;
+  /** The browser has taken the picture away, and the words about it, when they are up. */
+  let gone = false;
+  /** @type {HTMLElement|null} */
+  let notice = null;
   const pace = createPace();
 
   if (flat) {
@@ -83,6 +93,27 @@ export function createStageHost(createView, onSettled, { flat = false } = {}) {
     view = null;
     markFlat();
     window.setTimeout(() => { throw error; });
+  }
+
+  /** A canvas that is off the page, under a level, says nothing: the board speaks for itself there. */
+  function say(key, more) {
+    notice = canvas.isConnected !== false && !notice ? showNotice(key, more) : notice;
+    return /** @type {HTMLElement} */ (notice);
+  }
+
+  /** A game with drawings of its own shows those instead. */
+  function watch() {
+    if (flat) return;
+    watchContext(canvas, {
+      onLost: () => { gone = true; },
+      onRestored: () => {
+        gone = false;
+        notice?.remove();
+        notice = null;
+        stale = true;
+      },
+      notice: say,
+    });
   }
 
   /** Where the name shows on the canvas. */
@@ -114,7 +145,7 @@ export function createStageHost(createView, onSettled, { flat = false } = {}) {
     fit();
     const dt = pace.frame(now, { lively: view.lively });
     if (dt !== null) view.update(dt);
-    if (flat && stale) view.redraw?.();
+    if (stale) view.redraw?.();
     stale = false;
     if (view.settled) settle();
   }
@@ -124,10 +155,6 @@ export function createStageHost(createView, onSettled, { flat = false } = {}) {
     // A dialog covers it: nothing to draw.
     if (isDialogOpen()) {
       pace.reset(now);
-      return;
-    }
-    if (!flat) {
-      draw(now);
       return;
     }
     try {
@@ -142,6 +169,7 @@ export function createStageHost(createView, onSettled, { flat = false } = {}) {
     canvas = /** @type {HTMLCanvasElement} */ (el('canvas', { class: 'home-canvas', 'aria-hidden': 'true' }));
     try {
       view = createView(canvas);
+      watch();
     } catch (error) {
       // Without a second canvas the screens still work, only without the pictures.
       failed = true;
@@ -177,6 +205,8 @@ export function createStageHost(createView, onSettled, { flat = false } = {}) {
         return null;
       }
       parent.append(canvas);
+      // Gone while it was off the page, or since before: that is said here, if it stays so.
+      if (gone) window.setTimeout(() => gone && say('base.contextLost'), PATIENCE_MS);
       room = where.room ?? null;
       name = where.name ?? null;
       placed = where.placed ?? null;
@@ -187,7 +217,6 @@ export function createStageHost(createView, onSettled, { flat = false } = {}) {
         setup(view);
         fit();
       } catch (error) {
-        if (!flat) throw error;
         giveUp(error);
         return null;
       }

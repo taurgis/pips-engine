@@ -60,7 +60,8 @@
 
 /* One row of drawings on a phone: the name of the open part stands under it, and each has its name for a screen reader. */
 @media (max-width: 899px), (max-height: 500px) {
-  .settings-corner .settings-tabs { flex-wrap: nowrap; gap: 5px; }
+  /* 8px apart, so that a finger between two drawings does not pick one; the room comes from the card's side edges. */
+  .settings-corner .settings-tabs { flex-wrap: nowrap; gap: 8px; margin-inline: -8px; }
   .settings-corner .settings-tab { flex: 1 1 0; min-width: 0; padding: 0; }
   .settings-corner .settings-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

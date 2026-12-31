@@ -1,30 +1,10 @@
 /**
- * What a game draws in the canvas. Only `resize`, `update` and `setCalm` are needed.
- *
- * @typedef {{
- *   resize: (room?: object|null, name?: object|null) => void,
- *   update: (dt: number) => void,
- *   setCalm: (calm: boolean) => void,
- *   lively?: boolean, settled?: boolean, lost?: boolean,
- *   setQuality?: (choice: string) => void,
- *   at?: (x: number, y: number) => string|null,
- *   act?: (key?: string) => void,
- *   redraw?: () => void, leave?: () => void, rest?: () => void, release?: () => void,
- * }} HomeView
- *
- * @typedef {Object} Mount where the canvas stands on this screen
- * @property {HTMLElement|null} [room] Pip's part, when `parent` is the whole screen
- * @property {Element|null} [name] where the name stands, for a picture that keeps it dark
- * @property {string} [quality] the chosen picture quality, `'auto'` without it
- * @property {(view: any) => void} [placed] told when the picture was laid out anew or moved
- */
-/**
  * @param {(canvas: HTMLCanvasElement) => any} createView
  * @param {() => void} [onSettled] called once, when the figures have all come in
  * @param {Object} [options]
  * @param {boolean} [options.flat] the game has drawings of its own for where it cannot draw, now or any more: the
- *   element that holds the canvas then gets the class `is-flat`, a fault while drawing ends the canvas and not the
- *   game, and a page that was hidden is drawn again
+ *   element that holds the canvas then gets the class `is-flat`, nothing is said about a picture that is gone, and
+ *   a page that was hidden is drawn again
  */
 export function createStageHost(createView: (canvas: HTMLCanvasElement) => any, onSettled?: () => void, { flat }?: {
     flat?: boolean;

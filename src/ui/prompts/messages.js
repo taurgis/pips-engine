@@ -11,6 +11,8 @@ export default {
     crashOpen: 'Volwassenen',
     crashDismiss: 'Nee, bedankt',
     privacyLink: 'Lees de hele privacypagina',
+    unsaved: 'Voor een grote mens: dit toestel kan nu niets bewaren. Wat je nu speelt, is weg als je het spel sluit.',
+    understood: 'Begrepen',
   },
   en: {
     tired: 'Pip is tired. Rest now.',
@@ -20,6 +22,8 @@ export default {
     crashOpen: 'Grown-ups',
     crashDismiss: 'No thanks',
     privacyLink: 'Read the full privacy page',
+    unsaved: 'For a grown-up: this device cannot save anything right now. What you play now is gone when you close the game.',
+    understood: 'OK',
   },
   de: {
     tired: 'Pip ist müde. Kurz ausruhen.',
@@ -29,6 +33,8 @@ export default {
     crashOpen: 'Erwachsene',
     crashDismiss: 'Nein, danke',
     privacyLink: 'Ganze Datenschutzseite lesen',
+    unsaved: 'Für Erwachsene: Dieses Gerät kann gerade nichts speichern. Was jetzt gespielt wird, ist weg, wenn das Spiel geschlossen wird.',
+    understood: 'Verstanden',
   },
   fr: {
     tired: 'Pip est fatigué. On se repose.',
@@ -38,6 +44,8 @@ export default {
     crashOpen: 'Adultes',
     crashDismiss: 'Non merci',
     privacyLink: 'Lire la page de confidentialité complète',
+    unsaved: 'Pour un adulte : cet appareil ne peut rien enregistrer pour le moment. Ce qui est joué maintenant sera perdu à la fermeture du jeu.',
+    understood: 'Compris',
   },
   es: {
     tired: 'Pip tiene sueño. A descansar.',
@@ -47,6 +55,8 @@ export default {
     crashOpen: 'Adultos',
     crashDismiss: 'No, gracias',
     privacyLink: 'Leer la página de privacidad completa',
+    unsaved: 'Para un adulto: este aparato no puede guardar nada ahora. Lo que se juegue ahora se perderá al cerrar el juego.',
+    understood: 'Entendido',
   },
   pt: {
     tired: 'O Pip cansou. Hora de descansar.',
@@ -56,6 +66,8 @@ export default {
     crashOpen: 'Adultos',
     crashDismiss: 'Não, obrigado',
     privacyLink: 'Ler a página de privacidade completa',
+    unsaved: 'Para um adulto: este aparelho não consegue guardar nada agora. O que for jogado agora se perde ao fechar o jogo.',
+    understood: 'Entendi',
   },
   it: {
     tired: 'Pip ha sonno. Ora si riposa.',
@@ -65,6 +77,8 @@ export default {
     crashOpen: 'Adulti',
     crashDismiss: 'No, grazie',
     privacyLink: 'Leggi la pagina sulla privacy',
+    unsaved: 'Per un adulto: ora questo dispositivo non può salvare nulla. Quello che si gioca adesso va perso chiudendo il gioco.',
+    understood: 'Ho capito',
   },
   pl: {
     tired: 'Pip się zmęczył. Czas odpocząć.',
@@ -74,6 +88,8 @@ export default {
     crashOpen: 'Dorośli',
     crashDismiss: 'Nie, dziękuję',
     privacyLink: 'Przeczytaj całą stronę o prywatności',
+    unsaved: 'Dla dorosłych: to urządzenie nie może teraz niczego zapisać. To, co teraz zostanie rozegrane, przepadnie po zamknięciu gry.',
+    understood: 'Rozumiem',
   },
   tr: {
     tired: 'Pip yoruldu. Biraz dinlenelim.',
@@ -83,6 +99,8 @@ export default {
     crashOpen: 'Yetişkinler',
     crashDismiss: 'Hayır, teşekkürler',
     privacyLink: 'Gizlilik sayfasının tamamını oku',
+    unsaved: 'Büyükler için: bu cihaz şu anda hiçbir şey kaydedemiyor. Şimdi oynananlar oyun kapatılınca kaybolur.',
+    understood: 'Anladım',
   },
   id: {
     tired: 'Pip lelah. Istirahat dulu.',
@@ -92,6 +110,8 @@ export default {
     crashOpen: 'Orang dewasa',
     crashDismiss: 'Tidak, terima kasih',
     privacyLink: 'Baca halaman privasi lengkap',
+    unsaved: 'Untuk orang dewasa: perangkat ini sedang tidak bisa menyimpan apa pun. Yang dimainkan sekarang akan hilang jika permainan ditutup.',
+    understood: 'Mengerti',
   },
   ru: {
     tired: 'Пип устал. Пора отдохнуть.',
@@ -101,6 +121,8 @@ export default {
     crashOpen: 'Взрослым',
     crashDismiss: 'Нет, спасибо',
     privacyLink: 'Открыть всю страницу о конфиденциальности',
+    unsaved: 'Для взрослых: это устройство сейчас не может ничего сохранить. То, во что играют сейчас, пропадёт, если закрыть игру.',
+    understood: 'Понятно',
   },
   ar: {
     tired: 'بيب متعب. وقت الراحة.',
@@ -110,6 +132,8 @@ export default {
     crashOpen: 'للكبار',
     crashDismiss: 'لا، شكرًا',
     privacyLink: 'اقرأ صفحة الخصوصية كاملة',
+    unsaved: 'للكبار: لا يمكن لهذا الجهاز حفظ أي شيء الآن. ما تلعبه الآن يضيع عند إغلاق اللعبة.',
+    understood: 'فهمت',
   },
   hi: {
     tired: 'पिप थक गया। अब थोड़ा आराम।',
@@ -119,6 +143,8 @@ export default {
     crashOpen: 'बड़ों के लिए',
     crashDismiss: 'नहीं, धन्यवाद',
     privacyLink: 'पूरा निजता पन्ना पढ़ें',
+    unsaved: 'बड़ों के लिए: यह डिवाइस अभी कुछ भी सेव नहीं कर सकता। अभी जो खेला जाएगा, वह खेल बंद करने पर मिट जाएगा।',
+    understood: 'ठीक है',
   },
   'zh-Hans': {
     tired: 'Pip累了。休息一下吧。',
@@ -128,6 +154,8 @@ export default {
     crashOpen: '大人',
     crashDismiss: '不用了',
     privacyLink: '阅读完整的隐私页面',
+    unsaved: '给大人：这台设备现在什么都保存不了。现在玩的内容，关闭游戏后就没了。',
+    understood: '知道了',
   },
   ja: {
     tired: 'ピップは つかれたよ。ひとやすみ。',
@@ -137,6 +165,8 @@ export default {
     crashOpen: 'おとなの方へ',
     crashDismiss: 'いいえ',
     privacyLink: 'プライバシーページをすべて読む',
+    unsaved: '大人の方へ：この端末は今、何も保存できません。今あそんだ分は、ゲームを閉じると消えます。',
+    understood: 'わかりました',
   },
   ko: {
     tired: 'Pip이 졸려요. 이제 쉬어요.',
@@ -146,5 +176,7 @@ export default {
     crashOpen: '어른용',
     crashDismiss: '괜찮아요',
     privacyLink: '개인정보 페이지 전체 읽기',
+    unsaved: '어른께: 지금 이 기기에는 아무것도 저장할 수 없어요. 지금 하는 놀이는 게임을 닫으면 사라져요.',
+    understood: '알겠어요',
   },
 };

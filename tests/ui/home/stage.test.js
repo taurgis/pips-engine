@@ -89,11 +89,56 @@ test('a tap and the ends of a screen reach the view', () => {
   assert.deepEqual(got, [['act', 'frog'], ['leave'], ['rest'], ['release']]);
 });
 
-test('without drawings of its own a fault while drawing goes on up', () => {
+test('a fault while drawing is said once and ends the canvas, not the game', () => {
+  const thrown = [];
   const ui = setUp({ view: { update: () => { throw new Error('broken'); } } });
+  globalThis.window.setTimeout = (run) => thrown.push(run);
   ui.host.mount(ui.parent, () => {});
-  assert.throws(() => ui.app.frame(100), /broken/);
+  for (const at of [100, 200, 300]) ui.app.frame(at);
+  assert.equal(thrown.length, 1);
+  assert.throws(() => thrown[0](), /broken/, 'the fault goes where all faults go');
+  assert.equal(ui.parent.children.length, 0, 'the canvas is gone');
+  assert.equal(ui.parent.classList.contains('is-flat'), false);
   assert.equal(ui.hidden.length, 0);
+});
+
+/** The start screen with a canvas, and what the browser can do to it. */
+function shown() {
+  const ui = setUp();
+  const waiting = [];
+  globalThis.window.setTimeout = (run) => waiting.push(run);
+  globalThis.window.clearTimeout = () => {};
+  globalThis.document.body = globalThis.document.createElement('body');
+  const canvas = ui.host.mount(ui.parent, () => {});
+  Object.defineProperty(canvas, 'isConnected', { get: () => canvas.parent !== null });
+  return {
+    ui,
+    canvas,
+    happens: (type) => canvas.listeners.get(type).forEach((listener) => listener({ preventDefault() {} })),
+    wait: () => waiting.shift()(),
+    notices: () => globalThis.document.body.children.length,
+  };
+}
+
+test('a picture that the browser takes away and keeps is said, and unsaid when it comes back', () => {
+  const { happens, wait, notices } = shown();
+  happens('webglcontextlost');
+  assert.equal(notices(), 0, 'it may be back in a moment');
+  wait();
+  assert.equal(notices(), 1);
+  happens('webglcontextrestored');
+  assert.equal(notices(), 0);
+});
+
+test('a canvas that is off the page says nothing, until a screen shows it again', () => {
+  const { ui, happens, wait, notices } = shown();
+  ui.host.stop();
+  happens('webglcontextlost');
+  wait();
+  assert.equal(notices(), 0);
+  ui.host.mount(ui.parent, () => {});
+  wait();
+  assert.equal(notices(), 1);
 });
 
 test('with drawings of its own, the element says where nothing can be drawn', () => {

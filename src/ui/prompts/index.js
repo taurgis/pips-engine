@@ -34,11 +34,12 @@ registerMessages('prompts', messages);
  *   tired: (actions: { onMoreTime(): void }) => void,
  *   added: (actions: { onPlay(): void }) => void,
  *   crash: (answers?: { onGrownups(): void, onNo(): void }) => void,
+ *   unsaved: () => void,
  * }} Prompts
  */
 
 /** @type {Prompts} */
-const NOTHING = { askGrownUp() {}, tired() {}, added() {}, crash() {} };
+const NOTHING = { askGrownUp() {}, tired() {}, added() {}, crash() {}, unsaved() {} };
 
 /**
  * @param {PromptCallbacks} [callbacks]
@@ -98,6 +99,16 @@ export function createPrompts(callbacks) {
         icon('clock', 'prompt'),
         el('p', { text }),
         closing(() => card, labelled('rest-play', 'play', t('prompts.play'), 'btn--primary'), onPlay),
+      ]);
+    },
+    /** The device keeps nothing. For a grown-up to read, and then the game goes on. */
+    unsaved() {
+      let card = null;
+      const text = t('prompts.unsaved');
+      card = dialog(text, [
+        icon('save', 'prompt'),
+        el('p', { text }),
+        closing(() => card, el('button', { class: 'btn btn--primary', 'data-key': 'unsaved-ok', text: t('prompts.understood') }), () => {}),
       ]);
     },
     /** The switch is in the grown-ups corner, so `answers` leads there or says no. */
