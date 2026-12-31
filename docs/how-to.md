@@ -12,6 +12,7 @@
 | What lives in a background: butterflies, birds, dragonflies, an owl, a snail, leaves, buds, light on water, reeds, balloons, small fish, a turtle, a jellyfish, a whale | `src/world/life/` | `tests/world/life.test.js` |
 | Shapes, toon light, ink line | `src/look/` | `tests/look/`, `tests/draw/` |
 | Renderer, lights, tone, quality, warm-up, shader watch | `src/look/` | `tests/look/`; `compare` in a game |
+| A richer light (coloured shade, a darker foot, a rim of the sky), motes in the air and the soft shade under a thing; each off until a game asks | `src/look/rich-light.js`, `rich-glsl.js`, `motes.js`, `contact.js` | `tests/look/rich-light.test.js`, `motes.test.js`, `tests/draw/` |
 | What a place asks so that its board stands out: the line, the mist, the light from below | `src/look/place.js`, `materials.js` | `tests/look/place.test.js`, `tests/draw/`; `clarity` in a game |
 | Buttons over a board, for switches, screen readers and Tab | `src/ui/board-buttons/` | `tests/ui/`; the gallery, with Tab and Enter |
 | The map as a walk through the places: the way, the stops, the levels behind them, and its pictures | `src/ui/walk/`, `tools/map/` | `tests/ui/walk/`, `tests/tooling/map.test.js`; `npm run compare:screens -- ... map` in a game |

@@ -143,8 +143,9 @@ async function check(name, urls) {
     const shader = await sheet(browser, `${urls.sheet}?break=shader`);
     // The ink line has a shader of its own and still draws: a figure without its body is a dark shape.
     const flagged = judge(drawn.cells, shader.cells).wrong;
-    // The break is in the toon light. A burst and the far land are drawn without light, so they may stand.
-    const lit = Object.keys(drawn.cells).filter((cell) => !/ (burst|far land)/.test(cell));
+    // The break is in the toon light. A burst, the far land, motes and the shade on the ground are drawn without
+    // light, so they may stand.
+    const lit = Object.keys(drawn.cells).filter((cell) => !/ (burst|far land|motes|contact shade)/.test(cell));
     if (!shader.refused.length || lit.some((cell) => !flagged.has(cell))) wrong.push('the test is blind: a shader that does not compile went unnoticed');
     const spoiled = await sheet(browser, `${urls.sheet}?break=figures`);
     // Against this browser's own good run, so that only the faults count.
