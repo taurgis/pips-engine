@@ -139,8 +139,8 @@ test("calm, a game's own passage is its colour alone", () => {
 });
 
 test('a picture that cannot be drawn leaves the colour, and the level comes', () => {
-  const warn = console.warn;
-  console.warn = () => {};
+  const error = console.error;
+  console.error = () => {};
   try {
     const { made, node, tick } = drawn({ scene: () => { throw new Error('no canvas'); } });
     let swapped = 0;
@@ -149,6 +149,6 @@ test('a picture that cannot be drawn leaves the colour, and the level comes', ()
     tick();
     assert.equal(swapped, 1);
   } finally {
-    console.warn = warn;
+    console.error = error;
   }
 });

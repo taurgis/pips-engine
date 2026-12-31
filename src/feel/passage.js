@@ -42,7 +42,7 @@ function canvasOf(node, look) {
 
   /** Without a picture the colour covers: a hard cut would show a level half made. */
   const plain = (error) => {
-    console.warn('The passage is not drawn', error);
+    console.error('The passage is not drawn', error);
     paint = null;
     node.style.background = look.colour;
   };
