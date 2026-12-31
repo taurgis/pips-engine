@@ -7,21 +7,21 @@ import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, MultiplyBlend
 
 /** [how far out, how much shade], from the middle to the rim. */
 const RINGS = [[0, 1], [0.4, 0.93], [0.66, 0.58], [0.85, 0.21], [1, 0]];
-const AROUND = 24;
 
 /**
- * A flat disc of radius 1 on the xz plane.
+ * A flat disc of radius 1 on the xz plane, of `7 * around` triangles.
  *
  * @param {number[]} lean [x, z] the rim is drawn out, away from the sun
  * @param {number} dark
+ * @param {number} around
  */
-function disc([leanX, leanZ], dark) {
+function disc([leanX, leanZ], dark, around) {
   const at = [];
   const colour = [];
   const index = [];
   for (const [r, much] of RINGS) {
-    for (let i = 0; i < AROUND; i++) {
-      const turn = (i / AROUND) * Math.PI * 2;
+    for (let i = 0; i < around; i++) {
+      const turn = (i / around) * Math.PI * 2;
       const x = Math.cos(turn) * r;
       const z = Math.sin(turn) * r;
       // More on the side it leans to than on the other.
@@ -32,11 +32,12 @@ function disc([leanX, leanZ], dark) {
     }
   }
   for (let k = 0; k < RINGS.length - 1; k++) {
-    for (let i = 0; i < AROUND; i++) {
-      const j = (i + 1) % AROUND;
-      const [a, b, c, d] = [k * AROUND + i, k * AROUND + j, (k + 1) * AROUND + i, (k + 1) * AROUND + j];
-      // Seen from above.
-      index.push(a, d, c, a, b, d);
+    for (let i = 0; i < around; i++) {
+      const j = (i + 1) % around;
+      const [a, b, c, d] = [k * around + i, k * around + j, (k + 1) * around + i, (k + 1) * around + j];
+      // Seen from above. In the middle `a` and `b` are one point, so one of the two is nothing.
+      index.push(a, d, c);
+      if (k > 0) index.push(a, b, d);
     }
   }
   const geometry = new BufferGeometry();
@@ -59,11 +60,12 @@ const paints = new Map();
  * @param {number[]} [options.lean] [x, z]: the sun of a board stands front left, so right and back
  * @param {number} [options.dark] 0 to 1, how much of the red goes where it is darkest
  * @param {boolean} [options.depthTest] false where the ground is a picture without depth
+ * @param {number} [options.around] how many sides: fewer where a game counts its triangles
  */
-export function contactShade({ lean = [0.25, -0.08], dark = 0.74, depthTest = true } = {}) {
-  const key = `${lean} ${dark}`;
+export function contactShade({ lean = [0.25, -0.08], dark = 0.74, depthTest = true, around = 24 } = {}) {
+  const key = `${lean} ${dark} ${around}`;
   let geometry = discs.get(key);
-  if (!geometry) discs.set(key, geometry = disc(lean, dark));
+  if (!geometry) discs.set(key, geometry = disc(lean, dark, around));
   let material = paints.get(depthTest);
   if (!material) {
     paints.set(depthTest, material = new MeshBasicMaterial({
