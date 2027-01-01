@@ -189,3 +189,18 @@ test('a button the game has switched on waits too, and its aria-disabled stays t
   assert.equal(made[0].getAttribute('aria-disabled'), 'true');
   assert.equal(made[0].attributes.has('data-settling'), false);
 });
+
+test('a button that appears again while it waits looks ready only when a tap counts', (t) => {
+  const { to, tap, made, wait } = buttons(t);
+  to(100);
+  wait({ card: true });
+  to(400);
+  wait({ card: true });
+  to(100 + SETTLE_MS + 1);
+  assert.equal(made[0].attributes.has('data-settling'), true, 'the first timer does not free it');
+  assert.equal(made[0].getAttribute('aria-disabled'), 'true');
+  to(400 + SETTLE_MS + 1);
+  assert.equal(made[0].attributes.has('data-settling'), false);
+  assert.equal(made[0].attributes.has('aria-disabled'), false);
+  assert.equal(tap(400 + SETTLE_MS + 2), true);
+});
