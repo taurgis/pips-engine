@@ -725,5 +725,6 @@ The "give" of GF3, a squash of what is touched, comes with A1.
 
 - Three.js draws in the order materials were made. A game's own ink line is made after its other materials, and `compare` shows it when not.
 - Three.js takes the name of every object from `Math.random()`. `compare` deals the chance anew before the move, so one material more in the engine does not move the dust of a game.
+- A material that wears the richer light (`look/rich-light.js`) runs the longer shader also after `show(false)`, with numbers that change nothing: about 2 to 7% more draw time in software drawing. Where a game saves time (Battery saver, an old device), do not `wear` it on what is drawn every frame. What is drawn once and kept can wear it.
 
 More traps of the move are in [`plan.md`](plan.md) section 6.
