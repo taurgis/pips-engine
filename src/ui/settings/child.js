@@ -36,12 +36,14 @@ function row({ key, drawing, label, onClick, className = '', arrow = true }) {
 }
 
 /**
- * The whole screen, where the browser offers it. It is not saved: a browser goes
- * full screen for a tap only, so it cannot be put back at the next visit.
+ * The whole screen, where it is offered. It is not saved: a browser goes full
+ * screen for a tap only, so it cannot be put back at the next visit. On an iPad a
+ * line says instead how the whole screen is had there.
  *
  * @param {ReturnType<typeof import('../../platform/fullscreen.js').createFullscreen>} [full]
  */
 function fullscreenRow(full) {
+  if (full?.fromHomeScreen()) return [el('p', { class: 'settings-help', text: t('fullscreen.homeScreen') })];
   if (!full?.offered() || full.filled()) return [];
   const on = full.on();
   return [switchRow({

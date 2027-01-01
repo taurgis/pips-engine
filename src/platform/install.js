@@ -20,7 +20,7 @@ function standalone(win, nav) {
  * them leave it to the share menu. An iPad says it is a Mac, but a Mac has no
  * touch screen.
  */
-function onIOS(nav) {
+export function onIOS(nav) {
   return /iPhone|iPad|iPod/.test(nav.userAgent || '')
     || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
 }

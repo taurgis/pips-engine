@@ -344,3 +344,13 @@ test('the switch for the whole screen is there only where the browser offers it,
   assert.equal(ui.document.fullscreenElement, page);
   assert.deepEqual(ui.app.changes, []);
 });
+
+test('an iPad gets a line that leads to the home screen in place of the switch', () => {
+  const ui = setUp();
+  Object.assign(ui.document, { fullscreenEnabled: true, fullscreenElement: null });
+  ui.document.documentElement.requestFullscreen = async () => {};
+  Object.assign(globalThis.window.navigator, { platform: 'MacIntel', maxTouchPoints: 5 });
+  ui.settings.open('settings');
+  assert.equal(ui.find('fullscreen'), null);
+  assert.match(ui.text(), /Home Screen/);
+});

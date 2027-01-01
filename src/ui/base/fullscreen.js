@@ -1,7 +1,7 @@
 /**
- * @file The button for the whole screen. It is only there where the browser offers
- * that in a tab, and it keeps itself in step, also when the screen is left by the
- * browser's own way out (Escape, Back, a swipe down on an iPad).
+ * @file The button for the whole screen. It is only there where that is offered
+ * in a tab, and it keeps itself in step, also when the screen is left by the
+ * browser's own way out (Escape, Back).
  */
 
 import { registerMessages, t } from '../../i18n/index.js';

@@ -2,7 +2,16 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.52.1, looks
+
+An iPad is offered no full screen in a tab any more. Looks: there the button is gone, and the settings have a line in place of the switch.
+
+- Safari on an iPad leaves the full screen at a drag downwards and moves the whole page with the finger; a page cannot stop that. `createFullscreen().offered()` says no on an iPad, also one that calls itself a Mac. A real Mac keeps the button.
+- `createFullscreen().fromHomeScreen()` and the text `fullscreen.homeScreen`: what the settings show there instead. A game with settings of its own does the same.
+
 ## 0.52.0, looks
+
+Commit `f41ee35`.
 
 The whole screen in a browser tab. Looks: where the browser offers it, a start screen has one button more, and the settings one switch more.
 
@@ -30,6 +39,8 @@ A richer light that a game can ask for, motes, and a soft shade on the ground. N
 - `look/contact.js`: `contactShade({ lean, dark, depthTest, around })`, a soft shade that multiplies what lies under a thing.
 
 ## 0.49.0
+
+Commit `2dcfb7a`.
 
 A game can draw its own passage between two levels. No look changes for a game that does nothing: the wave is as it was.
 
