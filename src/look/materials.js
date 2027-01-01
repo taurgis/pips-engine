@@ -9,6 +9,7 @@
 import {
   BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial, Vector2, Vector4,
 } from 'three';
+import { RICH_END } from './rich-glsl.js';
 
 /** The ground. */
 const FLOOR = 0;
@@ -29,9 +30,17 @@ const toonGlsl = /* glsl */`
 #undef RE_IndirectDiffuse
 #undef RE_IndirectSpecular
 ${RAMP}
+#ifdef PIP_SHADE
+// How much of the sun reaches this pixel, cast shadows too (rich-light.js).
+float pipLit = 0.0;
+#endif
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
 	float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
 	reflectedLight.directDiffuse += toonRamp( dotNL ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
+	#ifdef PIP_SHADE
+	// Full sun on a board gives about 0.3, so the lit side keeps a little of the cool too.
+	pipLit += toonRamp( dotNL ) * dot( directLight.color, vec3( 0.3333 ) ) * 0.14;
+	#endif
 	#ifdef PIP_FRESH
 	// Where light turns into shade a surface shows most of its own colour.
 	vec3 turn = material.diffuseContribution;
@@ -54,6 +63,10 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
 	#endif
 	float rim = smoothstep( 0.58, 0.92, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) );
+	#ifdef PIP_RIM
+	// The narrow rim below takes the place of this broad one.
+	rim *= pipBroad;
+	#endif
 	#ifdef PIP_BRASS
 	// Polished brass mirrors a room: darker below, a pale warm strip above.
 	float up = dot( reflect( - geometryViewDir, geometryNormal ), normalize( ( viewMatrix * vec4( -0.3, 1.0, 0.25, 0.0 ) ).xyz ) );
@@ -66,7 +79,7 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 	#else
 	reflectedLight.indirectDiffuse += ( material.diffuseContribution * 0.35 + vec3( 0.10, 0.14, 0.2 ) ) * rim * 0.45;
 	#endif
-}
+${RICH_END}}
 
 // No RE_IndirectSpecular: a toy mirrors no sky. Three.js then leaves that step out, and
 // a change of its arguments cannot break this light.

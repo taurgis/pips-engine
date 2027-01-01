@@ -25,6 +25,9 @@ import { createRigged, shaping } from '../../src/creatures/rig.js';
 import { eye, limb } from '../../src/creatures/shapes.js';
 import { skinned } from '../../src/creatures/skin.js';
 import { createBurst } from '../../src/feel/burst.js';
+import { contactShade } from '../../src/look/contact.js';
+import { createMotes } from '../../src/look/motes.js';
+import { createRichLight } from '../../src/look/rich-light.js';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
 import { actorInk, plainMaterial, sceneInk, sceneryMaterial, soft as toon, tintedMaterial } from '../../src/look/materials.js';
@@ -150,6 +153,24 @@ const finished = (define) => Object.assign(toon(), { defines: { STANDARD: '', [d
 let tin;
 let brass;
 
+/** A material of its own that wears the richer light, all three parts. */
+let worn;
+const rich = () => (worn ??= createRichLight({ shade: { k: 0.6 }, ground: { high: 0.6 }, rim: { wash: 0.3 } }).wear(toon()));
+
+/** Motes at a fixed moment, large enough to be counted. */
+function motes() {
+  const made = createMotes({ count: 30, box: [[-0.8, 0.8], [0.2, 1.3], [-0.5, 0.5]], size: 0.07, alpha: 1 });
+  made.update(7);
+  return [made.mesh];
+}
+
+function contact() {
+  const shade = contactShade();
+  shade.position.y = 0.3;
+  shade.scale.set(0.9, 1, 0.7);
+  return [shade];
+}
+
 /** A burst a moment after it left, seen from the front. Its pieces keep their size at every quality. */
 function burst() {
   const parent = new Group();
@@ -180,6 +201,7 @@ const MATERIALS = {
   creature,
   tin: (q) => inked(toy(q), tin ??= toon('tin')),
   brass: (q) => inked(toy(q), brass ??= finished('PIP_BRASS')),
+  rich: (q) => inked(toy(q), rich()),
   burst,
 };
 
@@ -255,5 +277,7 @@ export function cells() {
     }
   }
   out.push({ name: 'balanced far land', quality: 'balanced', shadow: false, build: farLand });
+  out.push({ name: 'balanced motes', quality: 'balanced', shadow: false, build: motes });
+  out.push({ name: 'balanced contact shade', quality: 'balanced', shadow: false, build: contact });
   return [...out, ...placed()];
 }
