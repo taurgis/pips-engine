@@ -37,6 +37,8 @@ body .update-banner { position: fixed; }
   flex: none;
   min-height: 44px;
   padding: 0 16px;
+  /* A browser gives a button a font of its own. */
+  font-family: inherit;
   color: #fff;
   background: var(--update-button, #076f83);
   border: 2px solid var(--ink);
