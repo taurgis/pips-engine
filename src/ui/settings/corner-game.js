@@ -37,7 +37,9 @@ function appOnDevice(screen) {
 /**
  * @param {{ save(): Object, change(patch: Object): void, installWay(): 'prompt'|'ios'|'browser'|'installed',
  *           offlineReady(): boolean, install(): void, open(view: string): void,
- *           qualities?: readonly { id: string, text: string }[] }} screen `qualities`: the game's own
+ *           qualities?: readonly { id: string, text: string }[],
+ *           gameMore?(): HTMLElement[] }} screen `qualities`: the game's own. `gameMore`: what else
+ *   the game has about itself, under the quality
  */
 export function gamePart(screen) {
   const qualities = screen.qualities ?? QUALITY_CHOICES.map((id) => ({ id, text: `settings.${QUALITY_TEXTS[id]}` }));
@@ -52,6 +54,7 @@ export function gamePart(screen) {
       pairs: true,
     }),
     help(t('settings.qualityHelp')),
+    ...(screen.gameMore?.() ?? []),
     ...appOnDevice(screen),
   ];
 }

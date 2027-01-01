@@ -40,13 +40,16 @@ const TITLES = {
  * has that setting (its save keeps `extraClear`, and its board obeys it);
  * `switches`, the game's own, after the others on the first page and under
  * accessibility; `qualities` in place of the engine's picture qualities, in the
- * order shown; `breaks`, what a break can be counted to (0 is off).
+ * order shown; `breaks`, what a break can be counted to (0 is off); `gameMore`,
+ * what else the corner says about the game, under "The game": it is asked with the
+ * screen, whose `save` and `change` it may use.
  *
  * @typedef {{
  *   extraClear?: boolean,
  *   switches?: (save: any, change: (patch: Object) => void) => import('./switches.js').Switch[],
  *   qualities?: readonly { id: string, text: string }[],
  *   breaks?: readonly number[],
+ *   gameMore?: (screen: { save(): any, change(patch: Object): void }) => HTMLElement[],
  *   counts?: string,
  *   overlayClass?: string,
  *   opened?: (card: HTMLElement, body: HTMLElement) => () => void,
@@ -119,6 +122,7 @@ export function createSettings(_root, callbacks, look = {}) {
     moreSwitches: () => look.switches?.(callbacks.getSave(), screen.change) ?? [],
     qualities: look.qualities,
     breaks: look.breaks,
+    gameMore: () => look.gameMore?.(screen) ?? [],
     save: () => callbacks.getSave(),
     change(patch) {
       callbacks.onChange(patch);

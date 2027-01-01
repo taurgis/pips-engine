@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerMessages } from '../../../src/i18n/index.js';
+import { el } from '../../../src/ui/base/dom.js';
 import { addIcons } from '../../../src/ui/base/icons.js';
 import messages from '../../../src/ui/settings/messages.js';
 import { freshSave, setUp } from './harness.js';
@@ -74,4 +75,15 @@ test('a save from a newer version has its own warning, only when saving does not
   assert.match(warning({ stores: false, newer: false }), /cannot save progress/);
   assert.match(warning({ stores: false }), /cannot save progress/);
   assert.equal(warning({ stores: true, newer: true }), '');
+});
+
+test('a game puts its own parts under "The game", after the quality', () => {
+  const ui = setUp({
+    look: { gameMore: (screen) => [el('button', { 'data-key': 'own-thing', onClick: () => screen.change({ own: true }) })] },
+  });
+  ui.settings.open('settings');
+  ui.enterCorner('game');
+  assert.ok(ui.find('own-thing'));
+  ui.press('own-thing');
+  assert.deepEqual(ui.app.changes.at(-1), { own: true });
 });

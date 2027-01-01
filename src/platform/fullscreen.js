@@ -49,10 +49,10 @@ export function createFullscreen({
     },
     onChange(listener) {
       const filled = win?.matchMedia?.(FILLED);
-      for (const name of CHANGES) doc?.addEventListener(name, listener);
+      for (const name of CHANGES) doc?.addEventListener?.(name, listener);
       filled?.addEventListener?.('change', listener);
       return () => {
-        for (const name of CHANGES) doc?.removeEventListener(name, listener);
+        for (const name of CHANGES) doc?.removeEventListener?.(name, listener);
         filled?.removeEventListener?.('change', listener);
       };
     },
