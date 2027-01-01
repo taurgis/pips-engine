@@ -19,6 +19,7 @@
 | How a game answers: the party at a win, hurry, the ring and tick, the wave between levels | `src/feel/` | `tests/feel/`; in a game |
 | Sound: music, effects, Pip's voice, reading aloud | `src/audio/` (`sound.js` is the way in) | `tests/audio/`; `npm run compare:sound` |
 | Screens and words: dialogs, the sum, the settings, the cards, languages | `src/ui/`, `src/i18n/` | `tests/ui/`, `tests/i18n/`; `npm run compare:screens` and `compare:cards` in a game |
+| The whole screen in a browser tab, its button and its switch | `src/platform/fullscreen.js`, `src/ui/base/fullscreen.js` | `tests/platform/fullscreen.test.js`, `tests/ui/base/fullscreen.test.js`; in a game, and on a real iPad and Android device |
 | What a game asks of the browser: back, install, updates, crash reports, play limits, zoom; what differs in an app | `src/platform/` | `tests/platform/` |
 | The save: the key and its backup, export, restore, and the fields that every game has | `src/platform/store.js`, `save-fields.js` | `tests/platform/store.test.js`, `saves.test.js` (real saves in `tests/platform/saves/`); `docs/reference/store/compare.mjs` against a game |
 | The save as it is now, two tabs, a level solved, and the screens around a level | `src/app/state.js`, `merge.js`, `levels.js`, `around.js`, `menus.js`; `src/shared/journey.js` | `tests/app/`, `tests/shared/`; `docs/reference/state/compare.mjs` against a game |
@@ -378,6 +379,13 @@ Steps 1 to 4 of "A game takes the engine", and after "A game takes the shared sc
 
    A test of the game that reads a style sheet for a rule that has moved reads the engine's, and checks the `@import`. A rule that stays in the game comes after the engine's, so it wins a tie. A rule moves into the engine only when every line about that selector and property is the same in every game that takes it, also inside `@media`, and no rule that stays would change places with it.
 6. `npm run compare:screens -- <main> <branch> <game>`: 0 screens differ.
+
+## A game has the button for the whole screen
+- A start screen made with `topRow` has it: nothing to do but move the pin, and look at the top row at 320x568 in the longest language, with the question about sound still open.
+- A top row or a menu of the game's own takes `fullscreenButton({ className, style })` of `ui/base/fullscreen.js`. It gives `null` where there is no full screen to be had, so leave it out then. `className` is the class of the buttons beside it, `style` the prefix of their icons.
+- The settings of the engine have the switch by themselves. Settings of the game's own use `createFullscreen()` of `platform/fullscreen.js`.
+- A `variables.css` of the game's own takes over the line of `--safe-top` with `env(fullscreen-inset-top)`, and a layout that reads `env(safe-area-inset-top)` itself reads `--safe-top`: an iPad lays its close button there.
+- A drag that the browser cancels is no move. On an iPad a quick swipe down leaves the full screen and cancels the touch.
 
 ## A game takes the screen of a level
 Steps 1 to 4 of "A game takes the engine", and after "A game takes the shared screens". The engine's modules import no style sheet: the game's files do.

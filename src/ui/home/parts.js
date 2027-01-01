@@ -7,6 +7,7 @@
 import { getLocale, registerMessages, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
 import { el } from '../base/dom.js';
+import { fullscreenButton } from '../base/fullscreen.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
 
@@ -97,8 +98,15 @@ export function settingsButton(onClick) {
   }, [icon('settings', 'home')]);
 }
 
-/** The top row: the language at the start, sound and settings at the end. */
-export const topRow = (language, sound, settings) => el('div', { class: 'home-top' }, [language, el('div', { class: 'home-tools' }, [sound, settings])]);
+/**
+ * The top row: the language at the start, sound and settings at the end. Where the
+ * browser offers the whole screen, its button stands before them, so that those
+ * two stay in their corner.
+ */
+export function topRow(language, sound, settings) {
+  const full = fullscreenButton();
+  return el('div', { class: 'home-top' }, [language, el('div', { class: 'home-tools' }, [...(full ? [full] : []), sound, settings])]);
+}
 
 /**
  * The name of the game.

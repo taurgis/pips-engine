@@ -1,7 +1,9 @@
 /**
  * @param {{ save(): Object, change(patch: Object): void, installWay(): 'prompt'|'ios'|'browser'|'installed',
  *           offlineReady(): boolean, install(): void, open(view: string): void,
- *           qualities?: readonly { id: string, text: string }[] }} screen `qualities`: the game's own
+ *           qualities?: readonly { id: string, text: string }[],
+ *           gameMore?(): HTMLElement[] }} screen `qualities`: the game's own. `gameMore`: what else
+ *   the game has about itself, under the quality
  */
 export function gamePart(screen: {
     save(): any;
@@ -14,4 +16,5 @@ export function gamePart(screen: {
         id: string;
         text: string;
     }[];
+    gameMore?(): HTMLElement[];
 }): any[];

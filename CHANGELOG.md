@@ -2,6 +2,17 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.52.0, looks
+
+The whole screen in a browser tab. Looks: where the browser offers it, a start screen has one button more, and the settings one switch more.
+
+- `platform/fullscreen.js`: `createFullscreen()`, whether the browser offers the whole screen here, and going in and out (also by the `webkit` names of Safari before 16.4). Not offered to an installed game, nor on an iPhone, which has no such thing for a page.
+- `ui/base/fullscreen.js`: `fullscreenButton({ className, style })`, a button that keeps itself in step, or nothing. `topRow` puts it before the sound, so a game on the engine's start screen has it by moving its pin. A game with its own top row or menu calls it.
+- The settings have the same as a switch, beside the game's own under "playing comfortably". It is not saved.
+- `createSettings` takes `gameMore` in its look: a game's own parts under "The game" in the grown-ups corner, after the picture quality and before putting the game on the device.
+- `--safe-top` now also keeps clear of the close button that an iPad lays over a page in full screen (`env(fullscreen-inset-top)`). A game with its own `variables.css` takes the same line over.
+- On an iPad a quick swipe down leaves the full screen, and a page cannot stop that: WebKit does it itself. A game must already take a cancelled touch as "nothing happened".
+
 ## 0.51.0
 
 Soft shafts of light from above. No look changes for a game that asks for nothing.

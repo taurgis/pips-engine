@@ -53,6 +53,12 @@ export function soundButton(callbacks: {
 /** @param {() => void} onClick */
 export function settingsButton(onClick: () => void): HTMLButtonElement;
 /**
+ * The top row: the language at the start, sound and settings at the end. Where the
+ * browser offers the whole screen, its button stands before them, so that those
+ * two stay in their corner.
+ */
+export function topRow(language: any, sound: any, settings: any): HTMLDivElement;
+/**
  * The name of the game.
  *
  * @param {Object} look
@@ -66,4 +72,3 @@ export function titleOf({ mark, words, dir }: {
     dir?: string | null;
 }): HTMLHeadingElement;
 export function playLine(...nodes: Node[]): HTMLSpanElement;
-export function topRow(language: any, sound: any, settings: any): HTMLDivElement;

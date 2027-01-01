@@ -22,6 +22,9 @@ const PATHS = {
   settings: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM9 3l-.7 2.2-2 .9L4 5.5 2.5 9l1.8 1.5v3L2.5 15 4 18.5l2.3-.6 2 .9L9 21h6l.7-2.2 2-.9 2.3.6L20.5 15l-1.8-1.5v-3l1.8-1.5L19 5.5l-2.3.6-2-.9L15 3z',
   close: 'm6 6 12 12M18 6 6 18',
   send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
+  // The whole screen: four corners outwards to fill it, inwards to leave it.
+  fullscreen: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  fullscreenExit: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   // Settings.
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
   calm: 'M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8',
