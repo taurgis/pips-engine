@@ -2,6 +2,13 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.52.2, looks
+
+The button of the bar for a new version takes the game's font. Looks: it was in the browser's own font (Arial) in every game that gives its buttons no font.
+
+- `ui/update/update.css`: `.update-button` has `font-family: inherit`.
+- No need to move a pin for this alone: a game gets it with the next engine it takes.
+
 ## 0.52.1, looks
 
 An iPad is offered no full screen in a tab any more. Looks: there the button is gone, and the settings have a line in place of the switch.
