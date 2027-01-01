@@ -9,6 +9,7 @@
  */
 
 import { registerMessages, t } from '../../i18n/index.js';
+import { createFullscreen } from '../../platform/fullscreen.js';
 import { openDialog } from '../base/dialog.js';
 import { el } from '../base/dom.js';
 import { openGate } from '../base/gate.js';
@@ -110,7 +111,10 @@ export function createSettings(_root, callbacks, look = {}) {
 
   const current = () => (layers.length ? layers[layers.length - 1].view : first);
 
+  const fullscreen = createFullscreen();
+
   const screen = {
+    fullscreen,
     extraClear: Boolean(look.extraClear),
     moreSwitches: () => look.switches?.(callbacks.getSave(), screen.change) ?? [],
     qualities: look.qualities,
@@ -254,6 +258,8 @@ export function createSettings(_root, callbacks, look = {}) {
   function openShell() {
     let unwatch = () => {};
     let unmore = () => {};
+    // The switch shows how the screen is, also when the browser's own way out was taken.
+    const unfull = fullscreen.onChange(render);
     dialog = openDialog({
       label: t('settings.title'),
       closeLabel: t('base.close'),
@@ -262,6 +268,7 @@ export function createSettings(_root, callbacks, look = {}) {
       onClose: () => {
         unwatch();
         unmore();
+        unfull();
         if (stepping) return;
         dialog = null;
         finish();

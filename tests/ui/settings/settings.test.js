@@ -326,3 +326,21 @@ function accessPage(options) {
   ui.enterCorner('access');
   return ui;
 }
+
+test('the switch for the whole screen is there only where the browser offers it, and saves nothing', async () => {
+  const plain = setUp();
+  plain.settings.open('settings');
+  assert.equal(plain.find('fullscreen'), null);
+  plain.settings.close();
+
+  const ui = setUp();
+  const page = ui.document.documentElement;
+  Object.assign(ui.document, { fullscreenEnabled: true, fullscreenElement: null });
+  page.requestFullscreen = async () => { ui.document.fullscreenElement = page; };
+  ui.settings.open('settings');
+  assert.equal(ui.find('fullscreen').getAttribute('aria-checked'), 'false');
+  ui.press('fullscreen');
+  await Promise.resolve();
+  assert.equal(ui.document.fullscreenElement, page);
+  assert.deepEqual(ui.app.changes, []);
+});

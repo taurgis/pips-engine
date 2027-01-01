@@ -4,13 +4,16 @@
  * corner. Nothing here changes a rule or sends data.
  */
 
-import { getLocale, t } from '../../i18n/index.js';
+import { getLocale, registerMessages, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
 import { el } from '../base/dom.js';
+import fullscreenMessages from '../base/fullscreen-messages.js';
 import { icon } from '../base/icons.js';
 import { endonym } from './language.js';
 import { button, switchRow, toggle } from './parts.js';
 import { childSwitches } from './switches.js';
+
+registerMessages('fullscreen', fullscreenMessages);
 
 /**
  * A row that leads to another page.
@@ -32,6 +35,21 @@ function row({ key, drawing, label, onClick, className = '', arrow = true }) {
   });
 }
 
+/**
+ * The whole screen, where the browser offers it. It is not saved: a browser goes
+ * full screen for a tap only, so it cannot be put back at the next visit.
+ *
+ * @param {ReturnType<typeof import('../../platform/fullscreen.js').createFullscreen>} [full]
+ */
+function fullscreenRow(full) {
+  if (!full?.offered() || full.filled()) return [];
+  const on = full.on();
+  return [switchRow({
+    key: 'fullscreen', drawing: 'fullscreen', label: t('fullscreen.name'), on,
+    state: t(on ? 'settings.on' : 'settings.off'), onToggle: () => full.toggle(),
+  })];
+}
+
 const group = (name, title, children) => el('section', { class: `settings-group settings-group--${name}` }, [
   el('h3', { text: title }),
   ...children,
@@ -40,6 +58,7 @@ const group = (name, title, children) => el('section', { class: `settings-group 
 /**
  * @param {{ save(): Object, change(patch: Object): void, hasVoice(): boolean,
  *           moreSwitches?(): import('./switches.js').Switch[], progress?: () => unknown,
+ *           fullscreen?: ReturnType<typeof import('../../platform/fullscreen.js').createFullscreen>,
  *           openVolume(): void, openLanguages(): void, openGrownups(): void }} screen
  * @returns {HTMLElement[]}
  */
@@ -63,6 +82,7 @@ export function childView(screen) {
     group('comfort', t('settings.comfortGroup'), [
       el('div', { class: 'settings-grid' }, [tile('calm'), tile('leftHanded')]),
       ...(screen.moreSwitches?.() ?? []).map((more) => switchRow(more)),
+      ...fullscreenRow(screen.fullscreen),
     ]),
     row({
       key: 'language',
