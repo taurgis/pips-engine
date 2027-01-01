@@ -27,6 +27,7 @@ import { skinned } from '../../src/creatures/skin.js';
 import { createBurst } from '../../src/feel/burst.js';
 import { contactShade } from '../../src/look/contact.js';
 import { createMotes } from '../../src/look/motes.js';
+import { createShafts } from '../../src/look/shafts.js';
 import { createRichLight } from '../../src/look/rich-light.js';
 import { createPip } from '../../src/fox/Pip.js';
 import { blob, box, CLAY, cyl, DETAIL, merge, ring, soft, tube } from '../../src/look/geo.js';
@@ -171,6 +172,11 @@ function contact() {
   return [shade];
 }
 
+/** Two shafts of warm light, seen against the dark. */
+function shafts() {
+  return [createShafts({ list: [[-0.4, 0.5, 0.25, 1], [0.35, 0.35, 0.2, 0.7]], top: 1.4, low: 0, colour: '#fff3c4', alpha: 0.9 }).mesh];
+}
+
 /** A burst a moment after it left, seen from the front. Its pieces keep their size at every quality. */
 function burst() {
   const parent = new Group();
@@ -279,5 +285,6 @@ export function cells() {
   out.push({ name: 'balanced far land', quality: 'balanced', shadow: false, build: farLand });
   out.push({ name: 'balanced motes', quality: 'balanced', shadow: false, build: motes });
   out.push({ name: 'balanced contact shade', quality: 'balanced', shadow: false, build: contact });
+  out.push({ name: 'balanced shafts', quality: 'balanced', shadow: false, build: shafts });
   return [...out, ...placed()];
 }

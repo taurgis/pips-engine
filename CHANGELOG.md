@@ -2,7 +2,15 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.51.0
+
+Soft shafts of light from above. No look changes for a game that asks for nothing.
+
+- `look/shafts.js`: `createShafts({ list, top, low, colour, alpha, ... })`, shafts of light as under water or through a window, in one draw that adds light. No shader of its own; they stand still.
+
 ## 0.50.0
+
+Commit `3fd4368`.
 
 A richer light that a game can ask for, motes, and a soft shade on the ground. No look changes for a game that asks for nothing.
 
