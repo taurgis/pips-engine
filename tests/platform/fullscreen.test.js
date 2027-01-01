@@ -36,6 +36,26 @@ test('an iPhone, and an installed game, are offered nothing', () => {
   assert.equal(createFullscreen({ win: undefined }).offered(), false, 'no browser at all');
 });
 
+const MAC = { agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel' };
+
+test('an iPad is offered no button, also when it says it is a Mac: the home screen fills it instead', () => {
+  for (const how of [{ agent: 'Mozilla/5.0 (iPad; CPU OS 15_8 like Mac OS X)', touch: 5 }, { ...MAC, touch: 5 }, { ...MAC, touch: 5, webkit: true }]) {
+    const full = createFullscreen(browser(how));
+    assert.equal(full.offered(), false);
+    assert.equal(full.fromHomeScreen(), true);
+  }
+  assert.equal(createFullscreen(browser({ ...MAC, touch: 5, standalone: true })).fromHomeScreen(), false, 'there already');
+  assert.equal(createFullscreen(browser({ agent: 'iPhone', none: true })).fromHomeScreen(), false, 'an iPhone had no button to miss');
+});
+
+test('a Mac keeps the button, and so does a touch screen that is not Apple\'s', () => {
+  for (const how of [MAC, { agent: 'Mozilla/5.0 (Linux; Android 10)', platform: 'Linux armv8l', touch: 5 }]) {
+    const full = createFullscreen(browser(how));
+    assert.equal(full.offered(), true);
+    assert.equal(full.fromHomeScreen(), false);
+  }
+});
+
 test("the browser's own full screen is nothing to offer over", () => {
   const full = createFullscreen(browser({ mode: 'fullscreen' }));
   assert.equal(full.filled(), true);

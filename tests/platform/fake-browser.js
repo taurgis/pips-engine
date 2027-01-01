@@ -2,9 +2,10 @@
 
 /**
  * @param {{ webkit?: boolean, none?: boolean, forbidden?: boolean, standalone?: boolean,
- *           mode?: string, refuses?: boolean }} [how] `mode` is the display mode that matches
+ *           mode?: string, refuses?: boolean, agent?: string, platform?: string, touch?: number }} [how]
+ *   `mode` is the display mode that matches, `touch` the fingers a screen takes at once
  */
-export function browser({ webkit = false, none = false, forbidden = false, standalone = false, mode = '', refuses = false } = {}) {
+export function browser({ webkit = false, none = false, forbidden = false, standalone = false, mode = '', refuses = false, agent = '', platform = '', touch = 0 } = {}) {
   const heard = new Set();
   const asked = [];
   const name = (plain) => (webkit ? `webkit${plain[0].toUpperCase()}${plain.slice(1)}` : plain);
@@ -29,5 +30,5 @@ export function browser({ webkit = false, none = false, forbidden = false, stand
     doc[name('exitFullscreen')] = async () => change(null);
   }
   const win = { document: doc, matchMedia: (query) => ({ matches: query === `(display-mode: ${mode})` }) };
-  return { win, doc, nav: standalone ? { standalone: true } : {}, asked };
+  return { win, doc, nav: { userAgent: agent, platform, maxTouchPoints: touch, ...(standalone ? { standalone: true } : {}) }, asked };
 }
