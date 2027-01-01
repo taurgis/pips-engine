@@ -2,7 +2,16 @@
 
 Versions that change a look say so on top, with "looks".
 
+## 0.52.3
+
+A button that appears again while it still waits is no longer freed by the timer of the first time: it looked ready for a moment in which a tap did not count. No look changes.
+
+- `ui/play/settle.js`: only the last `wait` of a button frees it.
+- No need to move a pin for this alone: a game gets it with the next engine it takes.
+
 ## 0.52.2, looks
+
+Commit `9e40038`.
 
 The button of the bar for a new version takes the game's font. Looks: it was in the browser's own font (Arial) in every game that gives its buttons no font.
 

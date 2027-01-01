@@ -71,9 +71,10 @@ export function createSettle(page, now = () => performance.now()) {
     const waiting = [...buttons].filter((button) => button.getAttribute('data-key') !== 'home'
       && (held.has(button) || button.getAttribute('aria-disabled') !== 'true'));
     const came = now();
+    const appeared = { at: came, card };
     for (const button of waiting) {
       held.add(button);
-      since.set(button, { at: came, card });
+      since.set(button, appeared);
       // `aria-disabled` and not `disabled`: the button keeps the focus and its look.
       if (button.getAttribute('aria-disabled') !== 'false') {
         marked.add(button);
@@ -89,6 +90,8 @@ export function createSettle(page, now = () => performance.now()) {
         return;
       }
       for (const button of waiting) {
+        // It appeared again since: that wait frees it, not this one.
+        if (since.get(button) !== appeared) continue;
         held.delete(button);
         if (marked.delete(button)) button.removeAttribute('aria-disabled');
         button.removeAttribute('data-settling');
